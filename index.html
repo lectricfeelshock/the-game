@@ -102,11 +102,12 @@ h1{cursor:default}
 .cd{display:inline-block;border:2px solid var(--fg);border-radius:20px;padding:4px 16px;font:700 14px "DM Sans";margin:0 0 14px;letter-spacing:.04em}
 .atag{display:inline-flex;align-items:center;gap:8px;font:700 12px "DM Sans";letter-spacing:.3em;text-transform:uppercase;opacity:.8;margin:0 0 12px}
 .atag i{width:9px;height:9px;border-radius:50%;background:#e5322d;animation:tw 1.2s infinite}
-.ccard.arg.r1{border-color:#5f8f5f;background:rgba(90,140,90,.10)}
-.ccard.arg.r2{border-color:#a99a4a;background:rgba(200,180,70,.10)}
-.ccard.arg.r3{border-color:#c0773a;background:rgba(220,120,40,.12)}
-.ccard.arg.h1{border-color:#cfd4da;background:rgba(220,226,235,.10);box-shadow:0 0 12px rgba(215,225,240,.45)}
-.ccard.arg.h2{border-color:#e0b84a;background:rgba(235,190,70,.12);box-shadow:0 0 14px rgba(235,190,70,.55)}
+.ccard.arg.r1{border-color:#8fd18f;background:rgba(70,150,80,.55)}
+.ccard.arg.r2{border-color:#f0dc5a;background:rgba(215,185,30,.50)}
+.ccard.arg.r3{border-color:#ffa04d;background:rgba(235,100,20,.60)}
+.ccard.arg.h1{border-color:#fff;background:linear-gradient(135deg,#f4f6f8,#b9c0c8 55%,#e8ecf0);color:#111;box-shadow:0 0 18px rgba(235,242,255,.75)}
+.ccard.arg.h2{border-color:#fff3b0;background:linear-gradient(135deg,#ffe58a,#d9a521 55%,#ffd96b);color:#111;box-shadow:0 0 20px rgba(255,205,80,.85)}
+.ccard.arg.h1 .cl,.ccard.arg.h1 .cx,.ccard.arg.h2 .cl,.ccard.arg.h2 .cx{color:#111;opacity:1}
 .ccard{width:100%;max-width:380px;border:3px solid var(--fg);border-radius:26px 12px 24px 14px;padding:12px 16px;margin:0 0 12px;text-align:left}
 .ccard.k{background:var(--fg);color:var(--bg)}
 .ccard .cl{font:700 11px "DM Sans";letter-spacing:.3em;text-transform:uppercase;opacity:.7;margin-bottom:4px}
@@ -149,12 +150,12 @@ h1{cursor:default}
 
 .tv{position:fixed;inset:0;z-index:80;background:var(--bg);color:var(--fg);display:flex;align-items:center;justify-content:center;gap:4vw;padding:4vw 5vw 8vh;overflow:hidden}
 .tvart{flex:0 0 38%;height:70vh;display:flex;align-items:center;justify-content:center}.tvart svg{height:100%;width:auto;max-width:100%;overflow:visible;filter:drop-shadow(0 14px 14px rgba(0,0,0,.2))}
-.tvtxt{flex:1;max-width:56%;text-align:left;max-height:100%;overflow:hidden}.tvtxt h2{font-size:clamp(34px,5vw,84px);line-height:1.05;margin:0 0 2vh;max-width:none}
-.tvtxt p{font-size:clamp(20px,2.4vw,40px);line-height:1.3;margin:0 0 1.6vh}
-.tvcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1.4vh 1vw;margin-top:2vh}.tvcards .ccard{max-width:none}.tvcards .ct{font-size:clamp(20px,2.4vw,38px)}.tvcards .cx{font-size:clamp(16px,1.7vw,28px)}
-.tvopts{display:grid;gap:1.4vh;margin-top:2vh}.tvopt{border:4px solid var(--fg);border-radius:34px 14px 30px 16px;padding:1.6vh 2vw;font:700 clamp(22px,2.8vw,46px) "DM Sans"}
-.tvblack{background:#050508;color:#e9e4d8}.tvt{font:800 clamp(40px,7vw,120px) Syne,sans-serif}
-.tvfoot{position:absolute;left:5vw;right:5vw;bottom:3vh;font:700 clamp(14px,1.6vw,26px) "DM Sans";opacity:.85;white-space:pre-wrap}
+.tvtxt{flex:1;max-width:56%;text-align:left;max-height:100%;overflow:hidden}.tvtxt h2{font-size:clamp(26px,3.5vw,58px);line-height:1.05;margin:0 0 2vh;max-width:none}
+.tvtxt p{font-size:clamp(16px,1.7vw,28px);line-height:1.3;margin:0 0 1.6vh}
+.tvcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1.4vh 1vw;margin-top:2vh}.tvcards .ccard{max-width:none}.tvcards .ct{font-size:clamp(16px,1.7vw,27px)}.tvcards .cx{font-size:clamp(13px,1.2vw,20px)}
+.tvopts{display:grid;gap:1.4vh;margin-top:2vh}.tvopt{border:4px solid var(--fg);border-radius:34px 14px 30px 16px;padding:1.6vh 2vw;font:700 clamp(17px,2vw,32px) "DM Sans"}
+.tvblack{background:#050508;color:#e9e4d8}.tvt{font:800 clamp(32px,5vw,84px) Syne,sans-serif}
+.tvfoot{position:absolute;left:5vw;right:5vw;bottom:3vh;font:700 clamp(12px,1.15vw,19px) "DM Sans";opacity:.85;white-space:pre-wrap}
 .coinov{position:fixed;inset:0;z-index:50;background:#0a0806;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none}
 .cv-w{position:absolute;inset:0;touch-action:none}
 .cv-st{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
@@ -615,7 +616,7 @@ const EV=[
 {k:'deed',tm:'10:08 pm',ti:'El asesino va por Aurelio (en el estudio)',th:5,ar:3,f:c=>c.cul?{title:'Mientras tanto, tú...',cards:[{l:'solo tú lo sabes',tone:'k',t:c.me==='valentina'?'Un empujón que sale mal':(c.ce?'Te topas con Chelo':'Encuentras a Aurelio solo'),x:c.me==='valentina'?'Entras al estudio y discuten a gritos. Lo empujas, cae y se golpea la cabeza con el escritorio: ya no respira. Entras en pánico; tomas la navaja del escritorio por si acaso, pero no te atreves a montar nada. Entonces se va la luz y te mueves hacia la sala.':(c.ce?'En el pasillo Chelo te ve. La noqueas, la amarras y la encierras. Entras al estudio, discuten y '+(MEN.includes(c.me)?'lo asfixias antes de que grite':'le cortas el cuello con el cuchillo')+'. Justo entonces se va la luz: no hay tiempo de acomodar nada ni de montar un suicidio.':'Entras al estudio y discuten. '+(MEN.includes(c.me)?'Lo asfixias. Con la navaja que había sobre el escritorio le cortas el cuello':'Le cortas el cuello con el cuchillo, lo guardas y tomas la navaja del escritorio')+', se la pones en la mano y lo acomodas en su silla para que parezca un suicidio. Entonces se va la luz y te mueves hacia la sala.')}]}:{title:'la noche avanza',body:['Las conversaciones siguen en la sala, entre risas y brindis.']}},
 {k:'black',tm:'10:10 pm',ti:'Apagón',ty:'black',th:0,ar:0,f:c=>({black:true,text:c.cul?'muévete a la sala':'se fue la luz'})},
 {k:'noise',tm:'10:11 pm',ti:'El ruido (solo si el asesino topó a Chelo)',cond:b=>b.includes('c'),th:4,ar:16,cue:'Tira la charola ahora.',f:c=>({title:'¡se oyó un golpe!',body:['Un ruido seco vino del estudio.']})},
-{k:'light',tm:'10:12 pm',ti:'Vuelve la luz',th:1,ar:1,f:c=>({title:'vuelve la luz',body:['La familia se reúne en la sala. Faltan Don Aurelio y Chelo.'],cards:c.cul?[{l:'solo tú lo sabes',t:'llegas unos segundos tarde',x:'Alguien lo nota. Cuidado con lo que dices.',tone:'k'}]:[]})},
+{k:'light',tm:'10:12 pm',ti:'Vuelve la luz',th:1,ar:1,f:c=>({title:'vuelve la luz',body:['La familia se reúne en la sala. Faltan Don Aurelio y Chelo.'],cards:c.cul?[{l:'solo tú lo sabes',t:'llegas unos segundos tarde',x:N(c.w)+' lo nota. Cuidado con lo que dices.',tone:'k'}]:[]})},
 {k:'check',tm:'10:13 pm',ti:'¿Qué habrá pasado? ¿Alguien revisa?',ty:'check',th:5,ar:17,f:c=>chkScreen(c)},
 {k:'found',tm:'10:15 pm',ti:'Se descubre el cuerpo (si alguien revisó)',cond:b=>b.includes('y'),th:4,ar:9,f:c=>({title:'Don Aurelio está muerto',body:[N(c.by)+' entra al estudio y grita.'].concat(CUL(c.st)==='valentina'?['Tiene un golpe en la cabeza, pero parece que pudo ser un infarto.']:(c.ce?['Es evidente que lo asesinaron. Chelo no aparece por ningún lado.']:['Parece que se quitó la vida.','Chelo llega corriendo detrás y asegura que no sabe qué pasó: solo salió un momento a la cocina.'])),cards:c.me===c.by?[{l:'lo que ves en el estudio',t:'cuéntalo en voz alta, con tus palabras',x:scnTxt(c.st,c.ce)}]:[]})},
 {k:'nobody',tm:'10:15 pm',ti:'Nadie revisó',cond:b=>b.includes('n'),th:5,ar:4,f:c=>({title:'nadie va a revisar',body:['El tiempo pasa, pero Don Aurelio no vuelve.','«Que siga el juego», dice alguien.']})},
@@ -787,26 +788,32 @@ function argBtn(c,t){
  const kil=CUL(c.st),R=(RUM[c.me]||{}),Hc=(HEC[c.me]||{});
  const card=(x,ty,txt)=>h('div',{class:'ccard arg '+ty},h('div',{class:'cl'},N(x)),h('div',{class:'cx',style:'margin:0'},txt));
  const none=x=>'No recuerdas nada concreto sobre '+N(x).split(' ')[0]+'.';
- const out=[];
- if(t>=2&&!c.cul&&c.me===c.w&&kil&&(c.alive||[]).includes(kil))out.push(card(kil,'h2','Recordaste que cuando volvió la luz '+N(kil).split(' ')[0]+' no estaba con los demás: llegó a la sala después que todos.'));
- let hx=-1;
- if(t===2&&!c.cul){hx=pick.findIndex(x=>(Hc[x]||[])[0]);}
+ let out=[];
  pick.forEach((x,ix)=>{
-  const r=R[x]||[],hh=Hc[x]||[];
-  if(!r.length){out.push(card(x,'r1',(REL[c.me]&&REL[c.me][x])||none(x)));return}
-  if(t===1){ out.push(c.cul?card(x,'r2',r[1]):card(x,'r1',r[0])) }
-  else if(t===2){
-   if(c.cul)out.push(card(x,'r3',r[3]));
-   else{ out.push(card(x,'r2',r[1])); if(ix===hx){out.push(card(x,'h1',hh[0]));out.push(card(x,'r2',r[2]))} }
-  } else {
-   if(x===kil&&hh[1])out.push(card(x,'h2',hh[1])); else out.push(card(x,'r3',r[3]));
-  }
+  const r=R[x]||[];
+  if(!r.length){out.push([x,'r1',(REL[c.me]&&REL[c.me][x])||none(x)]);return}
+  if(t===1)out.push(c.cul?[x,'r2',r[1]]:[x,'r1',r[0]]);
+  else if(t===2)out.push(c.cul?[x,'r3',r[3]]:[x,'r2',r[1]]);
+  else out.push([x,'r3',r[3]]);
  });
+ const hec=(x,i)=>(HEC[c.me]&&HEC[c.me][x]||[])[i];
  if(t===2&&!c.cul){
-  const rest=cand.filter(x=>!pick.includes(x));
-  if(rest.length){const x=rest[sd%rest.length],r=R[x]||[],hh=Hc[x]||[];
-   if(r.length){ if(hh[0])out.push(card(x,'h1',hh[0])); out.push(card(x,'r3',r[3]),card(x,'r3',r[4])) }}
+  /* un hecho 1 (plateado): el de los 3 de abajo que tenga, si no el comodín */
+  let k=pick.findIndex(x=>hec(x,0));
+  if(k>=0)out[k]=[pick[k],'h1',hec(pick[k],0)];
+  else{const rest=cand.filter(x=>!pick.includes(x)&&hec(x,0));
+   if(rest.length&&out.length){const x=rest[sd%rest.length];out[out.length-1]=[x,'h1',hec(x,0)]}}
  }
+ if(t===3&&!c.cul){ /* hecho 2 (dorado): el del apagón si el señalado es el asesino */
+  const k=pick.indexOf(kil);if(k>=0&&hec(kil,1))out[k]=[kil,'h2',hec(kil,1)];
+ }
+ /* el testigo: lo que vio al volver la luz, argumento muy fuerte desde la ronda 2 */
+ if(t>=2&&!c.cul&&c.me===c.w&&kil&&(c.alive||[]).includes(kil)){
+  const card=[kil,'h2','Recordaste que cuando volvió la luz '+N(kil).split(' ')[0]+' no estaba con los demás: llegó a la sala después que todos.'];
+  const k=out.findIndex(o=>o[0]===kil);
+  if(k>=0)out[k]=card;else out.unshift(card);
+ }
+ out=out.slice(0,3).map(o=>card(o[0],o[1],o[2]));
  panel.append(h('div',{class:'hint',style:'margin:2px 0 10px'},'Revisa estos argumentos y piensa en quién elegir como sospechoso.'));
  out.forEach(e=>panel.append(e));
  wrap.append(h('button',{class:'ab',onclick:()=>{panel.style.display=panel.style.display==='none'?'block':'none'}},'busca argumentos'),panel);

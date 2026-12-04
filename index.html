@@ -170,7 +170,7 @@ h1{cursor:default}
 .tvci img{width:100%;height:100%;display:block}
 .tvct{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:3;color:#fff;font:800 6vh Syne,sans-serif;text-shadow:0 2px 14px rgba(0,0,0,.9);background:rgba(0,0,0,.35);padding:.4vh 2vw;border-radius:3vh}
 .tvx{position:absolute;right:14px;top:10px;background:none;border:0;color:inherit;opacity:.25;font-size:13px;cursor:pointer}
-.tvp{right:70px}.tvp.on{opacity:.95;font-weight:700}
+.tvp{right:70px}.tvf{right:150px}.tvp.on{opacity:.95;font-weight:700}
 .tvnav{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;z-index:5;max-width:92%}
 .tvnav button{background:rgba(0,0,0,.35);border:2px solid currentColor;color:inherit;width:46px;height:46px;border-radius:50%;font-size:20px;cursor:pointer}
 .tvnav span{font-size:13px;opacity:.7;text-align:center}
@@ -1378,8 +1378,9 @@ async function exitTest(){
 async function tAct(uu,key,v,e){
  const cur=Object.assign({},G.acts[uu]||{});
  if(key==='tv'){cur.tv=Object.assign({},cur.tv||{});cur.tv[v.q]=v.v}else cur[key]={e,v,t:Date.now()};
- G.acts[uu]=cur;await db.doc('acts/'+uu).set(cur);
+ G.acts[uu]=cur;(TST.pend=TST.pend||[]).push(db.doc('acts/'+uu).set(cur));
 }
+const tFlush=async()=>{const a=TST.pend||[];TST.pend=[];await Promise.all(a)};
 const hasAct=(uu,key,e)=>{const a=G.acts[uu]&&G.acts[uu][key];return a&&a.e===e};
 async function botFill(s,ev){
  const cul=CUL(+dec(s.s)),i=s.i,al=Object.keys(G.map).filter(x=>!(s.dead||[]).includes(x)),pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -1400,9 +1401,9 @@ async function advX(d){
  const ev=EV[s.i]||{};
  if(d>0&&ev.ty==='check'){
   const k=chkState();
-  if(k.cur){const uu=G.map[k.cur];await tAct(uu,'chk',Math.random()<.3?'y':'n',s.i);await refreshG(true);return render()}
+  if(k.cur){const uu=G.map[k.cur];await tAct(uu,'chk',Math.random()<.3?'y':'n',s.i);await tFlush();await refreshG(true);return render()}
  }
- if(d>0)await botFill(s,ev);
+ if(d>0){await botFill(s,ev);await tFlush()}
  await advance(d);
  TST.last='';
 }
@@ -1486,13 +1487,14 @@ function renderTV0(){
   if(top.length)foot.push('puntos: '+top.map(([x,v],i)=>(i+1)+'. '+N(x).split(' ')[0]+' '+v).join(' · '));
   if(foot.length)wrap.append(h('div',{class:'tvfoot'},foot.join('     ')));
  }
- wrap.append(h('button',{class:'tvx',onclick:exitTV},'salir'),h('button',{class:'tvx tvp'+(TVP.on?' on':''),onclick:tvToggleP},'prueba'));
+ wrap.append(h('button',{class:'tvx',onclick:exitTV},'salir'),h('button',{class:'tvx tvf',onclick:tvFs},'pantalla completa'),h('button',{class:'tvx tvp'+(TVP.on?' on':''),onclick:tvToggleP},'prueba'));
  if(TVP.on){const sl=EV[TVP.i];wrap.append(h('div',{class:'tvnav'},h('button',{onclick:()=>tvStep(-1)},'◂'),h('span',null,(TVP.i+1)+' / '+EV.length+(sl?' · '+sl.ti:'')),h('button',{onclick:()=>tvStep(1)},'▸')))}
  document.body.append(wrap);
 }
+const tvFs=()=>{try{const e=document.documentElement;if(!document.fullscreenElement&&e.requestFullscreen)e.requestFullscreen()}catch(_){}};
 function exitTV(){TVP.on=false;clearInterval(TVC.tm);clearInterval(tvTimer);tvTimer=null;document.querySelectorAll('.tv').forEach(x=>x.remove());view=isAdmin?'admin':'game';render()}
 async function openTV(){
- view='tv';try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}
+ view='tv';if(!window.__tvfs){window.__tvfs=1;document.addEventListener('click',()=>{if(view==='tv')tvFs()})}try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}
  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
  await refreshG(true);renderTV();
  clearInterval(tvTimer);tvSig='';

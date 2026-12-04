@@ -1350,7 +1350,8 @@ function memDb(){
 }
 const tuid=ch=>'bot_'+ch;
 async function startTest(){
- if(!TST.on){TST.real={db,uid,isAdmin,view};TST.on=true}
+ if(!TST.on){TST.real={db,uid,isAdmin,view,pv};TST.on=true}
+ pv=false;
  const base=TST.real.db;isAdmin=true;view='game';
  if(TST.live){db=pfxDb(base,'test/');for(const c of ['acts','roles','roster']){const q=await db.collection(c).get();for(const d of q.docs)await db.doc(c+'/'+d.id).delete()}await db.doc('game/state').delete()}else db=memDb();
  const chars=CHIDS.slice();
@@ -1369,7 +1370,7 @@ async function startTest(){
 }
 async function exitTest(){
  const r=TST.real;TST.on=false;TST.live=false;TST.real=null;
- if(r){db=r.db;uid=r.uid;isAdmin=r.isAdmin;view=r.view==='game'?'admin':r.view}
+ if(r){db=r.db;uid=r.uid;isAdmin=r.isAdmin;pv=!!r.pv;view=r.view==='game'?'admin':r.view}
  G.state=null;G.map={};G.uidChar={};G.names={};G.acts={};G.rolesFor=0;
  document.querySelectorAll('.tstbar,.dbar,.dpan,.dbub,.blk').forEach(x=>x.remove());
  view='admin';render();

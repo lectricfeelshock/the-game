@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--rx:0;--ry:0;--bg:#ff86b7;--fg:#0f6b3a;--ac:#fff1e0;--px:0;--py:0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--fg);font-family:"DM Sans",system-ui,sans-serif;transition:background .5s,color .5s;overflow-x:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#app{position:relative;min-height:100vh;min-height:100dvh;max-width:520px;margin:0 auto;padding:18px 26px 26px;display:flex;flex-direction:column}
+.top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:30px}
+.dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--fg);opacity:.2}
+.dots i.on{opacity:1}
+.back{background:none;border:0;color:var(--fg);font-size:24px;cursor:pointer;padding:0;text-align:left}
+.art{flex:0 0 auto;height:32vh;max-height:270px;min-height:160px;display:flex;align-items:center;justify-content:center;margin:8px 0 4px}
+.art svg{height:100%;width:auto;max-width:100%;overflow:visible;filter:drop-shadow(0 10px 10px rgba(0,0,0,.18))}
+.l1{transform:translate(calc(var(--px)*-7px),calc(var(--py)*-5px))}
+.l2{transform-origin:100px 82px;transform:translate(calc(var(--px)*7px),calc(var(--py)*5px)) rotate(calc(var(--px)*1.6deg))}
+.l3{transform:translate(calc(var(--px)*17px),calc(var(--py)*12px))}
+.sp{transform-box:fill-box;transform-origin:center;animation:tw 3.2s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.95;transform:scale(1) rotate(0)}50%{opacity:.35;transform:scale(.7) rotate(20deg)}}
+[fill="url(#gW)"]{stroke:rgba(0,0,0,.16);stroke-width:1.4}
+.step{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;animation:up .5s ease both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h1,h2{font-family:Syne,system-ui,sans-serif;font-weight:800;margin:0}
+h2{font-size:clamp(26px,7.4vw,38px);line-height:1.1;letter-spacing:-.4px;margin-bottom:22px;max-width:460px}
+h1{font-size:clamp(58px,19vw,92px);line-height:.88;letter-spacing:-2.5px}
+.sub{font:700 14px "DM Sans";letter-spacing:.42em;text-transform:uppercase;margin:16px 0 0 .42em}
+.hint{opacity:.75;font-size:16px;margin:-6px 0 16px;max-width:380px;line-height:1.4}
+.hint.big{opacity:1;font-size:19px;margin:0 0 14px}
+input{width:100%;background:none;border:0;border-bottom:3px solid var(--fg);padding:10px 0;font-size:26px;font-family:inherit;color:var(--fg);border-radius:0;text-align:center}
+input::placeholder{color:var(--fg);opacity:.35}
+input:focus{outline:none}
+.err{min-height:20px;margin-top:10px;font-size:14px;font-weight:700}
+.opt{display:block;width:100%;text-align:center;background:none;color:var(--fg);border:3px solid var(--fg);font:700 20px "DM Sans",sans-serif;padding:14px 20px;margin-bottom:12px;cursor:pointer;border-radius:34px 14px 30px 16px;transition:transform .15s,background .2s}
+.opt:nth-child(even){border-radius:16px 32px 14px 30px}
+.opt.on{background:var(--fg);color:var(--bg);transform:rotate(-1deg)}
+.gi{display:flex;align-items:center;gap:10px;margin-bottom:6px;width:100%}
+.gi input{font-size:21px}
+.gi button{background:none;border:0;color:var(--fg);font-size:26px;cursor:pointer;opacity:.6}
+.plus{background:none;border:3px dashed var(--fg);color:var(--fg);font:700 16px "DM Sans";padding:8px 18px;border-radius:24px;cursor:pointer;margin-top:10px}
+.foot{margin-top:auto;padding-top:22px;display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.go{width:68px;height:68px;border-radius:50% 46% 52% 48%;border:0;background:var(--fg);color:var(--bg);font-size:30px;cursor:pointer;transition:opacity .2s,transform .15s}
+.go:active{transform:scale(.94)}
+.go:disabled{opacity:.2;cursor:default}
+.go.wide{width:auto;padding:0 36px;height:60px;border-radius:40px 24px 38px 26px;font:800 20px Syne,sans-serif}
+.adm{margin-top:12px;text-align:center}
+.adm button{background:none;border:0;color:var(--fg);opacity:.5;font-size:12px;text-decoration:underline;cursor:pointer}
+.name{font:800 clamp(46px,15vw,80px)/.95 Syne,sans-serif;letter-spacing:-1.5px;animation:pop .8s cubic-bezier(.2,1.4,.4,1) both;margin:6px 0 10px;word-break:break-word}
+@keyframes pop{from{opacity:0;transform:scale(.4) rotate(-8deg)}to{opacity:1;transform:none}}
+.wl{list-style:none;padding:0;margin:0;width:100%}
+.wl li{border:3px solid var(--fg);font:700 20px "DM Sans";padding:13px 18px;margin-bottom:12px;border-radius:30px 14px 28px 16px;animation:up .5s ease both}
+.wl li:nth-child(even){border-radius:14px 30px 16px 28px}
+/* sobre */
+.env{position:relative;width:min(78vw,300px);height:min(52vw,200px);cursor:pointer;perspective:900px;animation:float 3s ease-in-out infinite;transform:translate(calc(var(--px)*10px),calc(var(--py)*6px)) rotate(calc(var(--px)*2deg))}
+@keyframes float{0%,100%{margin-top:0}50%{margin-top:-8px}}
+.env .bk{position:absolute;inset:0;border-radius:8px;background:linear-gradient(160deg,color-mix(in srgb,var(--ac) 80%,#000),var(--ac));box-shadow:0 18px 30px rgba(0,0,0,.28)}
+.env .lt{position:absolute;left:10px;right:10px;top:10px;bottom:10px;background:linear-gradient(#fffaf0,#f1e3c9);border-radius:4px;transition:transform .8s .35s;z-index:1}
+.env .fr{position:absolute;inset:0;z-index:2;background:linear-gradient(160deg,var(--ac),color-mix(in srgb,var(--ac) 78%,#000));clip-path:polygon(0 100%,0 12%,50% 64%,100% 12%,100% 100%);border-radius:0 0 8px 8px}
+.env .fl{position:absolute;left:0;top:0;width:100%;height:62%;z-index:3;transform-origin:top;transition:transform .7s,z-index 0s .35s;background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 88%,#fff),var(--ac));clip-path:polygon(0 0,100% 0,50% 100%)}
+.env .sl{position:absolute;left:50%;top:52%;width:34px;height:34px;margin:-17px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a7a,#c0261b);z-index:4;box-shadow:0 3px 6px rgba(0,0,0,.35);transition:opacity .3s}
+.env.open .fl{transform:rotateX(180deg);z-index:0}
+.env.open .lt{transform:translateY(-38%)}
+.env.open .sl{opacity:0}
+.paper{background:linear-gradient(#fffaf0,#f1e3c9);color:#2a2118;border-radius:6px;padding:30px 22px;width:100%;max-width:380px;box-shadow:0 18px 34px rgba(0,0,0,.28);transform:rotate(-1.2deg);position:relative;animation:up .7s ease both;margin:auto 0}
+.paper::before{content:"";position:absolute;inset:8px;border:1.5px solid rgba(42,33,24,.25);border-radius:3px;pointer-events:none}
+.paper .lb{font:700 12px "DM Sans";letter-spacing:.4em;text-transform:uppercase;opacity:.6;margin-bottom:14px}
+.paper h2{font-size:clamp(24px,7vw,32px);margin-bottom:16px;color:#2a2118}
+.paper p{margin:0;font-size:17px;line-height:1.4}
+.paper b{font-family:Syne,sans-serif;font-size:22px;color:#b3261a;display:block;margin-top:6px}
+.pl{border:3px solid var(--fg);border-radius:26px 12px 24px 14px;padding:14px 16px;margin-bottom:12px;font-size:14px;line-height:1.55;text-align:left;width:100%}
+.pl b{font:800 19px Syne,sans-serif}
+.tag{display:inline-block;border:2px solid var(--fg);border-radius:14px;padding:1px 9px;margin:3px 4px 0 0;font-size:12px}
+h1,.top{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+h1{cursor:default}
+.gate{position:fixed;inset:0;z-index:50;background:rgba(10,8,20,.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:24px;animation:up .25s ease both}
+.gbox{background:#fff6e6;color:#2a2118;border-radius:22px 12px 24px 14px;padding:26px 22px;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.gbox h3{font:800 21px Syne,sans-serif;margin:0 0 8px}
+.gbox p{margin:0 0 14px;opacity:.7;font-size:15px}
+.gbox .pin{border-bottom-color:#2a2118;color:#2a2118;letter-spacing:.5em;font-size:30px;text-indent:.5em}
+.gbox .pin::placeholder{color:#2a2118}
+.gbox .err{color:#b3261a}
+.gbox .ab{color:#2a2118;border-color:#2a2118;margin:14px 6px 0}
+.gbox .ab.on{background:#2a2118;color:#fff6e6}
+.gbox.shake{animation:shk .4s}
+@keyframes shk{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.gw{width:100%;margin-bottom:8px}
+.gw .gi{margin-bottom:2px}
+.gi .lb2{flex:none;background:none;border:2px solid var(--fg);border-radius:16px;padding:6px 10px;font:700 12px/1 "DM Sans";color:var(--fg);opacity:1;cursor:pointer;white-space:nowrap}
+.lkin{font-size:15px;margin:4px 0 6px;border-bottom-width:2px}
+.vl{display:inline-block;margin-top:8px;border:2px solid var(--fg);border-radius:18px;padding:4px 16px;font:700 14px "DM Sans";color:var(--fg);text-decoration:none}
+.fnote{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px auto 0;max-width:340px;font-size:15px;line-height:1.3}
+.flake{flex:none;background:none;border:0;color:var(--fg);cursor:pointer;padding:2px;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ab{background:none;border:3px solid var(--fg);color:var(--fg);font:700 15px "DM Sans";padding:10px 18px;border-radius:24px 12px 22px 14px;cursor:pointer;margin:0 6px 10px 0}
+
+.cd{display:inline-block;border:2px solid var(--fg);border-radius:20px;padding:4px 16px;font:700 14px "DM Sans";margin:0 0 14px;letter-spacing:.04em}
+.atag{display:inline-flex;align-items:center;gap:8px;font:700 12px "DM Sans";letter-spacing:.3em;text-transform:uppercase;opacity:.8;margin:0 0 12px}
+.atag i{width:9px;height:9px;border-radius:50%;background:#e5322d;animation:tw 1.2s infinite}
+.ccard{width:100%;max-width:380px;border:3px solid var(--fg);border-radius:26px 12px 24px 14px;padding:12px 16px;margin:0 0 12px;text-align:left}
+.ccard.k{background:var(--fg);color:var(--bg)}
+.ccard .cl{font:700 11px "DM Sans";letter-spacing:.3em;text-transform:uppercase;opacity:.7;margin-bottom:4px}
+.ccard .ct{font:800 20px/1.15 Syne,sans-serif}
+.ccard .cx{font-size:15px;line-height:1.4;margin-top:6px;opacity:.9}
+.blk{position:fixed;inset:0;z-index:40;background:#050508;color:#e9e4d8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:30px;text-align:center}
+.blt{font:800 30px Syne,sans-serif}
+.blb{background:none;border:2px solid #e9e4d8;color:#e9e4d8;font:700 18px "DM Sans";padding:12px 30px;border-radius:30px;cursor:pointer}
+.dbar,.simbar{position:fixed;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:60;background:rgba(8,10,22,.58);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.16);border-radius:28px;color:var(--fg,#fff);display:flex;align-items:center;gap:8px;padding:9px 10px;font:500 12.5px/1.3 "DM Sans",sans-serif;box-shadow:0 12px 34px rgba(0,0,0,.35)}
+.dbar>div,.simbar .simt{flex:1;text-align:center}
+.dbar b{font:700 13px "Syne",sans-serif;letter-spacing:.02em}
+.dbar button,.simbar button{background:var(--fg,#fff);color:#0b1020;border:0;border-radius:999px;min-width:44px;height:40px;font:800 17px "Syne",sans-serif;cursor:pointer;padding:0 12px}
+.dbub{position:fixed;right:8px;top:58%;z-index:62;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(8,10,22,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--fg,#fff);font:700 20px "Syne",sans-serif;opacity:.55;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);padding:0}
+.dbub.on{opacity:1;top:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 66px)}
+.mrow{display:flex;align-items:center;justify-content:space-between;width:100%;padding:5px 2px;color:var(--fg);font:600 16px "DM Sans",sans-serif}
+.mrow .mb{display:flex;align-items:center;gap:14px}
+.mrow button{width:38px;height:38px;border-radius:50%;border:2px solid var(--fg);background:none;color:var(--fg);font:700 20px "Syne",sans-serif;cursor:pointer;padding:0}
+.dbar button.dx{background:transparent;color:var(--fg,#fff);border:1.5px solid rgba(255,255,255,.35);min-width:40px;padding:0;font-size:14px}
+.simbar .simx{width:auto;padding:0 12px;font-size:13px;font-weight:700}
+.dcue{color:#ffd27a;font-weight:700;margin-top:2px}
+.simhead{position:fixed;left:0;right:0;top:0;z-index:60;background:#1a1626;color:#fff;padding:8px 10px;max-height:150px;overflow-y:auto}
+.simrow{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:3px 0;white-space:nowrap}
+.simlb{font:700 10px "DM Sans";letter-spacing:.15em;text-transform:uppercase;opacity:.6;flex:none;width:62px}
+.chip{flex:none;background:none;border:1.5px solid #ffffff66;color:#fff;border-radius:14px;padding:3px 10px;font:600 12px "DM Sans";cursor:pointer}
+.chip.on{background:#fff;color:#1a1626}
+
+.rrow{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid color-mix(in srgb,var(--fg) 25%,transparent);padding:6px 2px;font:700 17px "DM Sans"}
+.stars{display:flex;gap:2px}.star{background:none;border:0;font-size:30px;color:var(--fg);opacity:.25;cursor:pointer;padding:0 2px}.star.on{opacity:1}
+.dpan{position:fixed;left:10px;right:10px;bottom:74px;z-index:61;background:rgba(8,10,22,.78);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.16);color:var(--fg,#fff);font-family:'DM Sans',sans-serif;border-radius:22px;padding:10px 12px;max-height:46vh;overflow-y:auto;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.dpan button{background:var(--fg,#fff);color:#0b1020;border:0;border-radius:999px;width:30px;height:30px;font-weight:800}
+.dpan .tt{margin-top:8px;font-size:12px;opacity:.9;line-height:1.4}
+.prow{display:flex;align-items:center;gap:8px;padding:4px 0}.prow span{flex:1}.prow b{min-width:24px;text-align:center}
+.prow button{width:34px;height:30px;border:2px solid #1a1626;background:none;border-radius:10px;font-size:18px;cursor:pointer}
+.tiles{display:flex;gap:10px;width:100%;justify-content:center;align-items:stretch}
+.tile{flex:1;max-width:120px;background:none;border:3px solid var(--fg);color:var(--fg);border-radius:26px 12px 24px 14px;padding:14px 4px;display:flex;flex-direction:column;align-items:center;gap:8px;font:700 13px/1.2 "DM Sans";cursor:pointer}
+.tile:nth-child(even){border-radius:14px 26px 12px 24px}
+.rv{animation:up .8s ease both}
+.paper.fold{animation:fold .95s ease-in forwards}
+@keyframes fold{0%{transform:rotate(-1.2deg)}45%{transform:scale(.7,.4) rotate(-5deg)}100%{transform:scale(.04) translateY(120px) rotate(8deg);opacity:0}}
+
+.tv{position:fixed;inset:0;z-index:80;background:var(--bg);color:var(--fg);display:flex;align-items:center;justify-content:center;gap:4vw;padding:4vw 5vw 8vh;overflow:hidden}
+.tvart{flex:0 0 38%;height:70vh;display:flex;align-items:center;justify-content:center}.tvart svg{height:100%;width:auto;max-width:100%;overflow:visible;filter:drop-shadow(0 14px 14px rgba(0,0,0,.2))}
+.tvtxt{flex:1;max-width:56%;text-align:left;max-height:100%;overflow:hidden}.tvtxt h2{font-size:clamp(34px,5vw,84px);line-height:1.05;margin:0 0 2vh;max-width:none}
+.tvtxt p{font-size:clamp(20px,2.4vw,40px);line-height:1.3;margin:0 0 1.6vh}
+.tvcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1.4vh 1vw;margin-top:2vh}.tvcards .ccard{max-width:none}.tvcards .ct{font-size:clamp(20px,2.4vw,38px)}.tvcards .cx{font-size:clamp(16px,1.7vw,28px)}
+.tvopts{display:grid;gap:1.4vh;margin-top:2vh}.tvopt{border:4px solid var(--fg);border-radius:34px 14px 30px 16px;padding:1.6vh 2vw;font:700 clamp(22px,2.8vw,46px) "DM Sans"}
+.tvblack{background:#050508;color:#e9e4d8}.tvt{font:800 clamp(40px,7vw,120px) Syne,sans-serif}
+.tvfoot{position:absolute;left:5vw;right:5vw;bottom:3vh;font:700 clamp(14px,1.6vw,26px) "DM Sans";opacity:.85;white-space:pre-wrap}
+.tvx{position:absolute;right:14px;top:10px;background:none;border:0;color:inherit;opacity:.25;font-size:13px;cursor:pointer}
+
+/* ===== iconos 3D ===== */
+.art,.tvart{position:relative;perspective:800px}
+.sg{position:absolute;left:50%;top:52%;width:80%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--ac) 0%,transparent 68%);opacity:.5;filter:blur(6px);transform:translate(calc(-50% + var(--px)*-12px),calc(-50% + var(--py)*-8px))}
+.sprite{position:relative;height:100%;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 14px 10px rgba(0,0,0,.28));transform:translate(calc(var(--px)*6px),calc(var(--py)*4px)) rotateY(calc(var(--ry)*20deg)) rotateX(calc(var(--rx)*-13deg));will-change:transform}
+.sks{position:absolute;inset:0;pointer-events:none;transform:translate(calc(var(--px)*17px),calc(var(--py)*12px))}
+.sk{position:absolute;color:var(--ac);text-shadow:0 2px 6px rgba(0,0,0,.25);animation:tw 3.2s ease-in-out infinite}
+#bgl{position:fixed;inset:0;z-index:-1;background:#050508}
+#bgl i{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .8s}
+#bgl::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.3))}
+body::after{opacity:.06}
+h1,h2,.name{text-shadow:0 2px 14px rgba(0,0,0,.35)}
+
+/* ===== luz en movimiento ===== */
+.sprite{display:flex;height:100%;width:auto;max-width:100%;filter:none;animation:glow 5s ease-in-out infinite}
+.sprite img{height:100%;width:auto;display:block;max-width:100%;object-fit:contain;filter:drop-shadow(0 14px 10px rgba(0,0,0,.3))}
+.shine{position:absolute;inset:0;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;mix-blend-mode:screen;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.55) 50%,transparent 62%);background-size:300% 100%;background-position:130% 0;animation:sweep 6s ease-in-out infinite}
+@keyframes sweep{0%,55%{background-position:130% 0}100%{background-position:-30% 0}}
+@keyframes glow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12) saturate(1.08)}}
+.sg{animation:breathe 6s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.4;scale:.92}50%{opacity:.7;scale:1.08}}
+#bgl i{animation:drift 26s ease-in-out infinite alternate;transform-origin:50% 50%}
+#bgl i:nth-child(2){animation-duration:32s;animation-direction:alternate-reverse}
+@keyframes drift{0%{transform:scale(1.18) translate(-3%,-2%) rotate(-1deg)}50%{transform:scale(1.3) translate(3%,2%) rotate(1deg)}100%{transform:scale(1.2) translate(-2%,3%) rotate(-.5deg)}}
+#bgl::before{content:"";position:absolute;z-index:1;inset:-20%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle at 30% 30%,color-mix(in srgb,var(--ac) 55%,transparent) 0%,transparent 38%);animation:roam 20s ease-in-out infinite alternate}
+@keyframes roam{0%{transform:translate(-18%,-10%) scale(1)}50%{transform:translate(22%,18%) scale(1.25)}100%{transform:translate(0,38%) scale(.9)}}
+#bgl::after{z-index:2}
+@media (prefers-reduced-motion:reduce){#bgl i,#bgl::before,.sprite,.shine,.sg{animation:none}}
+.blo{display:flex;flex-direction:column;gap:10px;width:82%;max-width:340px;margin-top:20px}.blo .blb{position:static;width:100%}
+.tsttruth{padding:6px 10px;font-size:12px;line-height:1.35;max-height:130px;overflow:auto;color:#fff}
+.tstbar{z-index:70}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gF" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--fg) 70%,#fff)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--fg) 82%,#000)"/></linearGradient>
+<linearGradient id="gA" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--ac) 72%,#fff)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--ac) 80%,#000)"/></linearGradient>
+<linearGradient id="gW" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#ecd9b8"/></linearGradient>
+<radialGradient id="gR" cx=".35" cy=".3" r=".8"><stop offset="0" style="stop-color:color-mix(in srgb,var(--fg) 45%,#fff)"/><stop offset=".55" style="stop-color:var(--fg)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--fg) 60%,#000)"/></radialGradient>
+<radialGradient id="gQ" cx=".35" cy=".3" r=".8"><stop offset="0" style="stop-color:color-mix(in srgb,var(--ac) 45%,#fff)"/><stop offset=".55" style="stop-color:var(--ac)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--ac) 60%,#000)"/></radialGradient>
+<filter id="rough" x="-6%" y="-6%" width="112%" height="112%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4"/></filter>
+</defs></svg>
+<div id="app"></div>
+<script>
+const app=document.getElementById('app');
+const h=(t,a,...k)=>{const e=document.createElement(t);for(const x in (a||{})){if(x==='class')e.className=a[x];else if(x.startsWith('on'))e[x]=a[x];else if(a[x]!=null&&a[x]!==false)e.setAttribute(x,a[x])}k.flat().forEach(c=>{if(c==null||c===false)return;e.append(c.nodeType?c:document.createTextNode(c))});return e};
+
+/* ---------- preguntas y pasos ---------- */
+const QS=[
+ {k:'edad',q:'¿cuántos años tienes?',type:'number',ph:'tu edad'},
+ {k:'comida',q:'¿cuál es tu comida favorita?',ph:'esa que nunca falla'},
+ {k:'postre',q:'¿y tu postre favorito?',ph:'el que te hace feliz'},
+ {k:'sabor',q:'¿dulce o salado?',o:['dulce','salado','los dos, sin culpa']},
+ {k:'musica',q:'¿qué música suena en tu cabeza?',ph:'rock, cumbia, pop…'},
+ {k:'grupo',q:'¿grupo o cantante favorito?',ph:'ese que no te cansas de oír'},
+ {k:'pelicula',q:'¿una película que verías mil veces?',ph:'tu película favorita'},
+ {k:'serie',q:'¿qué serie te tiene atrapado?',ph:'tu serie favorita'},
+ {k:'clima',q:'¿calor o frío?',o:['team calor','team frío']},
+ {k:'juegos',q:'¿qué videojuegos juegas?',ph:'tus favoritos'},
+ {k:'mascotas',q:'¿tienes mascotas?',o:['gatos','perros','gatos y perros','ninguna']},
+ {k:'caricatura',q:'¿cuál es tu caricatura favorita?',ph:'la de tu infancia'},
+ {k:'juguete',q:'¿con qué juguete jugabas de niño?',ph:'tu juguete preferido'},
+ {k:'karaoke',q:'¿qué 3 canciones cantarías en el karaoke?',type:'trio'}
+];
+const S=[
+ {t:'intro'},
+ {t:'reg',k:'nombre',q:'¿cómo te llamas?',ph:'tu nombre',type:'text',chk:v=>v.length>=2||'escribe tu nombre'},
+ {t:'reg',k:'correo',q:'¿a qué correo te escribimos?',ph:'tucorreo@ejemplo.com',type:'email',chk:v=>/^\S+@\S+\.\S+$/.test(v)||'ese correo no parece correcto'},
+ {t:'reg',k:'telefono',q:'¿y tu teléfono?',ph:'10 dígitos',type:'tel',chk:v=>v.replace(/\D/g,'').length>=10||'faltan dígitos'},
+ ...QS.map(q=>Object.assign({t:'q'},q)),
+ {t:'gift'},{t:'done'}
+];
+const DONE=S.length-1,TOTAL=8,KIDX=S.findIndex(x=>x.k==='karaoke');
+const THEMES=[
+ {img:'bg/verdea.jpg',bg:'#030d0f',fg:'#eafff6',ac:'#ffc94a'},
+ {img:'bg/fuegoa.jpg',bg:'#270c02',fg:'#fff0dc',ac:'#ffb347'},
+ {img:'bg/marinoa.jpg',bg:'#1a1710',fg:'#eafff6',ac:'#ffc94a'},
+ {img:'bg/corala.jpg',bg:'#1e1116',fg:'#fff0dc',ac:'#ffb347'},
+ {img:'bg/ambara.jpg',bg:'#10150a',fg:'#eafff6',ac:'#ffc94a'},
+ {img:'bg/aurorab.jpg',bg:'#222414',fg:'#fff0dc',ac:'#ffb347'},
+ {img:'bg/verdeb.jpg',bg:'#050811',fg:'#eafff6',ac:'#ffc94a'},
+ {img:'bg/coralb.jpg',bg:'#1e1314',fg:'#fff0dc',ac:'#ffb347'},
+ {img:'bg/marinob.jpg',bg:'#1b130f',fg:'#eafff6',ac:'#ffc94a'},
+ {img:'bg/fuegob.jpg',bg:'#280308',fg:'#fff0dc',ac:'#ffb347'},
+ {img:'bg/ambarb.jpg',bg:'#121005',fg:'#fff0dc',ac:'#ffb347'},
+ {img:'bg/auroraa.jpg',bg:'#261e12',fg:'#fff0dc',ac:'#ffb347'}
+];
+/* historia: más oscuras y cálidas (ventanas iluminadas de noche) */
+const STHEMES=[
+ {img:'bg/fuegoa.jpg',bg:'#270c02',fg:'#fff0dc',ac:'#ffb347'},
+ {img:'bg/auroraa.jpg',bg:'#261e12',fg:'#fff0dc',ac:'#ffb347'},
+ {img:'bg/fuegob.jpg',bg:'#280308',fg:'#fff0dc',ac:'#ffb347'},
+ {img:'bg/aurorab.jpg',bg:'#222414',fg:'#fff0dc',ac:'#ffb347'},
+ {img:'bg/marinoa.jpg',bg:'#1a1710',fg:'#eafff6',ac:'#ffc94a'}
+];
+let storyMode=false;
+
+/* ---------- ilustraciones (cada pantalla tiene la suya) ---------- */
+const sp=(cx,cy,R,r,n=5)=>{const p=[];for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,q=i%2?r:R;p.push((cx+q*Math.cos(a)).toFixed(1)+' '+(cy+q*Math.sin(a)).toFixed(1))}return 'M'+p.join('L')+'Z'};
+const bulb=(x,y,r,c)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-4" y="-3" width="8" height="9" rx="2" fill="@F"/><path d="M0 6c-12 2-13 24 0 28 13-4 12-26 0-28Z" fill="${c}"/><path d="M-5 15q0 9 3 13" stroke="#fff" stroke-opacity=".55" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>`;
+const ART=[
+/*0 árbol*/()=>`<path d="M100 24L130 68h-14l30 42h-22l28 40H48l28-40H54l30-42H70Z" fill="@F"/><path d="M58 90Q100 110 142 90M52 126Q100 148 148 126" stroke="@A" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="91" y="148" width="18" height="12" fill="@A"/><circle cx="100" cy="66" r="6.5" fill="@Q"/><circle cx="82" cy="108" r="7.5" fill="@Q"/><circle cx="120" cy="112" r="7.5" fill="@Q"/><path d="M86 70L74 88M74 112L62 130" stroke="#fff" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/><path d="${sp(100,12,17,7)}" fill="@A"/>`,
+/*1 luces*/()=>`<path d="M-10 46Q50 104 100 60T210 72" stroke="var(--fg)" stroke-width="6" fill="none" stroke-linecap="round"/>${bulb(25,69,8,'@A')}${bulb(50,78,0,'@W')}${bulb(75,74,-8,'@A')}${bulb(125,46,12,'@W')}${bulb(150,42,0,'@A')}${bulb(175,51,-10,'@W')}`,
+/*2 regalo*/()=>`<rect x="52" y="76" width="96" height="74" rx="5" fill="@F"/><rect x="44" y="56" width="112" height="26" rx="5" fill="@F"/><rect x="91" y="56" width="18" height="94" fill="@A"/><path d="M100 56C74 10 44 36 74 54Z" fill="@A"/><path d="M100 56C126 10 156 36 126 54Z" fill="@A"/><circle cx="100" cy="55" r="8" fill="@Q"/><path d="M60 88V144" stroke="#fff" stroke-opacity=".2" stroke-width="5"/>`,
+/*3 esferas*/()=>`<path d="M62 52V26M142 74V48" stroke="var(--fg)" stroke-width="4" stroke-linecap="round"/><circle cx="62" cy="100" r="44" fill="@R"/><rect x="51" y="48" width="22" height="14" rx="3" fill="@A"/><path d="M20 100Q62 122 104 100" stroke="@A" stroke-width="7" fill="none"/><ellipse cx="44" cy="82" rx="8" ry="15" fill="#fff" opacity=".38" transform="rotate(30 44 82)"/><circle cx="144" cy="114" r="32" fill="@Q"/><rect x="135" y="72" width="18" height="12" rx="3" fill="@F"/><ellipse cx="132" cy="102" rx="6" ry="11" fill="#fff" opacity=".38" transform="rotate(30 132 102)"/>`,
+/*4 copo*/()=>`<g stroke="var(--fg)" stroke-width="9" stroke-linecap="round" fill="none"><path d="M100 14V146M43 47L157 113M43 113L157 47"/><path stroke-width="6" d="M88 28l12 12 12-12M88 132l12-12 12 12M32 62l17-1-5-16M168 98l-17 1 5 16M32 98l17 1-5 16M168 62l-17-1 5-16"/></g><circle cx="100" cy="80" r="17" fill="@Q"/><circle cx="100" cy="80" r="7" fill="@W"/>`,
+/*5 bastón*/()=>`<path d="M72 152V62A32 32 0 0 1 136 62" fill="none" stroke="@W" stroke-width="24" stroke-linecap="round"/><path d="M72 146V62A32 32 0 0 1 136 62" fill="none" stroke="@A" stroke-width="24" stroke-dasharray="13 17"/><path d="M62 150V64" stroke="#fff" stroke-opacity=".4" stroke-width="4" stroke-linecap="round"/>`,
+/*6 gorro*/()=>`<path d="M30 132Q38 28 118 30Q154 32 172 92L160 132Z" fill="@A"/><path d="M60 126Q70 70 110 52" stroke="#000" stroke-opacity=".12" stroke-width="10" fill="none"/><rect x="22" y="120" width="152" height="32" rx="16" fill="@W"/><circle cx="172" cy="86" r="18" fill="@W"/>`,
+/*7 estrella*/()=>`<path d="${sp(100,82,68,28)}" fill="@A"/><path d="${sp(100,82,68,28)}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2"/><path d="M100 82L100 14M100 82L165 62M100 82L140 138M100 82L60 138M100 82L35 62" stroke="#000" stroke-opacity=".15" stroke-width="2"/><circle cx="100" cy="82" r="10" fill="@W"/>`,
+/*8 campana*/()=>`<path d="M100 26c-34 0-46 36-46 66 0 16-10 24-16 32h124c-6-8-16-16-16-32 0-30-12-66-46-66Z" fill="@A"/><path d="M76 40c-14 12-16 34-16 56" stroke="#fff" stroke-opacity=".4" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="100" cy="136" r="13" fill="@R"/><circle cx="100" cy="20" r="7" fill="@F"/><path d="M100 24c-14-14-30-6-22 4s20 4 22-4ZM100 24c14-14 30-6 22 4s-20 4-22-4Z" fill="@F"/>`,
+/*9 media*/()=>`<path d="M72 24h54v66c0 8 4 12 10 16l22 12c14 8 12 30-4 34-16 4-36-2-54-18-14-12-28-24-28-44Z" fill="@A"/><rect x="66" y="12" width="66" height="28" rx="9" fill="@W"/><path d="M86 66h36M86 84h36" stroke="@W" stroke-width="6" stroke-linecap="round"/><path d="M132 134q14-6 22 4" stroke="@F" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M76 50V100" stroke="#fff" stroke-opacity=".3" stroke-width="4" stroke-linecap="round"/>`,
+/*10 galleta*/()=>`<circle cx="100" cy="36" r="24" fill="@F"/><rect x="74" y="60" width="52" height="56" rx="20" fill="@F"/><rect x="36" y="62" width="128" height="24" rx="12" fill="@F"/><rect x="76" y="100" width="22" height="50" rx="11" fill="@F" transform="rotate(8 87 100)"/><rect x="102" y="100" width="22" height="50" rx="11" fill="@F" transform="rotate(-8 113 100)"/><circle cx="91" cy="32" r="3.5" fill="@W"/><circle cx="109" cy="32" r="3.5" fill="@W"/><path d="M90 44q10 8 20 0" stroke="@W" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="100" cy="76" r="4.5" fill="@A"/><circle cx="100" cy="94" r="4.5" fill="@A"/><path d="M46 74h14M140 74h14" stroke="@W" stroke-width="4" stroke-linecap="round"/>`,
+/*11 guante*/()=>`<path d="M64 150V76c0-34 12-56 38-56s38 22 38 56v74Z" fill="@A"/><path d="M66 100c-24-8-30 14-20 28 6 8 20 4 20 4Z" fill="@A"/><rect x="60" y="126" width="84" height="28" rx="9" fill="@W"/><path d="M82 66l8 8-8 8-8-8ZM110 44l8 8-8 8-8-8ZM122 88l8 8-8 8-8-8Z" fill="@W"/><path d="M76 40c-6 16-6 40-4 56" stroke="#fff" stroke-opacity=".3" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+/*12 corona*/()=>{let s='';for(let i=0;i<18;i++)s+=`<ellipse cx="100" cy="34" rx="10" ry="24" fill="@F" transform="rotate(${i*20} 100 84)"/>`;for(let i=0;i<7;i++){const a=(i*51+12)*Math.PI/180;s+=`<circle cx="${(100+50*Math.cos(a)).toFixed(1)}" cy="${(84+50*Math.sin(a)).toFixed(1)}" r="5.5" fill="@Q"/>`}return s+`<path d="M100 134c-30-22-46 0-30 10s28-2 30-10ZM100 134c30-22 46 0 30 10s-28-2-30-10Z" fill="@A"/><circle cx="100" cy="136" r="8" fill="@Q"/>`},
+/*13 muñeco*/()=>`<circle cx="100" cy="118" r="38" fill="@W"/><circle cx="100" cy="62" r="28" fill="@W"/><rect x="66" y="46" width="68" height="9" rx="4" fill="@F"/><path d="M78 48h44l-6-26H84Z" fill="@F"/><circle cx="90" cy="60" r="3.2" fill="@F"/><circle cx="110" cy="60" r="3.2" fill="@F"/><path d="M100 66l24 5-24 5Z" fill="@A"/><path d="M72 88q28 14 56 0l2 13q-30 14-60 0Z" fill="@A"/><circle cx="100" cy="114" r="4" fill="@F"/><circle cx="100" cy="130" r="4" fill="@F"/>`,
+/*14 reno*/()=>`<g stroke="var(--fg)" stroke-width="7" stroke-linecap="round" fill="none"><path d="M70 56Q54 28 66 8M64 32L44 26M80 48Q80 26 94 16M130 56Q146 28 134 8M136 32L156 26M120 48Q120 26 106 16"/></g><ellipse cx="56" cy="80" rx="16" ry="9" fill="@F" transform="rotate(-25 56 80)"/><ellipse cx="144" cy="80" rx="16" ry="9" fill="@F" transform="rotate(25 144 80)"/><ellipse cx="100" cy="104" rx="40" ry="48" fill="@F"/><circle cx="84" cy="94" r="5.5" fill="@W"/><circle cx="116" cy="94" r="5.5" fill="@W"/><circle cx="100" cy="128" r="14" fill="@Q"/><ellipse cx="86" cy="86" rx="6" ry="13" fill="#fff" opacity=".18" transform="rotate(20 86 86)"/>`,
+/*15 taza*/()=>`<path d="M56 60h84v54c0 22-16 38-42 38S56 136 56 114Z" fill="@W"/><path d="M140 74h12a17 17 0 0 1 0 38h-14" fill="none" stroke="@W" stroke-width="10"/><ellipse cx="98" cy="60" rx="42" ry="9" fill="@F"/><path d="M57 100h82" stroke="@A" stroke-width="10"/><rect x="76" y="48" width="17" height="15" rx="5" fill="@W"/><rect x="102" y="50" width="17" height="14" rx="5" fill="@W"/><path d="M80 34q-9-10 0-18t0-14M110 34q-9-10 0-18t0-14" stroke="var(--fg)" stroke-opacity=".55" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+/*16 vela*/()=>`<ellipse cx="100" cy="148" rx="54" ry="10" fill="@F"/><rect x="80" y="66" width="40" height="82" rx="6" fill="@W"/><path d="M80 92q20 14 40 0v10q-20 14-40 0Z" fill="@A"/><path d="M100 18c-19 22-17 36 0 42 17-6 19-20 0-42Z" fill="@A"/><path d="M100 38c-7 9-6 14 0 17 6-3 7-8 0-17Z" fill="@W"/><rect x="98" y="58" width="4" height="9" fill="@F"/><path d="M50 146q14-28 32-10-14 16-32 10ZM150 146q-14-28-32-10 14 16 32 10Z" fill="@F"/><circle cx="100" cy="144" r="7" fill="@Q"/>`,
+/*17 acebo*/()=>`<g transform="translate(100 98) rotate(-35)"><path d="M0 0C20-34 70-34 92 0C70 34 20 34 0 0Z" fill="@F"/><path d="M8 0H84" stroke="#fff" stroke-opacity=".3" stroke-width="3"/></g><g transform="translate(100 98) rotate(-145)"><path d="M0 0C20-34 70-34 92 0C70 34 20 34 0 0Z" fill="@F"/><path d="M8 0H84" stroke="#fff" stroke-opacity=".3" stroke-width="3"/></g><circle cx="92" cy="100" r="11" fill="@Q"/><circle cx="112" cy="102" r="11" fill="@Q"/><circle cx="102" cy="118" r="11" fill="@Q"/>`,
+/*18 luna*/()=>`<path d="M122 12A68 68 0 1 0 172 116 56 56 0 0 1 122 12Z" fill="@A"/><path d="${sp(150,36,12,5)}" fill="@W"/><path d="${sp(168,78,8,3.4)}" fill="@W"/><path d="${sp(40,24,7,3)}" fill="@W"/>`,
+/*19 dulce*/()=>`<path d="M62 82L14 54V110Z" fill="@W"/><path d="M138 82L186 54V110Z" fill="@W"/><ellipse cx="100" cy="82" rx="48" ry="34" fill="@A"/><path d="M80 52Q96 82 80 112M108 50Q124 82 108 114" stroke="@W" stroke-width="10" fill="none" stroke-linecap="round"/><ellipse cx="82" cy="66" rx="10" ry="5" fill="#fff" opacity=".4" transform="rotate(-25 82 66)"/>`,
+/*20 etiqueta*/()=>`<path d="M62 22h76l20 22v104H42V44Z" fill="@W"/><circle cx="100" cy="44" r="7" fill="var(--bg)"/><path d="M100 44C92 18 74 4 62 -4M100 44C108 18 126 4 138 -4" stroke="var(--fg)" stroke-width="3" fill="none"/><path d="${sp(100,100,30,12)}" fill="@A"/><path d="M66 140h68" stroke="@F" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 9"/>`,
+/*21 estrellas*/()=>`<path d="${sp(100,76,52,21)}" fill="@A"/><path d="${sp(44,124,26,10.5)}" fill="@F"/><path d="${sp(158,122,32,13)}" fill="@W"/><path d="${sp(150,34,14,5.6)}" fill="@F"/>`
+];
+const fillArt=s=>s.replace(/@F/g,'url(#gF)').replace(/@A/g,'url(#gA)').replace(/@W/g,'url(#gW)').replace(/@R/g,'url(#gR)').replace(/@Q/g,'url(#gQ)');
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const spark=(x,y,s,c)=>`<path class="sp" d="M0-9 2.4-2.4 9 0 2.4 2.4 0 9-2.4 2.4-9 0-2.4-2.4Z" transform="translate(${x} ${y}) scale(${s})" fill="${c}" style="animation-delay:${(x*7%30)/10}s"/>`;
+const IKS=['window','wine','piano','key','candle','moon','letter','lens','watch','frame'];
+const IK=['tree','gift','bauble','cane','ginger','deer','bell','star','holly','hat'];
+function artBuild(i,box){
+ const n=storyMode?'s_'+IKS[i%10]:IK[i%10],r=rng(i*13+5);
+ let sp='';for(let j=0;j<4;j++){const x=6+r()*88,y=4+r()*84;sp+=`<span class="sk" style="left:${x}%;top:${y}%;font-size:${14+r()*16}px;animation-delay:${(r()*3).toFixed(1)}s">${j%2?'\u2726':'\u2727'}</span>`}
+ box.innerHTML=`<div class="sg"></div><div class="sprite"><img src="img/${n}.webp" alt=""><i class="shine" style="-webkit-mask-image:url(img/${n}.webp);mask-image:url(img/${n}.webp);animation-delay:${(r()*5).toFixed(1)}s"></i></div><div class="sks">${sp}</div>`;
+}
+const artEl=i=>{const d=h('div',{class:'art'});artBuild(i,d);return d};
+
+function setBg(u){let L=document.getElementById('bgl');if(!L){L=h('div',{id:'bgl'});L.innerHTML='<i></i><i></i>';document.body.prepend(L);L.dataset.k='0';L.dataset.u=''}
+ if(L.dataset.u===u)return;L.dataset.u=u;const k=1-(+L.dataset.k);L.dataset.k=String(k);const el=L.children[k];el.style.backgroundImage='url('+u+')';el.style.opacity=1;L.children[1-k].style.opacity=0}
+setTimeout(()=>{[...THEMES,...STHEMES].forEach(t=>{const m=new Image();m.src=t.img})},1500);
+function theme(i){const T=storyMode?STHEMES:THEMES,t=T[i%T.length],r=document.documentElement.style;r.setProperty('--bg',t.bg);r.setProperty('--fg',t.fg);r.setProperty('--ac',t.ac);if(t.img)setBg(t.img);let m=document.querySelector('meta[name=theme-color]');if(!m){m=h('meta',{name:'theme-color'});document.head.append(m)}m.content=t.bg}
+
+/* ---------- movimiento al inclinar ---------- */
+let tgt={x:0,y:0},cur={x:0,y:0},gyro=false,rot={x:0,y:0};
+const clamp=v=>Math.max(-1,Math.min(1,v));
+if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
+ addEventListener('deviceorientation',e=>{if(e.gamma==null)return;gyro=true;tgt.x=clamp(e.gamma/22);tgt.y=clamp(((e.beta||0)-45)/22)});
+ addEventListener('pointermove',e=>{if(gyro)return;tgt.x=(e.clientX/innerWidth-.5)*2;tgt.y=(e.clientY/innerHeight-.5)*2});
+ addEventListener('pointerdown',async()=>{try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(e){}},{once:true});
+ const t0=performance.now();
+ (function tick(t){const k=(t-t0)/1000,bx=Math.sin(k*.9)*.4,by=Math.cos(k*.7)*.3;
+  cur.x+=((tgt.x+bx)-cur.x)*.07;cur.y+=((tgt.y+by)-cur.y)*.07;
+  rot.x+=(tgt.x-rot.x)*.1;rot.y+=(tgt.y-rot.y)*.1;
+  const s=document.documentElement.style;s.setProperty('--rx',(Math.abs(rot.y)<.05?0:rot.y).toFixed(3));s.setProperty('--ry',(Math.abs(rot.x)<.05?0:rot.x).toFixed(3));s.setProperty('--px',cur.x.toFixed(3));s.setProperty('--py',cur.y.toFixed(3));requestAnimationFrame(tick)})(t0);
+}
+
+/* ---------- estado ---------- */
+const fresh=()=>({v:3,step:0,reg:{},ans:{},regalos:[{t:'',u:''}],updated:0});
+let db=null,uid=null,P=fresh(),isAdmin=false,view='game',pv=false,realP=null,realM=null;
+let match=null,doneCount=0,ph='wait',seenLetter=false,resume=0;
+const dataOf=s=>{if(!s)return null;const ex=typeof s.exists==='function'?s.exists():s.exists;if(ex===false)return null;const d=typeof s.data==='function'?s.data():s.data;return d&&Object.keys(d).length?d:null};
+async function listDocs(path){const s=await db.collection(path).get();const out=[],get=x=>({id:x.id,d:typeof x.data==='function'?x.data():x});
+ if(s.docs&&s.docs.length)s.docs.forEach(x=>out.push(get(x)));else if(s.forEach)s.forEach(x=>out.push(get(x)));return out}
+const giftsOf=a=>(a||[]).map(x=>typeof x==='string'?{t:x,u:''}:{t:(x&&x.t)||'',u:(x&&x.u)||''});
+function normUrl(v){v=(v||'').trim();if(!v)return '';if(!/^https?:\/\//i.test(v)){if(/^[\w-]+(\.[\w-]+)+(\/|$|\?)/.test(v))v='https://'+v;else return null}try{const u=new URL(v);return /^https?:$/.test(u.protocol)?u.href.replace(/^http:/,'https:'):null}catch(e){return null}}
+const enc=s=>btoa(s.split('').reverse().join('')),dec=s=>atob(s).split('').reverse().join('');
+
+function startPreview(){realP=P;realM=match;P=fresh();P.reg={nombre:'Fernando'};match={name:'Ana',regalos:giftsOf([{t:'Audífonos',u:'https://www.amazon.com.mx'},'Libro de cocina',{t:'Taza térmica',u:'https://www.mercadolibre.com.mx'}])};doneCount=5;pv=true;view='game';seenLetter=false;render()}
+function endPreview(){P=realP||fresh();match=realM;pv=false;realP=null;seenLetter=false;ph=match?'ask':'wait';render()}
+
+async function save(){
+ if(pv)return;
+ P.updated=Date.now();
+ try{
+  await db.doc('data/users/'+uid+'/profile').set(P);
+  await db.doc('players/'+uid).set(P);
+  await db.doc('roster/'+uid).set({nombre:P.reg.nombre||'',done:P.step>=DONE,regalos:P.regalos||[],updated:P.updated});
+ }catch(e){const m=document.querySelector('.err');if(m)m.textContent='no se pudo guardar, intenta otra vez'}
+}
+
+async function makeDraw(ros){
+ const ids=ros.filter(r=>r.d&&r.d.done).map(r=>r.id);
+ if(ids.length<3)return false;
+ let p;
+ for(let t=0;t<5000;t++){p=ids.slice();for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}if(ids.every((x,i)=>x!==p[i]))break;p=null}
+ if(!p)return false;
+ for(let i=0;i<ids.length;i++)await db.doc('draw/'+ids[i]).set({t:enc(p[i]),at:Date.now()});
+ return true;
+}
+async function loadPost(){
+ match=null;
+ try{
+  const ros=await listDocs('roster');
+  doneCount=ros.filter(r=>r.d&&r.d.done).length;
+  let mine=dataOf(await db.doc('draw/'+uid).get());
+  if(!mine&&isAdmin&&doneCount>=TOTAL){if(await makeDraw(ros))mine=dataOf(await db.doc('draw/'+uid).get())}
+  if(mine&&mine.t){const to=dec(mine.t),r=ros.find(x=>x.id===to);if(r)match={name:r.d.nombre||'tu persona',regalos:giftsOf(r.d.regalos)}}
+ }catch(e){}
+}
+async function go(n){
+ P.step=Math.max(0,Math.min(DONE,n));
+ await save();
+ if(P.step===DONE){seenLetter=false;if(pv){ph='wait'}else{await loadPost();ph=match?'ask':'wait'}}
+ render();
+}
+
+/* ---------- estructura ---------- */
+const dots=()=>{const d=h('div',{class:'dots'});for(let i=1;i<DONE;i++)d.append(h('i',{class:i<=P.step?'on':''}));return d};
+const adminLink=()=>pv?h('div',{class:'adm'},isAdmin?h('button',{onclick:()=>{view='admin';render()}},'ver familia'):null,isAdmin?' · ':null,isAdmin?h('button',{onclick:openSim},'simulador de alertas'):null,isAdmin?' · ':null,isAdmin?h('button',{onclick:openOb},'cuenta regresiva'):null,isAdmin?' · ':null,isAdmin?h('button',{onclick:openTV},'modo tele'):null,isAdmin?' · ':null,isAdmin?h('button',{onclick:()=>{pv=false;openTest()}},'partida de bots'):null,isAdmin?' · ':null,h('button',{onclick:endPreview},'salir de vista previa')):null;
+
+/* acceso admin: doble toque en el título (o en la franja de arriba) */
+let lastTap=0;
+function dbl(el){el.addEventListener('pointerup',()=>{const n=Date.now();if(n-lastTap<380){lastTap=0;openGate()}else lastTap=n})}
+function openGate(){
+ if(document.getElementById('gate'))return;
+ const ov=h('div',{id:'gate',class:'gate'}),box=h('div',{class:'gbox'});
+ ov.append(box);document.body.append(ov);
+ const close=()=>ov.remove();
+ ov.onclick=e=>{if(e.target===ov)close()};
+ const askOk=()=>box.replaceChildren(h('h3',null,'¿quieres acceder a la vista previa?'),h('div',null,h('button',{class:'ab',onclick:close},'cancelar'),h('button',{class:'ab on',onclick:()=>{close();if(!pv)startPreview()}},'aceptar')));
+ const inp=h('input',{type:'password',inputmode:'numeric',maxlength:'4',placeholder:'••••',autocomplete:'off',class:'pin'});
+ const msg=h('div',{class:'err'});
+ inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,4);msg.textContent='';
+  if(inp.value.length===4){if(inp.value==='1606')askOk();else{msg.textContent='clave incorrecta';box.classList.add('shake');setTimeout(()=>{box.classList.remove('shake');inp.value=''},420)}}};
+ box.replaceChildren(h('h3',null,'acceso admin'),h('p',null,'escribe tu clave de 4 dígitos'),inp,msg,h('button',{class:'ab',onclick:close},'cancelar'));
+ setTimeout(()=>inp.focus(),60);
+}
+function frameX(th,node,...kids){
+ theme(th);
+ const show=P.step>0&&P.step<DONE;
+ const mid=h('div',{style:'min-height:30px;display:flex;align-items:center;justify-content:center'},show?dots():null);dbl(mid);
+ const top=h('div',{class:'top'},P.step>1&&P.step<DONE?h('button',{class:'back',onclick:()=>go(P.step-1)},'←'):h('span'),mid,h('span'));
+ app.replaceChildren(top,node||'',h('div',{class:'step'},...kids),adminLink()||'');
+}
+const frame=(i,...kids)=>frameX(i,artEl(i),...kids);
+function foot(dis,fn,wide){const b=h('button',{class:'go'+(wide?' wide':''),onclick:fn},wide||'→');b.disabled=!!dis;return h('div',{class:'foot'},b)}
+
+function render(){
+ storyMode=false;
+ document.querySelectorAll('.blk,.dbar,.dpan,.dbub,.simhead,.simbar').forEach(x=>x.remove());
+ if(view==='tv')return renderTV();
+ document.querySelectorAll('.tv').forEach(x=>x.remove());
+ if(view!=='sim'&&view!=='ob'){app.style.paddingTop='';app.style.paddingBottom=''}
+ if(view==='sim')return renderSim();
+ if(view==='ob')return renderObPrev();
+ if(view==='admin')return renderAdmin();
+ if(!pv&&G.state&&G.uidChar[uid]){if(G.state.i>=0)return rGame();if(daysLeft()<=7||TST.on)return rPre()}
+ const s=S[P.step];
+ if(s.t==='intro')return rIntro();
+ if(s.t==='reg')return rInput(s,P.reg);
+ if(s.t==='q')return s.type==='trio'?rTrio(s):s.o?rChoice(s):rInput(s,P.ans);
+ if(s.t==='gift')return rGift();
+ return rPost();
+}
+
+function rIntro(){
+ const t=h('h1',null,'the',h('br'),'game');dbl(t);
+ frame(0,t,h('div',{class:'sub'},'christmas time'),foot(false,()=>{const n=resume||1;resume=0;go(n)},resume?'continuar':'entrar'));
+}
+function rInput(s,store){
+ const inp=h('input',{type:s.type||'text',placeholder:s.ph||'',value:store[s.k]||'',inputmode:s.type==='number'?'numeric':null,autocomplete:'off'});
+ const err=h('div',{class:'err'});
+ const f=foot(!pv&&!inp.value.trim(),async()=>{
+  const v=inp.value.trim();
+  if(pv){go(P.step+1);return}
+  if(s.chk){const r=s.chk(v);if(r!==true){err.textContent=r;return}}
+  if(s.k==='edad'&&(+v<1||+v>110)){err.textContent='escribe una edad válida';return}
+  store[s.k]=s.k==='telefono'?v.replace(/\D/g,''):v;go(P.step+1);
+ });
+ const btn=f.querySelector('button');
+ inp.oninput=()=>{btn.disabled=!pv&&!inp.value.trim();err.textContent=''};
+ inp.onkeydown=e=>{if(e.key==='Enter'&&!btn.disabled)btn.click()};
+ const first=(P.reg.nombre||'').split(' ')[0];
+ frame(P.step,h('h2',null,(s.t==='q'&&first&&S[P.step-1].t==='reg'?first+', ':'')+s.q),inp,err,f);
+ setTimeout(()=>inp.focus(),80);
+}
+function rTrio(s){
+ const cur=Array.isArray(P.ans[s.k])?P.ans[s.k]:[];
+ const ins=[0,1,2].map(i=>h('input',{type:'text',placeholder:'canción '+(i+1),value:cur[i]||'',autocomplete:'off',style:'font-size:20px;margin-bottom:8px'}));
+ const f=foot(true,()=>{if(pv){go(P.step+1);return}P.ans[s.k]=ins.map(x=>x.value.trim());go(P.step+1)});
+ const btn=f.querySelector('button'),chk=()=>{btn.disabled=!pv&&ins.some(x=>!x.value.trim())};
+ ins.forEach(x=>x.oninput=chk);chk();
+ frame(P.step,h('h2',null,s.q),h('p',{class:'hint'},'de esas saldrá la que te toque cantar'),...ins,f);
+}
+function rChoice(s){
+ let sel=P.ans[s.k]||'';
+ const box=h('div',{style:'width:100%'});
+ const f=foot(!pv&&!sel,()=>{if(sel)P.ans[s.k]=sel;go(P.step+1)});
+ const btn=f.querySelector('button');
+ s.o.forEach(o=>{const b=h('button',{class:'opt'+(o===sel?' on':'')},o);
+  b.onclick=()=>{sel=o;box.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));b.classList.add('on');btn.disabled=false};box.append(b)});
+ frame(P.step,h('h2',null,s.q),box,f);
+}
+function rGift(edit){
+ const list=giftsOf(P.regalos);if(!list.length)list.push({t:'',u:''});
+ const box=h('div',{style:'width:100%'}),err=h('div',{class:'err'});
+ const f=foot(true,async()=>{
+  const out=[];
+  for(let i=0;i<list.length;i++){const t=list[i].t.trim();if(!t)continue;const u=normUrl(list[i].u);if(u===null){err.textContent='revisa el link de la opción '+(i+1);return}out.push({t,u})}
+  P.regalos=out.slice(0,5);
+  if(edit){btn.disabled=true;await save();ph='letter';render()}else go(P.step+1);
+ },edit?'guardar':null);
+ const btn=f.querySelector('button');
+ const plus=h('button',{class:'plus'},'+ otra opción');
+ const upd=()=>{btn.disabled=!pv&&!list.some(x=>x.t.trim());plus.style.display=list.length>=5?'none':'inline-block'};
+ const draw=()=>{box.replaceChildren(...list.map((it,i)=>{
+  const inp=h('input',{placeholder:'opción '+(i+1),value:it.t,autocomplete:'off'});inp.oninput=()=>{it.t=inp.value;err.textContent='';upd()};
+  const lin=h('input',{class:'lkin',type:'url',placeholder:'pega el link (Amazon, Mercado Libre…)',value:it.u,autocomplete:'off',style:it.u?'':'display:none'});
+  lin.oninput=()=>{it.u=lin.value;err.textContent='';lb.textContent=lin.value.trim()?'link ✓':'agregar link'};
+  const lb=h('button',{class:'lb2',onclick:()=>{const show=lin.style.display==='none';lin.style.display=show?'block':'none';if(show)lin.focus()}},it.u?'link ✓':'agregar link');
+  return h('div',{class:'gw'},h('div',{class:'gi'},inp,lb,list.length>1?h('button',{onclick:()=>{list.splice(i,1);draw()}},'×'):null),lin)}));upd()};
+ plus.onclick=()=>{if(list.length<5){list.push({t:'',u:''});draw();const a=box.querySelectorAll('.gi input');a[a.length-1].focus()}};
+ frame(edit?9:P.step,h('h2',null,edit?'cambia tus regalos':'¿qué regalo quieres esta navidad?'),h('p',{class:'hint'},'hasta 5 ideas, mínimo 1. puedes agregar un link a cada una.'),box,err,plus,f);
+ draw();
+}
+
+/* ---------- después del cuestionario ---------- */
+function rPost(){
+ const first=(P.reg.nombre||'').split(' ')[0];
+ if(ph==='wait'){
+  const f=h('div',{class:'foot'});
+  const chk=h('button',{class:'plus',onclick:async()=>{if(pv){ph='ask';return render()}chk.textContent='revisando…';await loadPost();ph=match?'ask':'wait';render()}},pv?'siguiente →':'revisar si ya está listo');
+  f.append(chk);
+  if(!pv&&!match)f.append(h('button',{class:'plus',style:'margin:0;border-style:solid;opacity:.7',onclick:()=>go(1)},'editar mis respuestas'));
+  return frame(DONE,cdEl()||'',h('h2',null,'listo'+(first?', '+first:'')+'.'),h('p',{class:'hint big'},'pronto te diremos quién te tocó en el intercambio.'),h('p',{class:'hint'},doneCount+' de '+TOTAL+' ya terminaron'),f);
+ }
+ if(ph==='ask')return frame(19,h('h2',null,'¿quieres saber quién te tocó en el intercambio?'),foot(false,()=>{ph='reveal';render()},'sí'));
+ if(ph==='reveal')return frame(20,h('p',{class:'hint big',style:'margin-bottom:4px'},'te tocó regalarle a'),h('div',{class:'name'},match?match.name:'…'),foot(false,()=>{ph='wishes';render()}));
+ if(ph==='wishes'||ph==='wishes2'){
+  const second=ph==='wishes2';
+  const gl=match&&match.regalos.length?match.regalos:[{t:'(aún sin ideas)',u:''}];
+  const ul=h('ul',{class:'wl'},gl.map((r,i)=>{const u=normUrl(r.u);return h('li',{style:'animation-delay:'+(i*.12)+'s'},r.t,u?h('div',null,h('a',{class:'vl',href:u,target:'_blank',rel:'noopener noreferrer'},'ver link')):null)}));
+  const f=second?h('div',{class:'foot'},h('button',{class:'plus',onclick:()=>{ph='letter';render()}},'volver a la carta')):foot(false,()=>{ph='env';render()});
+  return frame(21,h('h2',null,'esto le gustaría recibir a '+(match?match.name:'')),second?h('p',{class:'hint'},'recuerda: de $350 a $850'):null,ul,f);
+ }
+ if(ph==='env'){
+  const env=h('div',{class:'env'},h('div',{class:'bk'}),h('div',{class:'lt'}),h('div',{class:'fr'}),h('div',{class:'fl'}),h('div',{class:'sl'}));
+  const wrap=h('div',{class:'art',style:'margin-top:46px'},env);
+  env.onclick=()=>{if(env.classList.contains('open'))return;env.classList.add('open');setTimeout(()=>{ph='letter';render()},1300)};
+  return frameX(2,wrap,h('h2',{style:'margin-top:14px'},'tienes un sobre'),h('p',{class:'hint'},'tócalo para abrirlo'));
+ }
+ if(ph==='editgifts')return rGift(true);
+ if(ph==='letter'){
+  const card=h('div',{class:'paper'},h('div',{class:'lb'},'invitación'),h('h2',null,'te esperamos este 24 de diciembre para la fiesta navideña'),h('p',null,'el rango de precios del regalo es de'),h('b',null,'$350 a $850'));
+  const flake=h('button',{class:'flake',title:'cambiar mis regalos',onclick:()=>{ph='editgifts';render()}});
+  flake.innerHTML='<svg viewBox="0 0 100 100" width="44" height="44"><g stroke="currentColor" stroke-width="7" stroke-linecap="round" fill="none"><path d="M50 8V92M14 29L86 71M14 71L86 29"/><path stroke-width="5" d="M42 16l8 8 8-8M42 84l8-8 8 8M10 38l11-1-3-11M90 62l-11 1 3 11M10 62l11 1-3 11M90 38l-11-1 3-11"/></g></svg>';
+  const note=h('div',{class:'fnote'},h('span',null,'¿Quieres cambiar tus regalos? Toca el copo de nieve'),flake);
+  return frameX(4,'',cdEl()||'',card,note,foot(false,()=>{ph='wishes2';render()},'ver regalos'));
+ }
+}
+
+/* ---------- admin ---------- */
+async function renderAdmin(){
+ theme(2);app.replaceChildren(h('div',{class:'step'},h('h2',null,'cargando…')));
+ let rows=[],ros=[],dr=[];
+ try{rows=await listDocs('players')}catch(e){view='game';isAdmin=false;return render()}
+ try{ros=await listDocs('roster');dr=await listDocs('draw')}catch(e){}
+ const done=ros.filter(r=>r.d&&r.d.done).length;
+ const wrap=h('div',{class:'step'},h('h2',null,done+' completos · '+rows.length+' de '+TOTAL));
+ const nm=id=>{const r=ros.find(x=>x.id===id);return r&&r.d.nombre||'?'};
+ const bar=h('div',{style:'width:100%;text-align:center'});
+ if(!dr.length)bar.append(h('button',{class:'ab',disabled:done<3?'disabled':null,onclick:async()=>{if(await makeDraw(ros))renderAdmin();else alert('Se necesitan al menos 3 personas completas.')}},'hacer sorteo ahora'));
+ else{
+  bar.append(h('button',{class:'ab',onclick:async()=>{if(confirm('Se vuelve a sortear y cambian todos los resultados. ¿Seguro?')){await makeDraw(ros);renderAdmin()}}},'rehacer sorteo'));
+  bar.append(h('button',{class:'ab',onclick:()=>{if(!confirm('Esto muestra quién le toca a quién (spoiler). ¿Seguro?'))return;
+   const box=h('div',{class:'pl'},dr.map(x=>h('div',null,nm(x.id)+' → '+nm(dec(x.d.t)))));bar.append(box)}},'ver sorteo (spoiler)'));
+ }
+ wrap.append(bar);
+ await refreshG(true);
+ const gb=h('div',{style:'width:100%;margin-bottom:12px'});
+ if(G.state){const pre=G.state.i<0;gb.append(h('p',{class:'hint'},pre?'personajes asignados · aún antes de la fiesta':'partida en curso · '+(G.state.i+1)+'/'+EV.length+' · '+EV[G.state.i].ti),h('button',{class:'ab',onclick:async()=>{if(pre){await advance(1)}view='game';render()}},pre?'abrir la fiesta (empezar)':'ir a la partida (director)'),h('button',{class:'ab',onclick:async()=>{if(confirm('Se borra la partida actual.')){await clearGame();G.state=null;G.uidChar={};G.map={};G.acts={};renderAdmin()}}},'terminar partida'))}
+ else gb.append(h('button',{class:'ab',onclick:async()=>{if(await startGame()){await refreshG(true);renderAdmin()}}},'asignar personajes'));
+ gb.append(h('button',{class:'ab',onclick:openTV},'modo tele (proyectar)'),h('button',{class:'ab',onclick:openSim},'simulador de alertas'),h('button',{class:'ab',onclick:openOb},'cuenta regresiva (vista previa)'),h('button',{class:'ab',onclick:openTest},'partida de prueba (bots)'));
+ wrap.append(gb);
+ rows.sort((a,b)=>((a.d.reg&&a.d.reg.nombre)||'').localeCompare((b.d.reg&&b.d.reg.nombre)||'')).forEach(({d:r})=>{
+  const a=r.ans||{},g=r.reg||{};
+  wrap.append(h('div',{class:'pl'},h('b',null,g.nombre||'(sin nombre)'),h('br'),(g.correo||'')+' · '+(g.telefono||''),h('br'),
+   Object.keys(a).map(k=>h('span',{class:'tag'},k+': '+a[k])),h('br'),'regalos: '+(giftsOf(r.regalos).map(x=>x.t+(x.u?' (link)':'')).join(' · ')||'—'),h('br'),r.step>=DONE?'completo':'va en el paso '+r.step));
+ });
+ wrap.append(h('div',{class:'foot',style:'margin-top:10px'},h('button',{class:'plus',onclick:()=>{view='game';render()}},'← volver')));
+ app.replaceChildren(wrap);
+}
+
+/* ================= MODO FIESTA ================= */
+const CH={
+ pilar:{n:'Pilar Escobedo',f:1,r:'pianista de la casa',fam:0,d:'Hija secreta de Don Aurelio, la menor de todos. Su madre, Lucía Escobedo, desapareció cuando era niña y Chelo la crió. Toca el piano en la hacienda desde hace 20 años.',song:'Noche de paz',sec:'Eres hija de Aurelio, pero nunca te reconoció. Tu madre, Lucía, desapareció cuando eras niña y sospechas que él sabe qué le pasó. Crees que en la cena va a decirte algo… o a borrarte del testamento sin darte la verdad.',al:'Estás en el piano, repasando el vals que Aurelio te pidió para esta noche. Chelo te trajo un té hace rato y lo dejaste enfriar sin tocarlo.',inv:'Quiero que esta noche toques para mí, como siempre. Hay cosas que te debo decir.',por:'Es por eso que esta noche no piensas irte sin respuestas.'},
+ joaquin:{n:'Joaquín Lamas',f:0,r:'socio de Aurelio',fam:0,d:'Amigo de toda la vida de Don Aurelio y su socio en la vinícola. Un poco menor que él, con cuentas pendientes entre los dos.',song:'Blanca Navidad',sec:'Aurelio se quedó con las tierras de tu padre hace 40 años y te hundió en deudas con gente peligrosa. Desfalcaste la vinícola para pagarlas, y temes que en la cena enseñe los libros y te entregue a la policía.',al:'Estás en la barra, contando en voz baja cuántas copas llevas solo para llevarle la contraria a Aurelio, que siempre dice que bebes de más. Ya perdiste la cuenta.',inv:'Amigo viejo, trae tu mejor vino. Hay cuentas que arreglar entre nosotros.',por:'Es por eso que esta noche no despegas el ojo de Aurelio ni de los libros contables.'},
+ mauricio:{n:'Mauricio Montalvo',f:0,r:'hijo mayor de Aurelio',fam:1,d:'Hijo mayor reconocido de Don Aurelio. Médico, trabaja demasiado. Casado con Sofía y papá de Valentina.',song:'Jingle Bell Rock',sec:'Llevas años esperando heredar el negocio. Firmaste el acta médica que dejó sin tratamiento a tu madre Elena, y Aurelio lo sabe. Temes que en la cena se la entregue a Renata y te desherede.',al:'Contestas una llamada del hospital: una paciente grave que no te deja en paz ni en Nochebuena. Das instrucciones con voz firme de doctor, aunque por dentro estás muy lejos.',inv:'Hijo, deja el hospital un rato. Es hora de hablar del futuro de la hacienda.',por:'Es por eso que vienes a demostrar que mereces lo que tu padre construyó.'},
+ renata:{n:'Renata Montalvo',f:1,r:'hija de Aurelio, periodista',fam:1,d:'Hija reconocida de Don Aurelio. Periodista, distraída y extraña desde que murió su madre: se pierde en sus pensamientos y a veces habla sola.',song:'Last Christmas',sec:'Estás convencida de que Aurelio dejó morir a tu madre Elena por no pagar su tratamiento. Hoy encontraste pruebas de que Mauricio y Ernesto lo ayudaron a taparlo, y crees que en la cena Aurelio va a dar su propia versión de los hechos.',al:'Miras las fotos antiguas del pasillo, perdida en tus pensamientos. En una, Elena sonríe con un vestido verde; le hablas bajito, como si pudiera contestarte.',inv:'Hija, sin libreta ni grabadora. Aunque sea esta vez, ven como familia.',por:'Es por eso que traes la grabadora en la bolsa… y el corazón cerrado.'},
+ ernesto:{n:'Ernesto Montalvo',f:0,r:'hermano menor de Aurelio',fam:1,d:'Hermano menor de Don Aurelio, abogado. Tiene un pleito con él por la propiedad de la hacienda.',song:'Mi burrito sabanero',sec:'Aurelio se quedó con la hacienda que creías tuya y años atrás te obligó a encubrir legalmente el asunto médico de Elena. Temes que en la cena anuncie que vende la hacienda y te hunda con ese secreto.',al:'Lees unos papeles que traes en el saco, con los lentes en la punta de la nariz. Cada vez que pasa alguien los guardas con gesto de abogado que no quiere que le lean el pensamiento.',inv:'Hermano, trae tus papeles. Ya es hora de hablar de la hacienda.',por:'Es por eso que traes los papeles de la hacienda guardados en el saco.'},
+ sofia:{n:'Sofía Montemayor',f:1,r:'esposa de Mauricio, anticuaria',fam:1,d:'Esposa de Mauricio y anticuaria. Sabe lo que valen las cosas de la casa.',song:'Campana sobre campana',sec:'Le fuiste infiel a Mauricio una vez y Aurelio lo descubrió. Además llevas años vendiendo piezas de la colección de la hacienda por debajo del agua. Temes que en la cena se lo cuente todo a tu esposo.',al:'Revisas la vitrina de antigüedades con ojo clínico: acomodas una figurilla que alguien movió medio centímetro. Es tu manera de respirar cuando estás nerviosa.',inv:'Sofía, tu ojo para las antigüedades me hace falta. Y tu compañía, supongo.',por:'Es por eso que no sueltas el celular ni dejas solo a tu esposo.'},
+ valentina:{n:'Valentina Montalvo',f:1,r:'hija consentida de Mauricio',fam:1,d:'Hija consentida de Mauricio y novia de Tomás. Casi no conoce a sus papás.',song:'All I Want for Christmas Is You',sec:'Hace meses planeas irte lejos con Tomás y Aurelio lo sospecha. Piensas pedirle su bendición y algo de dinero; sabes que quizá se niegue y amenace con contárselo a tu papá en la cena.',al:'Estás en la sala junto a Tomás, sin soltarle la mano. Le susurras planes de cómo sería la vida lejos de aquí, y él sonríe como si ya estuvieran ahí.',inv:'Mi consentida, ven con quien quieras. Tengo curiosidad por conocerlo.',por:'Es por eso que vienes por Tomás, no por la tradición.'},
+ tomas:{n:'Tomás Rivas',f:0,r:'novio de Valentina',fam:0,d:'Novio de Valentina. Rebelde, con pinta de rufián, y nadie lo quiere en esta fiesta.',song:'Feliz Navidad',sec:'Tu pasado no es limpio: usaste otro nombre y dejaste una estafa atrás. Aurelio mandó investigarte, y temes que en la cena se lo cuente a Valentina y llame a la policía.',al:'Estás en la sala junto a Valentina, sin despegarte. Observas a la familia con una sonrisa ladeada, midiendo quién te mira feo y quién no.',inv:'Joven, me hablaron de ti. Compórtate y ven a cenar.',por:'Es por eso que vienes a esta fiesta aunque nadie te quiera aquí.'}
+};
+const CHIDS=Object.keys(CH);
+const N=c=>CH[c]?CH[c].n:(c||'');
+const REL={
+ pilar:{aurelio:'Tu padre, aunque nunca lo ha dicho en voz alta. Te escuchó tocar durante veinte años y jamás te nombró. Tu madre, Lucía, desapareció cuando eras niña y él nunca quiso hablar de ella.',chelo:'Chelo te crió desde que Lucía desapareció. Es tu madre en todo menos en la sangre, y la única que te cuidó sin pedirte nada.',joaquin:'Amigo de toda la vida de tu padre y su socio. Lo viste discutir con él a puerta cerrada más de una vez, y sabes que Aurelio le guarda algo.',mauricio:'Tu hermano mayor, aunque él no lo sabe. Una vez coincidieron en el hospital y notaste cómo te miraba. Trabaja demasiado y casi no convive con la familia.',renata:'Tu media hermana, periodista. Hace preguntas incómodas y escribe lo que descubre. Si algún día investiga tu origen, todo se sabrá. Desde que murió Elena anda dispersa y extraña: se queda mirando la nada.',ernesto:'El hermano de tu padre. Chelo lo cachó quejándose por teléfono de la hacienda y te lo contó. Nunca perdonó que Aurelio se quedara con todo.',sofia:'La esposa de Mauricio y anticuaria. Platicas con ella de vez en cuando: sabe de valor y de silencios, y sospechas que guarda uno muy grande.',valentina:'Tu sobrina, joven y consentida. Casi no te conoce y no sabe que eres su tía.',tomas:'El novio de Valentina. Tiene pinta de rufián, pero es de los pocos que te saluda por tu nombre.'},
+ joaquin:{aurelio:'Tu amigo de toda la vida, desde que ambos eran jóvenes. Hoy hay rencores y deudas entre ustedes: sientes que te quitó lo que era tuyo. Eres un poco menor que él.',chelo:'El ama de llaves. Lleva toda la vida en la casa y lo ve todo. Si alguien sabe lo que pasa aquí, es ella.',pilar:'La pianista. Sabes que es más cercana a Aurelio de lo que aparenta, y sospechas que hay una historia detrás.',mauricio:'El hijo mayor, médico y siempre ocupado. Va a heredar mucho y no tiene idea de lo que cuesta mantenerlo.',renata:'La periodista de la familia. Te mira con sospecha y hace preguntas sobre la sociedad. Cuidado con ella. Desde que murió Elena anda dispersa y extraña: se queda mirando la nada.',ernesto:'El hermano de Aurelio, abogado. No te soporta y es mutuo: dice que te aprovechaste de su hermano.',sofia:'La esposa de Mauricio. Coinciden en subastas y sabes que le gusta lo caro. Tus tratos no la convencen.',valentina:'La hija de Mauricio. Podría haberte visto en cierta app de citas, y ojalá no lo recuerde.',tomas:'El novio de Valentina. Un rebelde con pinta de rufián que te mira como si supiera algo de ti.'},
+ mauricio:{aurelio:'Tu padre. Trabajas tanto por su aprobación que casi no lo ves. Desde que murió tu madre Elena, hace cinco años, la casa ya no es la misma.',chelo:'Chelo te cuidó de niño junto a tu madre Elena. Todos la quieren, y tú más que nadie.',pilar:'La pianista. Una vez la viste en el hospital y notaste algo raro en ella, pero nunca preguntaste.',joaquin:'El socio de tu padre. Le tienes confianza, aunque Aurelio cada vez habla peor de él.',renata:'Tu hermana, periodista. Crecieron con tu madre Elena y aún así se pelean por todo. Es tu hermana. Desde que murió Elena anda dispersa y extraña: se queda mirando la nada.',ernesto:'Tu tío, abogado. Habla de la hacienda como si fuera suya y siempre trae un papel bajo el brazo.',sofia:'Tu esposa, anticuaria. Es tu apoyo y confías en ella por completo.',valentina:'Tu hija. La consientes demasiado, y la conoces bien.',tomas:'El novio de tu hija. No terminas de confiar en él, y menos con esa pinta.'},
+ renata:{aurelio:'Tu padre. Hay cosas que nunca le perdonaste, sobre todo cómo murió tu madre Elena. Sabes chismes de él y de su hermano.',chelo:'Chelo. Sabes cosillas de ella que nadie más sabe, y sospechas que guarda secretos de toda la casa.',pilar:'La pianista. Sospechas que hay algo más detrás de ella: Chelo la trata como si fuera su hija.',joaquin:'El socio de tu padre. Sabes cosas de él que no te gustan y que algún día publicarás.',mauricio:'Tu hermano. Se la pasa trabajando y no se entera de lo que pasa en su propia casa.',ernesto:'Tu tío. Sabes por qué pelea con tu padre: la hacienda, siempre la hacienda.',sofia:'La esposa de tu hermano. Sabes un chisme de ella que él ignora.',valentina:'Tu sobrina. Apenas la conoces: ni siquiera la viste crecer.',tomas:'El novio de tu sobrina. No te cae bien, y sabes chismes de él que no te gustan.'},
+ ernesto:{aurelio:'Tu hermano mayor. Pelean por la propiedad de la hacienda desde hace años, y no piensas ceder.',chelo:'Chelo, la ama de llaves. Te cachó quejándote por teléfono de la herencia y desde entonces te mira distinto. Tú tampoco la quieres.',pilar:'La pianista de la casa. Nunca le prestaste atención.',joaquin:'El socio de tu hermano. No te cae bien, y se nota. Crees que se aprovecha de él.',mauricio:'Tu sobrino, siempre ocupado y distraído.',renata:'Tu sobrina, la periodista. Cuida lo que dices frente a ella. Desde que murió Elena anda dispersa y extraña: se queda mirando la nada.',sofia:'Tu sobrina política, anticuaria. Sabe cuánto vale cada cosa de la hacienda.',valentina:'Tu sobrina nieta, consentida de Mauricio.',tomas:'El novio de Valentina. No te inspira confianza.'},
+ sofia:{aurelio:'Tu suegro. Te estaba investigando y sabes por qué: lo que hiciste y nunca confesaste.',chelo:'Chelo. Lo ve todo, y a veces eso te da miedo.',pilar:'La pianista. Siempre calla y observa. Hay algo en ella que no cuadra.',joaquin:'El socio de tu suegro. Lo conoces de las subastas y tienes dudas sobre sus negocios.',mauricio:'Tu esposo. Le fuiste infiel una vez y nunca se lo has confesado.',renata:'Tu cuñada. Es periodista: cuidado con lo que dices. Desde que murió Elena anda dispersa y extraña: se queda mirando la nada.',ernesto:'Tu tío político. Siempre habla de la hacienda y de lo que cree que merece.',valentina:'Tu hija. Apenas hablan y te preocupa lo que le hayan contado de ti.',tomas:'El novio de Valentina. Ni él ni su pinta te gustan.'},
+ valentina:{aurelio:'Tu abuelo. Sabes poco de él: es serio y te mima de lejos.',chelo:'Chelo. Todos la quieren y a ti te consiente desde niña.',pilar:'La pianista. Siempre te sonríe pero nunca te cuenta nada.',joaquin:'Lo viste en la misma app de citas donde conociste a Tomás. Cuidado con eso.',mauricio:'Tu papá. Te consiente, pero casi no lo conoces.',renata:'Tu tía, la periodista. Casi no la conoces. Desde que murió Elena anda dispersa y extraña: se queda mirando la nada.',ernesto:'Tu tío abuelo, siempre con papeles bajo el brazo.',sofia:'Tu mamá. Te dijeron que le fue infiel a tu papá, pero no quieres creerlo.',tomas:'Tu novio. Lo conociste en una app de citas.'},
+ tomas:{aurelio:'El abuelo de tu novia. No sabes qué pensará de ti y sospechas que ya preguntó por tu pasado.',chelo:'Chelo. Te recibe con buena cara, aunque te vigila.',pilar:'La pianista. La única que no te juzga.',joaquin:'Un viejo amigo de la familia. Lo reconoces de la misma app de citas, y sabes algo que él no quiere que se sepa.',mauricio:'El papá de tu novia. Te mira feo desde que llegaste.',renata:'La tía de tu novia. No le caes bien, y ella a ti tampoco. Desde que murió Elena anda dispersa y extraña: se queda mirando la nada.',ernesto:'El tío abuelo de tu novia. Muy serio.',sofia:'La mamá de tu novia. Es amable contigo.',valentina:'Tu novia. La conociste en una app de citas.'}
+};
+const FAKE={pilar:'Ana',joaquin:'Beto',mauricio:'Carlos',renata:'Dani',ernesto:'Elías',sofia:'Fabi',valentina:'Gaby',tomas:'Hugo'};
+const ST={
+ 1:{t:'El brindis envenenado',cul:'joaquin',w:'valentina',
+  truth:'Aurelio se quedó con las tierras de tu padre hace 40 años y te hundió en deudas con gente peligrosa. Desfalcaste la vinícola para pagarlas, y estás convencido de que en la cena va a mostrar los libros y a entregarte a la policía.',
+  chelo:'Chelo apareció sin vida en la cocina, junto a una botella rota.',
+  chelop:'Chelo te vio cambiar la botella del brindis. Tuviste que callarla.',
+  tg:['sofia','ernesto'],tw:['sabe que la botella del brindis era falsa','está leyendo el contrato que te delata'],
+  clues:['Sobre el escritorio hay una copa manchada: el vino no era de la reserva de la casa.','Los libros contables de la vinícola están abiertos y les faltan hojas.','Una cuenta de la sociedad lleva años en números rojos.','En el piso hay una huella con tierra de viñedo.'],
+  conf:'Joaquín Lamas lo admite: «Me quitó las tierras de mi padre, y esta noche iba a quitarme lo poco que me quedaba. Chelo me vio cambiar la botella… no tuve opción.»'},
+ 2:{t:'La melodía de medianoche',cul:'pilar',w:'tomas',
+  truth:'Eres hija de Aurelio y nunca te reconoció. Hoy encontraste en su escritorio la última carta de tu madre Lucía, que él ocultó por treinta años. Temes que en la cena te borre del testamento sin explicaciones y quieres respuestas ya.',
+  chelo:'Chelo apareció sin vida en el cuarto de costura, con una partitura arrugada en la mano.',
+  chelop:'Chelo te crió y sabía lo de tu madre desde siempre, y calló. No pudiste perdonárselo.',
+  tg:['renata','ernesto'],tw:['está por publicar la historia de la familia','guarda el acta de nacimiento original'],
+  clues:['En el estudio hay una taza de ponche a medio terminar. Huele raro.','Entre las partituras hay una carta vieja firmada por Lucía Escobedo.','Aurelio guardaba un collar idéntico al que Pilar nunca se quita.','Alguien tarareaba una nana en el pasillo: la que Pilar toca cada noche.'],
+  conf:'Pilar Escobedo lo admite: «Mi madre Lucía no me abandonó: él la hizo desaparecer y me lo ocultó treinta años. Esta noche iba a borrarme del testamento. Chelo lo sabía todo y calló… no pude perdonárselo.»'},
+ 3:{t:'La lista de Elena',cul:'renata',w:'sofia',
+  truth:'Estás convencida de que Aurelio dejó morir a tu madre Elena por no pagar su tratamiento. Hoy encontraste pruebas de que Mauricio y Ernesto lo taparon. Cinco años de duelo y rabia, y crees que en la cena va a darte una versión que lo borre todo.',
+  chelo:'Chelo apareció sin vida en el pasillo, con una carta sin abrir en el bolsillo.',
+  chelop:'Chelo estaba en tu lista: guardó silencio todos estos años.',
+  tg:['mauricio','ernesto'],tw:['firmó el acta médica','lo encubrió todo legalmente'],
+  clues:['Sobre el escritorio hay un diario antiguo con cartas de tinta corrida.','En el diario, una foto de Doña Elena con cuatro nombres tachados.','Una carta habla de un tratamiento que nunca se pagó.','Alguien reaccionó raro al ver la foto de Elena en el pasillo.'],
+  conf:'Renata Montalvo lo admite: «Mi madre murió esperando una ayuda que nunca llegó. Todos lo sabían y callaron. Hice una lista… y esta noche la empecé.»'}
+};
+
+const CHX={
+ pilar:{al2:'Recoges partituras en el salón y las ordenas por tono, porque cuando te pones nerviosa ordenas cosas. Cada tres minutos miras la puerta del estudio.',al3:'Te sientas al piano a tocar notas sueltas, sin atreverte a terminar una melodía. Se te cae una partitura y no la levantas: el corazón te late muy fuerte.',dif:2,loc:'el salón del piano',arg:['Es la hija secreta de Aurelio y siempre ha sido la más callada: nadie sabe lo que piensa.','Llevaba semanas preguntándole a Chelo por su madre desaparecida.']},
+ joaquin:{al2:'Sirves otra copa en el comedor, evitando las miradas, y le cuentas un chiste malo a un cuadro porque nadie más te hace caso.',al3:'Revisas el teléfono en un rincón: te escriben los de siempre, los que te cobran. Contestas con mentiras cada vez peores.',dif:2,loc:'la bodega de vinos',arg:['Le debe una fortuna a gente peligrosa y todos lo saben.','Discutió con Aurelio a puerta cerrada la semana pasada.']},
+ mauricio:{al2:'Sigues con llamadas del hospital en el pasillo del ala oeste, con el teléfono pegado a la oreja. Si alguien pasa, finges que dictas una receta.',al3:'Caminas de un lado a otro repitiéndote que firmaste lo que firmaste por algo, que ya no hay vuelta atrás.',dif:3,loc:'el pasillo del ala oeste',arg:['Firmó un acta médica que prefiere olvidar.','Lleva años esperando heredar el negocio.']},
+ renata:{al2:'Te quedas en la biblioteca con la libreta abierta sin escribir una palabra. Subrayas la misma palabra una y otra vez: «culpable».',al3:'Hablas sola frente a las fotos de tu madre; se te olvida dónde estás y, cuando alguien te toca el hombro, das un brinco.',dif:3,loc:'la biblioteca',arg:['Culpa a Aurelio de la muerte de su madre Elena.','Anda investigando a la familia para publicarlo.']},
+ ernesto:{al2:'Hojeas escrituras viejas en el despacho, subrayando fechas con lápiz y murmurando artículos de ley como quien reza.',al3:'Te sirves un whisky y repasas de memoria el pleito por la hacienda, discutiendo en voz baja con un Aurelio imaginario.',dif:2,loc:'el despacho viejo',arg:['Se peleó con Aurelio por la propiedad de la hacienda.','Encubrió legalmente un asunto de su hermano.']},
+ sofia:{al2:'Examinas un jarrón antiguo en la galería, dándole vueltas, calculando en silencio cuánto vale de verdad.',al3:'Miras por la ventana la nevada, pensando en lo que Aurelio llegó a averiguar de ti. Te aprietas las manos frías sin darte cuenta.',dif:2,loc:'la galería de antigüedades',arg:['Fue infiel una vez y Aurelio la investigó.','Sabe lo que vale cada objeto de la casa, y lo que se podría vender.']},
+ valentina:{al2:'Escribes en el celular, escondida en la terraza, borrando y reescribiendo el mensaje con el que le vas a pedir a tu abuelo su bendición.',al3:'Te enrollas en una cobija en la terraza y finges que no te importa nada, aunque te tiemblan las manos.',dif:1,loc:'la terraza',arg:['Es consentida y odia que le digan que no.','Discutió con su abuelo esa misma tarde.']},
+ tomas:{al2:'Fumas en el patio mirando la nieve y calculas, sin darte cuenta, cuántos pasos hay hasta el portón.',al3:'Recorres el patio como si conocieras cada salida de la hacienda; te detienes cada vez que se oye un ruido.',dif:3,loc:'el patio trasero',arg:['Tiene pinta de rufián y nadie sabe de dónde salió.','No se asusta con nada, como si ya lo supiera.']}
+};
+const vn=x=>x==='chelo'?'Chelo':N(x);
+const LOCof=x=>x==='chelo'?'la cocina':(CHX[x]?CHX[x].loc:'la hacienda');
+
+ST[4]={t:'El acta de Elena',cul:'mauricio',w:'renata',truth:'Firmaste el acta médica que dejó sin tratamiento a Elena porque Aurelio te lo pidió, y desde entonces te chantajea con ella. Temes que en la cena se la entregue a Renata y te desherede: perderías tu carrera, tu familia y la herencia que esperaste toda la vida.',conf:'Mauricio Montalvo lo admite: «Firmé lo que él me pidió y llevo cinco años pagándolo. Esta noche iba a entregarle el acta a mi hermana. No iba a dejar que me quitara todo.»',fal:'Dices que saliste al patio a hacer una llamada importante para tu periódico y que la nieve te hizo perder la noción del tiempo. Cuentas con detalle cómo se te congelaban los dedos.'};
+ST[5]={t:'La hacienda',cul:'ernesto',w:'sofia',truth:'Aurelio se quedó con la hacienda que creías tuya y te obligó a encubrir legalmente el asunto médico de Elena. Crees que en la cena va a anunciar que la vende y a hundirte con ese secreto: perderías tu licencia y quizá tu libertad.',conf:'Ernesto Montalvo lo admite: «Me robó la hacienda y me hizo cómplice de algo que no me deja dormir. Esta noche iba a venderlo todo y a dejarme con las manos manchadas.»',fal:'Dices que estabas en el despacho viejo revisando unas escrituras y que te sorprendió lo mal conservadas que están. Citas la fecha exacta de una de ellas para que suene creíble.'};
+ST[6]={t:'La colección',cul:'sofia',w:'joaquin',truth:'Le fuiste infiel a Mauricio y Aurelio lo descubrió; además vendes piezas de la colección de la hacienda por debajo del agua. Temes que en la cena se lo cuente todo a tu esposo y te denuncie: perderías tu matrimonio, tu reputación y tu libertad.',conf:'Sofía Montemayor lo admite: «Me tenía en sus manos: mi infidelidad, mis ventas a escondidas. Esta noche iba a destruirme frente a mi esposo.»',fal:'Dices que estabas en la galería examinando un jarrón antiguo y que hasta te dio pena lo descuidado que estaba. Hablas de su época y su firma con seguridad de anticuaria.'};
+ST[7]={t:'El otro nombre',cul:'tomas',w:'pilar',truth:'Tu pasado no es limpio: usaste otro nombre y dejaste una estafa atrás. Aurelio te investigó, y crees que en la cena se lo va a contar a Valentina y a llamar a la policía. Perderías al amor de tu vida y tu libertad.',conf:'Tomás Rivas lo admite: «Me investigó. Iba a decírselo todo a Valentina y a llamar a la policía. No tuve otra salida.»',fal:'Dices que saliste a fumar al patio trasero porque adentro no gusta el humo, y que viste pasar a Chelo con una charola. Mencionas la nieve y el frío con mucha naturalidad.'};
+ST[8]={t:'El empujón',cul:'valentina',w:'ernesto',soft:true,truth:'No planeabas nada. Solo querías pedirle a tu abuelo su bendición y algo de dinero para irte con Tomás. Sabías que podía negarse y amenazarte con contárselo a tu papá en la cena, así que fuiste a hablar con él antes. Discutieron a gritos y, en un arrebato, lo empujaste: cayó, se golpeó la cabeza y ya no se levantó.',conf:'Valentina Montalvo lo admite, llorando: «Solo quería que me dejara ser feliz. Discutimos, lo empujé… no quería matarlo.»',fal:'Dices que estabas en la terraza mandando mensajes a una amiga y que tu abuelo se molestó porque vives pegada al celular. Si alguien duda, enseñas el chat (aunque solo hablaban de series).'};
+ST[1].fal='Dices que fuiste por hielo a la cocina y te distrajiste buscando la receta del ponche en los cajones. Si preguntan, cuentas la anécdota del ponche con muchos detalles y te ríes primero.';
+ST[2].fal='Dices que estabas en el salón del piano repasando un vals a solas, tanto que hasta el té se te enfrió. Si alguien pregunta por qué no se oyó música, dices que solo practicabas con los dedos sobre las teclas, sin tocar.';
+ST[3].fal='Dices que saliste al patio a hacer una llamada importante para tu periódico y que la nieve te hizo perder la noción del tiempo. Cuentas con detalle cómo se te congelaban los dedos.';
+ST[4].fal='Dices que contestabas llamadas del hospital en el pasillo del ala oeste y que hasta pediste que te mandaran un expediente. Si preguntan, sueltas términos médicos con total seguridad.';
+ST[5].fal='Dices que estabas en el despacho viejo revisando unas escrituras y que te sorprendió lo mal conservadas que están. Citas la fecha exacta de una de ellas para que suene creíble.';
+ST[6].fal='Dices que estabas en la galería examinando un jarrón antiguo y que hasta te dio pena lo descuidado que estaba. Hablas de su época y su firma con seguridad de anticuaria.';
+ST[7].fal='Dices que saliste a fumar al patio trasero porque adentro no gusta el humo, y que desde ahí viste la luz del estudio encendida. Mencionas la nieve y el frío con mucha naturalidad.';
+ST[8].fal='Dices que estabas en la terraza mandando mensajes a una amiga y que tu abuelo se molestó porque vives pegada al celular. Si alguien duda, enseñas el chat (aunque solo hablaban de series).';
+ST[1].t='El brindis envenenado';
+const THR={
+ pilar:'Toca el piano frente a la puerta del estudio y se queda sola largos ratos: pudo ver quién pasó.',
+ joaquin:'Conoce a Aurelio desde joven y sabe en qué andaba metido: si ata cabos, sospechará de ti.',
+ mauricio:'Es médico: con un vistazo al cuerpo notaría que la escena no cuadra.',
+ renata:'Es periodista y graba todo: si oye una contradicción en tu coartada, la publica.',
+ ernesto:'Es abogado: detecta mentiras en una coartada y las desarma en el debate.',
+ sofia:'Sabe de antigüedades y de detalles: notó algo raro en tu ropa o en tus manos.',
+ valentina:'Anda con el celular en la mano y lo graba todo: pudo captar algo sin querer.',
+ tomas:'Salió a fumar al patio y vio a más de uno moverse por la hacienda esa noche.'};
+const ARG={
+ pilar:{
+  joaquin:['Recordaste que Joaquín lleva semanas pidiendo que Aurelio le «perdone un plazo» y que en el brindis ni se atrevió a mirarlo.','Recordaste que esta tarde lo oíste murmurar en la bodega «si no me da más tiempo, no sé qué hago», con una botella a medias en la mano.','Recordaste que cuando se fue la luz Joaquín no estaba junto a la barra: su silla seguía tibia y vacía.'],
+  ernesto:['Recordaste que Ernesto y Aurelio ni se hablaron en la mesa; Ernesto solo apretaba la servilleta cada vez que se mencionaba la hacienda.','Recordaste que lo viste salir del despacho viejo con un sobre en la mano, tan serio que ni respondió cuando le diste las buenas noches.','Recordaste que en la oscuridad oíste unos pasos firmes de zapato de vestir alejarse del estudio, y de todos solo Ernesto y Joaquín calzan así.'],
+  mauricio:['Recordaste que Mauricio siempre llega tarde a todo, pero esta noche fue el primero en llegar y el único que no probó la copa.','Recordaste que lo viste mirar el reloj cada pocos minutos, como si esperara una llamada que no era del hospital.','Recordaste que Mauricio, ya con la luz de vuelta, se quedó mirando la puerta del estudio y murmuró «yo no quería que llegara a esto».'],
+  renata:['Recordaste que Renata te dijo que «ya no hay nada que perder» y te pareció una frase rara, hasta para ella.','Recordaste que te la topaste en el pasillo de las fotos hablando sola; se sobresaltó y te pidió que no le contaras a nadie lo que oíste.','Recordaste que viste a Renata salir de la sala justo cuando se fue la luz, con paso decidido, como quien sabe a dónde va.'],
+  sofia:['Recordaste que Sofía es amable contigo, aunque a veces te mira de arriba abajo como si calculara cuánto vale tu ropa.','Recordaste que Sofía fue la única que no se sorprendió cuando Aurelio dijo que tenía algo que decirle a cada uno; solo se aferró al collar.','Recordaste que en el apagón sentiste pasar un perfume dulce, el de Sofía, rumbo al pasillo del estudio; no quieres creerlo, pero se te quedó grabado.'],
+  valentina:['Recordaste que Valentina es consentida y pelea por todo, pero jamás la has visto levantarle la voz a nadie.','Recordaste que Valentina salió de la sala poco antes de que Aurelio se retirara, con los ojos brillantes y los puños cerrados; no quieres pensar mal de ella.','Recordaste que al volver la luz Valentina temblaba sin poder hablar, como quien vio algo que no debía; sacudes la cabeza, pero la duda ya está.'],
+  tomas:['Recordaste que Tomás tiene pinta de rufián, pero esta noche fue el único que se ofreció a ayudarte a cargar las partituras.','Recordaste que Tomás le preguntó a Chelo, en voz baja, por qué Aurelio siempre cierra con llave el estudio.','Recordaste que en el apagón oíste abrirse la puerta del patio y unos pasos que no se parecían a los de nadie de la familia.']},
+ joaquin:{
+  ernesto:['Recordaste que Ernesto te saludó hoy con una sonrisa tiesa, la misma que pone cuando va a ganar un pleito.','Recordaste que meses atrás lo oíste decirle a Aurelio: «esa hacienda será mía el día que tú ya no estés».','Recordaste que en el apagón sentiste un aliento a whisky rozarte la espalda rumbo al pasillo del estudio, y Ernesto era el único que bebía whisky.'],
+  mauricio:['Recordaste que Mauricio se acomoda el saco cada vez que Aurelio habla de testamentos, como si ya tuviera su parte guardada.','Recordaste que lo viste en el pasillo del ala oeste con una carpeta del hospital que no abrió ni una vez.','Recordaste que, con la luz de vuelta, traía la corbata chueca y la respiración agitada, como quien corrió.'],
+  renata:['Recordaste que Renata anda extraña desde que murió Elena y que hoy te preguntó, sin venir al caso, quién firmó los papeles del hospital.','Recordaste que la sorprendiste hurgando en los cajones del despacho de Aurelio y te dijo que buscaba un pañuelo.','Recordaste que en el apagón alguien susurró el nombre de Elena junto a la puerta del estudio, y esa voz era la de ella.'],
+  pilar:['Recordaste que Pilar toca el piano mejor que nadie, pero esta noche se equivocó tres veces en las mismas notas.','Recordaste que Pilar te preguntó en la barra, sin venir al caso, si sabes qué fue de una tal Lucía; la notaste con la voz quebrada.','Recordaste que cuando volvió la luz Pilar traía las manos heladas y sudor frío, aunque en el piano nunca se pone nerviosa.'],
+  sofia:['Recordaste que Sofía le preguntó a Aurelio, riéndose demasiado, si pensaba «hacer anuncios» esta noche.','Recordaste que Sofía le suplicó a Aurelio, pegada a su oreja, que «no dijera nada esta noche».','Recordaste que en el apagón alguien chocó con la vitrina y soltó un reniego de mujer; era la voz de Sofía.'],
+  valentina:['Recordaste que Valentina te pidió dinero prestado «para algo importante» y no quiso decirte para qué.','Recordaste que Valentina te rogó que no le dijeras a nadie que la viste discutir con su abuelo en el pasillo, con los ojos llenos de lágrimas.','Recordaste que cuando se apagó la luz alguien corrió con pasos ligeros hacia el estudio, con una carrera de quien tiene veinte años.'],
+  tomas:['Recordaste que Tomás te pidió fuego dos veces y las dos veces miró hacia el estudio.','Recordaste que Tomás te preguntó cuánto vale la vinícola sin disimular la curiosidad.','Recordaste que en el apagón sentiste un cigarro encendido pasar muy cerca de tu cara rumbo al pasillo.']},
+ mauricio:{
+  pilar:['Recordaste que Pilar siempre ha estado muy pegada a Aurelio sin ser de la familia, y que esta noche lo miraba como si le debiera una explicación.','Recordaste que hoy la viste revisando un cajón del estudio, creyéndose sola: cerró de golpe cuando entraste.','Recordaste que cuando volvió la luz Pilar tenía una manga manchada de algo oscuro y se la frotó con prisa.'],
+  joaquin:['Recordaste que Joaquín te pidió dinero otra vez en el brindis y se puso rojo cuando le dijiste que no tenías.','Recordaste que lo viste discutir con Aurelio junto a las barricas, sin gritar, con esa calma peligrosa que le conoces.','Recordaste que mientras todos buscaban a Aurelio, Joaquín ni se sorprendió: preguntó primero por los libros, no por tu padre.'],
+  renata:['Recordaste que tu hermana lleva cinco años mirándote como si supiera algo, y que esta noche ni te saludó.','Recordaste que la viste anotar en su libreta cada cosa que decías durante el brindis.','Recordaste que en el apagón alguien te rozó el hombro y olía al perfume de Renata.'],
+  ernesto:['Recordaste que tu tío Ernesto ensaya sus sonrisas antes de saludar, y esta noche ensayó dos veces contigo.','Recordaste que lo oíste murmurar «no va a vender nada» mientras guardaba un papel en el saco.','Recordaste que su vaso quedó intacto sobre la mesa, y él no es de dejar un whisky servido.'],
+  tomas:['Recordaste que Tomás evitó tu pregunta sobre su familia y cambió de tema: no te agrada que nunca hable de dónde viene.','Recordaste que lo viste en el patio hablando por teléfono con voz de otra persona.','Recordaste que, cuando volvió la luz, Tomás tenía nieve derretida en los hombros y las manos heladas, como si hubiera estado afuera hasta hace un instante.'],
+  sofia:['Recordaste que tu esposa estuvo muy tranquila en el brindis; cuando ella está tranquila es porque está contenta, y eso a ti te tranquiliza.','Recordaste que tu esposa te evitó la mirada cuando Aurelio se retiró; no quieres pensar mal, pero se te quedó grabado.','Recordaste que con la luz de vuelta Sofía preguntó por Aurelio sin que nadie lo hubiera mencionado; sacudes la cabeza, pero la duda ya está.'],
+  valentina:['Recordaste que tu hija se te pegó a la manga y te dijo que luego quería hablar contigo; la notaste nerviosa, pero la conoces: siempre es por Tomás.','Recordaste que tu hija salió de la sala justo antes del apagón y que, al volver, no quiso decirte dónde había estado.','Recordaste que Valentina te abrazó con tanta fuerza al volver la luz que sentiste cómo le temblaba todo el cuerpo; no puede ser, pero ahí quedó la imagen.']},
+ renata:{
+  joaquin:['Recordaste que Joaquín no mira a Aurelio de frente desde que murió Elena, y que esta noche brindó con la mano temblando.','Recordaste que lo viste salir del estudio de Aurelio con cara de haber perdido una discusión, abrazando una carpeta de contabilidad.','Recordaste que tu grabadora captó, justo antes del apagón, a Joaquín diciendo «no lo voy a permitir» en voz baja.'],
+  ernesto:['Recordaste que tu tío Ernesto cambia de tema cuando mencionas a tu madre, como si le incomodara.','Recordaste que en una pausa lo oíste decir al teléfono «yo firmé, pero no soy el único».','Recordaste que cuando se apagó la luz tu grabadora registró pasos de zapato de vestir hacia el estudio y un carraspeo idéntico al de Ernesto.'],
+  sofia:['Recordaste que la esposa de Mauricio te sonríe mucho pero hace años que no te cuenta nada de ella.','Recordaste que la viste revisando las vitrinas con las manos temblorosas, como quien perdió algo.','Recordaste que cuando volvió la luz Sofía se acomodaba el cabello con prisa y tenía un rasguño reciente en la muñeca.'],
+  pilar:['Recordaste que Pilar y tú han platicado muchas veces en la cocina y te cae bien: para ti es una amiga callada.','Recordaste que Pilar te preguntó, con una sonrisa que no le llegó a los ojos, si tu madre murió tranquila; te pareció una pregunta extraña para una amiga.','Recordaste que en el apagón tu grabadora captó unos pasos ligeros de zapatilla hacia el estudio; no quieres creerlo, pero Pilar es la única que calza así.'],
+  mauricio:['Recordaste que tu hermano Mauricio es de los que salvan gente: no lo imaginas capaz de hacerle daño a nadie.','Recordaste que Mauricio se puso pálido cuando mencionaste el hospital en el brindis; no quieres creerlo, es tu hermano.','Recordaste que, con la luz de vuelta, Mauricio no podía mirarte a los ojos y se frotaba las manos sin parar, como quien esconde lo que firmó.'],
+  valentina:['Recordaste que casi no conoces a Valentina: solo sabes que es la consentida y que siempre trae el celular en la mano.','Recordaste que Valentina te pidió en voz baja que no le contaras a su papá que la viste llorar en la terraza; apenas la conoces, pero te dio ternura.','Recordaste que cuando volvió la luz traía los ojos hinchados y se agarraba del brazo de su novio como quien no quiere soltarse.'],
+  tomas:['Recordaste que no conoces a su novio: solo sabes que Valentina lo mira con ojos de enamorada y que a nadie le cae bien.','Recordaste que Tomás te esquivó la mirada cuando le preguntaste a qué se dedica y respondió con tres frases distintas.','Recordaste que tu grabadora captó, en el apagón, a alguien susurrando «ya vámonos» con acento de la calle; era él.']},
+ ernesto:{
+  joaquin:['Recordaste que Joaquín sigue pidiendo «un favor» en cada reunión, y esta noche le tocó a tu hermano.','Recordaste que lo viste en la bodega revisando una caja de documentos que no tenía por qué tocar.','Recordaste que en la oscuridad sentiste el tufo a vino de Joaquín pasar a tu lado rumbo al estudio.'],
+  mauricio:['Recordaste que tu sobrino Mauricio mira el tema de la herencia con una avaricia que se disfraza de preocupación.','Recordaste que lo oíste decir «si habla, estoy acabado» mientras se tapaba la boca con la mano.','Recordaste que, con la luz de vuelta, Mauricio se miraba las manos como si no fueran suyas.'],
+  renata:['Recordaste que tu sobrina Renata te mira con un reproche que no dice, y que anda con la libreta en la mano como un fiscal.','Recordaste que la sorprendiste susurrándole a una grabadora tu apellido junto al de Aurelio.','Recordaste que durante el apagón se oyó el clic de una grabadora justo junto a la puerta del estudio.'],
+  pilar:['Recordaste que Pilar toca para la familia desde siempre, pero hoy la viste escabullirse tres veces hacia el pasillo del estudio.','Recordaste que Pilar se quedó mirando tu saco cuando guardaste las escrituras, como quien sabe lo que hay adentro.','Recordaste que en el apagón Pilar fue la única que no gritó ni se movió, como si supiera que iba a pasar.'],
+  sofia:['Recordaste que Sofía conoce el precio de todo lo que hay en la hacienda, y que cuando Aurelio le habló en voz baja ella palideció.','Recordaste que Sofía le dijo a Aurelio, rápido y bajito, «no te atrevas», y él solo sonrió.','Recordaste que, con la luz de vuelta, Sofía tenía los zapatos mojados de nieve aunque dijo que no había salido.'],
+  valentina:['Recordaste que la nieta de tu hermano tiene carácter de Montalvo: esta tarde dio un portazo y gritó «ya me cansé».','Recordaste que Valentina le gritó a Aurelio, hace unas horas, que «no la dejaba respirar»; la oíste a través de la puerta.','Recordaste que en el apagón alguien corrió hacia el estudio con paso ligero y volvió llorando; la silueta se parecía a la de la chica.'],
+  tomas:['Recordaste que Tomás tiene pinta de problemas y que te miró de reojo la cartera cuando entraste.','Recordaste que Tomás te preguntó, con falsa inocencia, si Aurelio guardaba dinero en la hacienda.','Recordaste que durante el apagón se oyó la puerta del patio y unos pasos que se detuvieron junto a la ventana del estudio.']},
+ sofia:{
+  ernesto:['Recordaste que Ernesto cuenta los chismes de la familia con demasiado gusto, y esta noche preguntó dos veces si Aurelio ya había bajado.','Recordaste que lo viste pegado a la puerta del despacho viejo, escuchando hacia el pasillo del estudio.','Recordaste que con la luz de vuelta Ernesto traía las mangas arremangadas hasta el codo, justo él, que no se las sube ni en verano.'],
+  joaquin:['Recordaste que Joaquín se sirvió tres copas antes del brindis y una más «para los nervios»; nadie se pone nervioso por un brindis.','Recordaste que lo oíste decirle a alguien por teléfono «mañana tiene todo, lo juro», con voz de miedo.','Recordaste que cuando se fue la luz oíste arrastrar una silla hacia la salida, aunque Joaquín dijo que no se había movido.'],
+  pilar:['Recordaste que Pilar es callada y servicial, pero nunca la has visto probar bocado en una fiesta de la familia, como si no se sintiera invitada.','Recordaste que hoy la viste hablar con Chelo en voz baja y que las dos se callaron cuando entraste.','Recordaste que no se oyó el piano durante el apagón, y Pilar no se despega nunca de ese piano.'],
+  tomas:['Recordaste que Tomás tiene tatuajes, mal humor y una sonrisa que no te da confianza: a Valentina le convendría alguien mejor.','Recordaste que lo viste mirando los marcos de la sala con ojo de quien calcula precios.','Recordaste que durante el apagón se abrió y se cerró la puerta del patio: alguien entró con aire frío en la ropa.'],
+  renata:['Recordaste que Renata te saluda con cariño pero siempre pregunta algo de más, como si buscara que te traiciones.','Recordaste que la viste mirando fijamente a Mauricio durante el brindis, con una rabia que no supiste explicar.','Recordaste que en el apagón oíste el clic de una grabadora cerca de ti, y Renata no tenía por qué estar en ese rincón.'],
+  mauricio:['Recordaste que tu esposo ha estado inquieto, pero lo atribuyes al hospital: Mauricio siempre carga el mundo a cuestas.','Recordaste que tu esposo salió «a tomar aire» y tardó mucho; no quieres pensar mal, pero no dejas de darle vueltas.','Recordaste que con la luz de vuelta Mauricio tenía la camisa fuera del pantalón y las manos temblorosas; sacudes la cabeza, pero la duda ya está.'],
+  valentina:['Recordaste que tu hija estuvo nerviosa y dulce a la vez; supones que es por Tomás y por un viaje que todavía no te cuenta.','Recordaste que tu hija desapareció un rato antes del apagón y volvió despeinada, sin querer contarte nada.','Recordaste que al volver la luz Valentina se escondió detrás de Tomás y no quiso mirarte; es tu hija, pero esa imagen no se te quita.']},
+ valentina:{
+  joaquin:['Recordaste que tu papá dice que el socio de tu abuelo es «el único que sonríe cuando pierde», y hoy no lo viste sonreír ni una vez.','Recordaste que lo viste tomar del brazo a tu abuelo antes del brindis y decirle algo al oído que le apretó la mandíbula.','Recordaste que cuando se fue la luz alguien tropezó con la mesa del vino y maldijo con la voz ronca de Joaquín.'],
+  ernesto:['Recordaste que tu papá cuenta que el tío Ernesto lleva años jurando que la hacienda debería ser suya; hoy ni se sentó cerca de tu abuelo.','Recordaste que lo viste sacar unas escrituras del saco y guardarlas de nuevo cuando te vio, con una sonrisa de dientes apretados.','Recordaste que su silla quedó vacía justo antes del apagón y que volvió cuando ya se había ido la luz.'],
+  pilar:['Recordaste que Pilar es alguien muy linda pero callada, de esas personas que se paran al fondo y lo ven todo.','Recordaste que meses atrás te regaló una pulsera y te dijo que «algún día entenderías por qué»; te pareció un comentario muy raro.','Recordaste que en el apagón nadie tocó el piano y Pilar no estaba sentada donde siempre; te dolió pensar eso de alguien tan linda.'],
+  renata:['Recordaste que tu tía Renata apenas te habla, y cuando lo hace se queda mirándote un segundo de más, como si te buscara un parecido.','Recordaste que tu tía Renata escribió en su libreta con la mirada clavada en tu abuelo durante todo el brindis.','Recordaste que cuando volvió la luz Renata traía la grabadora en la mano y la apagó con prisa al verte.'],
+  sofia:['Recordaste que tu mamá estuvo muy rígida en la mesa y te preguntaste si había discutido con tu papá.','Recordaste que tu mamá le dijo algo al oído a tu abuelo que le borró la sonrisa; no quieres pensar mal de ella.','Recordaste que al volver la luz tu mamá se miraba las manos como si no fueran suyas; no puede ser, pero ahí quedó.'],
+  mauricio:['Recordaste que tu papá estuvo pegado al teléfono, pero así es siempre: el hospital manda sobre todo.','Recordaste que tu papá se encerró un rato en el pasillo con el teléfono, aunque nunca sonó; no quieres pensar mal.','Recordaste que con la luz de vuelta tu papá no preguntó por Aurelio hasta que alguien lo dijo; qué raro, pero es tu papá.'],
+  tomas:['Recordaste que Tomás estuvo contigo casi toda la noche y que se ponía nervioso cada vez que alguien mencionaba a tu abuelo.','Recordaste que Tomás te pidió que se fueran temprano de la fiesta, sin explicar por qué.','Recordaste que cuando se fue la luz soltó tu mano un segundo y, al volver, traía nieve en el cabello; no quieres creerlo.']},
+ tomas:{
+  pilar:['Recordaste que Pilar te miró raro desde que llegaste, con una atención demasiado fija, como si te reconociera.','Recordaste que hace rato la oíste ordenar partituras con las manos temblando, mirando hacia el estudio.','Recordaste que, en el apagón, nadie tocó el piano y Pilar no estaba donde dijo que estaría.'],
+  joaquin:['Recordaste que Valentina te contó que Joaquín «siempre anda debiendo» y que su papá no se fía de él.','Recordaste que desde el patio lo viste hablar por teléfono con las manos en la cabeza y la voz quebrada.','Recordaste que cuando se fue la luz oíste un tintineo de copas y una silla arrastrarse hacia el estudio.'],
+  ernesto:['Recordaste que Valentina te contó que su tío abuelo Ernesto odia a Aurelio por la hacienda y que nadie se le acerca en las fiestas.','Recordaste que desde el patio lo viste asomarse tres veces a la ventana del estudio sin entrar.','Recordaste que viste su sombra cruzar el patio justo antes de que todo se apagara.'],
+  mauricio:['Recordaste que el papá de Valentina te saluda seco; sientes que le sobras, pero no lo crees capaz de hacerle daño a nadie.','Recordaste que Mauricio le dijo algo en voz baja a su esposa y ella se puso rígida; el aire se sintió pesado.','Recordaste que cuando volvió la luz Mauricio traía las mangas húmedas, como de lavarse las manos con prisa.'],
+  renata:['Recordaste que no conoces a Renata más que de nombre, y que te escudriñó con la mirada como quien arma un reportaje.','Recordaste que Renata te siguió con la mirada cuando saliste a fumar, con su libreta en alto.','Recordaste que en el apagón oíste su susurro hablando sola cerca del pasillo del estudio.'],
+  sofia:['Recordaste que la mamá de Valentina te trata con cortesía helada, pero la viste sonreírle a su esposo con cariño sincero.','Recordaste que Sofía le habló a Aurelio de cosas que valen más que el dinero y él le contestó «pronto lo sabrán todos».','Recordaste que con la luz de vuelta Sofía tenía el collar chueco y un temblor en los labios.'],
+  valentina:['Recordaste que Valentina es la única que te toma de la mano delante de su familia, y no la imaginas dañando a nadie.','Recordaste que Valentina estuvo muy callada, y eso en ella es raro; apretaba tu mano con una fuerza que no es suya.','Recordaste que cuando se fue la luz Valentina soltó tu mano de golpe y desapareció unos segundos; no quieres pensar en lo que eso significa.']},
+};
+const MEN=['joaquin','mauricio','ernesto','tomas'];
+const scnTxt=(st,ce)=>{const k=CUL(st);if(k==='valentina')return 'Don Aurelio yace junto al escritorio, sin pulso y con un golpe en la cabeza. Una silla caída, nada más fuera de lugar: podría ser un infarto, o una caída.';if(ce)return MEN.includes(k)?'Don Aurelio está en el suelo del estudio, con el rostro morado y marcas en el cuello: alguien lo asfixió.':'Don Aurelio yace en el estudio con el cuello cortado de lado a lado: alguien lo mató a sangre fría.';return SCN.sui};
+const SCN={sui:'Don Aurelio está sentado en su escritorio, con el cuello cortado y una navaja en la mano. La ventana está cerrada por dentro y todo está en su lugar. Todo indica que se quitó la vida.',hom:'El estudio está revuelto: hay papeles en el suelo, una lámpara caída y el reloj de pared detenido. Don Aurelio tiene un golpe en la cabeza y los ojos abiertos.'};
+const flagsOf=s=>(s.br||'')+(s.ce?'c':'')+(s.x?'x':'')+(s.esc?'e':'');
+const CUL=s=>ST[s].cul;
+const cdTxt=d=>d<=0?'hoy es la fiesta':d===1?'falta 1 día':'faltan '+d+' días';
+
+/* guion de la noche */
+const scoreCards=c=>{const p=c.pts||{};return CHIDS.map(x=>[x,p[x]||0]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([x,v],i)=>({l:(i+1)+'° lugar',t:N(x),x:v+' puntos'+(c.nm&&c.nm(x)?' · '+c.nm(x):'')}))};
+const EV=[
+{k:'camino',tm:'7:45 pm',ti:'Vas en camino',th:4,ar:16,f:c=>({title:'vas en camino',body:['La hacienda ya te espera. Don Aurelio abrió el portón.'],cards:[{l:'esta noche eres',t:CH[c.me].n,x:CH[c.me].r+'.'}]})},
+{k:'lobby',tm:'8:00 pm',ti:'Bienvenida y fichas',th:0,ar:0,f:c=>({title:'Nochebuena en Hacienda Escarcha',body:['Parras, Coahuila. 24 de diciembre. Don Aurelio Montalvo reunió a su familia y a su gente de confianza para una noche que nadie va a olvidar.','Afuera nieva sobre los viñedos y las velas tiemblan con cada corriente de aire. Chelo reparte copas; todos sonríen, pero nadie se mira de frente.'],cards:[{l:'tu personaje',t:CH[c.me].n,x:CH[c.me].r+'.'},{l:'tu secreto',t:CH[c.me].sec}]})},
+{k:'g1',tm:'8:30 pm',ti:'Juego 1: la maleta navideña (memoria)',th:1,ar:2,f:c=>({title:'juego 1 · la maleta navideña',body:['Don Aurelio, copa en mano: «Aquí no hay invitados, todos son familia. ¡A jugar!»'],cards:[{l:'reglas',t:'Por turnos: «en mi maleta navideña llevo…»',x:'Repitan todo lo anterior y agreguen un objeto. Son tres vueltas.'}]})},
+{k:'g1res',tm:'8:50 pm',ti:'Maleta: cuenta los errores de cada quien',th:2,ar:7,f:c=>g1Screen(c)},
+{k:'g2',tm:'9:00 pm',ti:'Juego 2: karaoke de la familia',th:2,ar:8,f:c=>({title:'juego 2 · karaoke de la familia',body:['Pilar se sienta al piano. Cada quien canta una de las canciones que eligió.'],cards:[{l:'tu canción',t:c.song||CH[c.me].song,x:'Un minuto en el escenario. Después todos califican.'}]})},
+{k:'rate',tm:'9:15 pm',ti:'Calificación del karaoke (1 a 5 estrellas)',ty:'rate',th:3,ar:7,f:c=>rateScreen(c)},
+{k:'rateres',tm:'9:20 pm',ti:'Resultado del karaoke',th:1,ar:6,f:c=>({title:'resultado del karaoke',body:['1.º gana 3 puntos, 2.º gana 2, 3.º gana 1. Los demás pierden uno.'],cards:(c.rk||[]).map((x,i)=>({l:(i+1)+'° lugar',t:N(x.c),x:x.avg+' ★ promedio'}))})},
+{k:'g3',tm:'9:25 pm',ti:'Juego 3: trivia',th:3,ar:7,f:c=>({title:'juego 3 · trivia',body:['Una pregunta para cada quien, en su turno. Tres opciones, y cada acierto vale 5 puntos.']})},
+{k:'g3q',tm:'9:30 pm',ti:'Trivia (el director avanza pregunta por pregunta)',ty:'trivia',th:2,ar:21,f:c=>triviaScreen(c)},
+{k:'g3res',tm:'10:00 pm',ti:'Resultados de la trivia',th:5,ar:11,f:c=>({title:'resultados de la trivia',body:['Así van los puntos.'],cards:scoreCards(c)})},
+{k:'retire',tm:'10:05 pm',ti:'Don Aurelio se retira',th:5,ar:18,f:c=>({title:'Don Aurelio se retira',body:['«Ya me cansé, mis queridos. Sigan sin mí.»','«Voy a descansar un rato en mi estudio. Pero en la cena tengo algo que decirle a cada uno de ustedes.»','Chelo lo acompaña al estudio y cierra la puerta tras de sí.']})},
+{k:'coar0',tm:'10:06 pm',ti:'Tú sigues con lo tuyo (coartada)',th:1,ar:13,f:c=>({title:'Mientras tanto, tú...',cards:c.cul?[{l:'lo que dirás si te preguntan',t:ST[c.st].fal},{l:'hora de actuar',t:'eres el asesino',x:ST[c.st].truth+(c.me==='valentina'?' No piensas hacerle daño: solo quieres hablar con él antes de la cena. Ve al estudio.':(MEN.includes(c.me)?' Aurelio se retiró al estudio: ve ahora. Piensas hacerlo sin ruido.':' Antes ya tomaste un cuchillo de la cocina y lo traes escondido. Aurelio se retiró al estudio: ve ahora.')),tone:'k'}]:[{l:'tu coartada',t:CH[c.me].al}]})},
+{k:'deed',tm:'10:08 pm',ti:'El asesino va por Aurelio (en el estudio)',th:5,ar:3,f:c=>c.cul?{title:'Mientras tanto, tú...',cards:[{l:'solo tú lo sabes',tone:'k',t:c.me==='valentina'?'Un empujón que sale mal':(c.ce?'Te topas con Chelo':'Encuentras a Aurelio solo'),x:c.me==='valentina'?'Entras al estudio y discuten a gritos. Lo empujas, cae y se golpea la cabeza con el escritorio: ya no respira. Entras en pánico; tomas la navaja del escritorio por si acaso, pero no te atreves a montar nada. Entonces se va la luz y te mueves hacia la sala.':(c.ce?'En el pasillo Chelo te ve. La noqueas, la amarras y la encierras. Entras al estudio, discuten y '+(MEN.includes(c.me)?'lo asfixias antes de que grite':'le cortas el cuello con el cuchillo')+'. Justo entonces se va la luz: no hay tiempo de acomodar nada ni de montar un suicidio.':'Entras al estudio y discuten. '+(MEN.includes(c.me)?'Lo asfixias. Con la navaja que había sobre el escritorio le cortas el cuello':'Le cortas el cuello con el cuchillo, lo guardas y tomas la navaja del escritorio')+', se la pones en la mano y lo acomodas en su silla para que parezca un suicidio. Entonces se va la luz y te mueves hacia la sala.')}]}:{title:'la noche avanza',body:['Las conversaciones siguen en la sala, entre risas y brindis.']}},
+{k:'black',tm:'10:10 pm',ti:'Apagón',ty:'black',th:0,ar:0,f:c=>({black:true,text:c.cul?'muévete a la sala':'se fue la luz'})},
+{k:'noise',tm:'10:11 pm',ti:'El ruido (solo si el asesino topó a Chelo)',cond:b=>b.includes('c'),th:4,ar:16,cue:'Tira la charola ahora.',f:c=>({title:'¡se oyó un golpe!',body:['Un ruido seco vino del estudio.']})},
+{k:'light',tm:'10:12 pm',ti:'Vuelve la luz',th:1,ar:1,f:c=>({title:'vuelve la luz',body:['La familia se reúne en la sala. Faltan Don Aurelio y Chelo.'],cards:c.cul?[{l:'solo tú lo sabes',t:'llegas unos segundos tarde',x:N(c.w)+' lo nota. Cuidado con lo que dices.',tone:'k'}]:(c.me===c.w?[{l:'te acabas de dar cuenta…',t:N(CUL(c.st))+' llega tarde a la sala',x:'Cuando vuelve la luz, no estaba con los demás.'}]:[])})},
+{k:'check',tm:'10:13 pm',ti:'¿Qué habrá pasado? ¿Alguien revisa?',ty:'check',th:5,ar:17,f:c=>chkScreen(c)},
+{k:'found',tm:'10:15 pm',ti:'Se descubre el cuerpo (si alguien revisó)',cond:b=>b.includes('y'),th:4,ar:9,f:c=>({title:'Don Aurelio está muerto',body:[N(c.by)+' entra al estudio y grita.'].concat(CUL(c.st)==='valentina'?['Tiene un golpe en la cabeza, pero parece que pudo ser un infarto.']:(c.ce?['Es evidente que lo asesinaron. Chelo no aparece por ningún lado.']:['Parece que se quitó la vida.','Chelo llega corriendo detrás y asegura que no sabe qué pasó: solo salió un momento a la cocina.'])),cards:c.me===c.by?[{l:'lo que ves en el estudio',t:'cuéntalo en voz alta, con tus palabras',x:scnTxt(c.st,c.ce)}]:[]})},
+{k:'nobody',tm:'10:15 pm',ti:'Nadie revisó',cond:b=>b.includes('n'),th:5,ar:4,f:c=>({title:'nadie va a revisar',body:['El tiempo pasa, pero Don Aurelio no vuelve.','«Que siga el juego», dice alguien.']})},
+{k:'g4',tm:'10:20 pm',ti:'Juego 4: ¿qué cambió en la sala? (solo si nadie revisó; lo defines tú)',cond:b=>b.includes('n'),th:2,ar:21,f:c=>({title:'juego 4 · ¿qué cambió en la sala?',body:['Miren bien la sala unos segundos. Alguien cambia algo mientras los demás cierran los ojos.'],cards:[{l:'reglas',t:'Quien adivine qué cambió, gana el punto.'}]})},
+{k:'late',tm:'10:35 pm',ti:'Chelo grita y avisa (si nadie revisó)',cond:b=>b.includes('n'),th:4,ar:20,f:c=>({title:'Chelo aparece gritando',body:c.ce?['Chelo, con las muñecas marcadas por las cuerdas, logra liberarse.','«¡Mataron a Don Aurelio!»']:['«¡Don Aurelio ha muerto!»']})},
+{k:'scene',tm:'10:40 pm',ti:'Todos van al estudio',th:2,ar:10,f:c=>({title:'todos van al estudio',body:[CUL(c.st)==='valentina'?'Parece un infarto, pero hay un golpe en la cabeza: todos dudan.':(c.ce?'Es evidente que fue un asesinato.':'Aunque parece un suicidio, todos dudan.')],cards:c.me==='tomas'?[{l:'tu reacción',t:'te da igual',x:'Reaccionas con indiferencia: no te sorprende ni te asusta.'}]:[]})},
+{k:'turns1',tm:'10:45 pm',ti:'Debate: cada quien cuenta su coartada (por turnos)',ty:'turn',turns:1,th:3,ar:12,f:c=>turnScreen(c,{title:'el debate',my:'Cuenta qué hacías y con quién estabas cuando pasó todo.',other:'Escucha su coartada.',cards:[c.cul?{l:'tu coartada',t:ST[c.st].fal}:{l:'tu coartada',t:(CH[c.me]||{}).al}]})},
+{k:'sv',tm:'10:55 pm',ti:'Votación: ¿homicidio o suicidio?',ty:'sv',cond:b=>!b.includes('c'),th:3,ar:19,f:c=>svScreen(c)},
+{k:'svres',tm:'11:00 pm',ti:'Resultado: ¿asesinato o no?',cond:b=>!b.includes('c'),th:4,ar:12,f:c=>({title:'resultado de la votación',body:[c.fl.includes('x')?'Todos votaron que no hubo asesinato.':'La mayoría piensa que fue un asesinato.']})},
+{k:'endsui',tm:'11:02 pm',ti:'Final: todos aceptan que no hubo asesinato',cond:b=>b.includes('x'),th:5,ar:18,f:c=>({title:'llega la ambulancia',body:[CUL(c.st)==='valentina'?'Todos aceptan que Don Aurelio sufrió un infarto.':'Todos aceptan que Don Aurelio se quitó la vida.','La ambulancia se lo lleva y la historia termina aquí.'],cards:c.cul?[{l:'solo tú lo sabes',t:'lo lograste',x:'Nadie sospechó de ti.',tone:'k'}]:[]})},
+{k:'v2turn',tm:'11:05 pm',ti:'Sospechoso número uno (por turnos)',ty:'turn',turns:1,cond:b=>!b.includes('x'),th:6,ar:14,f:c=>turnScreen(c,{title:'sospechosos',my:'Di quién es tu sospechoso número uno y por qué.',other:'Escucha a quién señala y por qué.',ui:argBtn(c,1)})},
+{k:'v2',tm:'11:15 pm',ti:'Votación del sospechoso número uno',ty:'vote',cond:b=>!b.includes('x'),th:3,ar:19,f:c=>voteScreen(c,1)},
+{k:'v2res',tm:'11:20 pm',ti:'Resultado: puntos por sospecha',cond:b=>!b.includes('x'),th:4,ar:12,f:c=>topScreen(c)},
+{k:'police',tm:'11:25 pm',ti:'Llamada a la policía',cond:b=>!b.includes('x'),th:5,ar:4,f:c=>({title:'se llama a la policía',body:['La nevada cierra el camino: llegará a medianoche.','Hasta entonces, nadie sale de la hacienda.']})},
+{k:'cena',tm:'11:30 pm',cond:b=>!b.includes('x'),ti:'Ambiente tenso (la cena nunca llegó)',th:1,ar:15,f:c=>({title:'el ambiente está tenso',body:['Era la hora de la cena, pero nadie tiene hambre. Cada quien está por su lado, con la mirada baja y la sospecha a flor de piel.','La silla de Don Aurelio sigue vacía.']})},
+{k:'disp1',tm:'11:35 pm',ti:'Se dispersan de nuevo (tarjeta de lo que haces)',cond:b=>!b.includes('x'),th:1,ar:13,f:c=>({title:'Mientras tanto, tú...',cards:c.cul?[{l:'tu coartada',t:CHX[c.me].al2},{l:'hora de actuar',t:'eres el asesino',x:'Te queda tiempo: elige a tus víctimas en la siguiente pantalla.',tone:'k'}]:[{l:'tu coartada',t:(CHX[c.me]||{}).al2}]})},
+{k:'kill1',tm:'11:37 pm',ti:'El asesino elige a dos víctimas',ty:'kill',cond:b=>!b.includes('x'),th:0,ar:6,f:c=>k1Screen(c)},
+{k:'killres1',tm:'11:40 pm',ti:'Se consuma (solo lo ve el asesino y las víctimas)',cond:b=>!b.includes('x'),th:4,ar:11,f:c=>killres1(c)},
+{k:'invest',tm:'11:42 pm',ti:'Alguien oye un ruido y puede investigar',ty:'inv',cond:b=>!b.includes('x'),th:5,ar:17,f:c=>invScreen(c)},
+{k:'body2',tm:'11:45 pm',ti:'Se descubre un cuerpo; faltan dos personas',cond:b=>!b.includes('x'),th:4,ar:9,f:c=>({title:'faltan dos personas',body:['Todos se juntan en la sala.',vn(c.v2)+' aparece sin vida.',vn(c.v1)+' sigue sin aparecer.','Uno de los que están en esta sala lo hizo.','Nadie quiere ser el primero en hablar.']})},
+{k:'turns2',tm:'11:50 pm',ti:'Debate: coartadas (por turnos)',ty:'turn',turns:1,cond:b=>!b.includes('x'),th:3,ar:12,f:c=>turnScreen(c,{title:'el debate',my:'Cuenta qué hacías y con quién estabas.',other:'Escucha su coartada.',cards:[c.cul?{l:'tu coartada',t:'Dices que estabas en '+LOCof(c.me)+', sin ver a nadie.'}:{l:'tu coartada',t:(CHX[c.me]||{}).al2}].concat(c.me===c.w&&!c.dead.includes(c.w)?[{l:'te acabas de acordar…',t:N(CUL(c.st))+' llegó tarde a la sala la primera vez',x:'Puedes usarlo como argumento.'}]:[]),ui:argBtn(c)})},
+{k:'v3turn',tm:'11:55 pm',ti:'Sospechoso número uno (por turnos, argumentos nuevos)',ty:'turn',turns:1,cond:b=>!b.includes('x'),th:6,ar:14,f:c=>turnScreen(c,{title:'sospechosos',my:'Di quién es tu sospechoso número uno y por qué.',other:'Escucha a quién señala y por qué.',ui:argBtn(c,2)})},
+{k:'v3',tm:'12:00 am',ti:'Votación del sospechoso',ty:'vote',cond:b=>!b.includes('x'),th:3,ar:19,f:c=>voteScreen(c,2)},
+{k:'v3res',tm:'12:05 am',ti:'Resultado: puntos por sospecha',cond:b=>!b.includes('x'),th:4,ar:12,f:c=>topScreen(c)},
+{k:'disp2',tm:'12:10 am',ti:'Se dispersan otra vez (alguien halla el otro cuerpo)',cond:b=>!b.includes('x'),th:1,ar:13,f:c=>({title:'Mientras tanto, tú...',cards:[{l:'tu coartada',t:(CHX[c.me]||{}).al3}].concat(c.me===c.fnd?[{l:'lo que ves',t:'encuentras el cuerpo de '+vn(c.v1),x:'Estaba escondido en '+LOCof(c.v1)+'. Corre a avisar.'}]:[])})},
+{k:'black2',tm:'12:15 am',ti:'Segundo apagón (el asesino elige: matar o escapar)',ty:'k2',cond:b=>!b.includes('x'),th:0,ar:0,f:c=>c.cul?{black:true,text:'es tu última oportunidad',opts:[['escape','escapar de la hacienda']].concat((c.alive||[]).filter(x=>x!==c.me).map(x=>[x,'asesinar a '+N(x)])),after:'listo. espera a que vuelva la luz'}:{black:true,text:'se fue la luz'}},
+{k:'light2',tm:'12:20 am',ti:'Vuelve la luz',cond:b=>!b.includes('x'),th:1,ar:1,f:c=>c.fl.includes('e')?{title:'vuelve la luz',body:['En la sala solo están los que quedan.',N(CUL(c.st))+' no está. Es el asesino.'],cards:c.cul?[{l:'solo tú lo sabes',t:'lograste escapar',x:'Entre la nevada ves una silueta de mujer que también huye de la hacienda.',tone:'k'}]:[]}:{title:'vuelve la luz',body:['Todos parpadean, desorientados, buscando a quién falta.']}},
+{k:'reveal',tm:'12:25 am',ti:'El asesino escapó (sin confesión)',cond:b=>!b.includes('x')&&b.includes('e'),th:0,ar:7,f:c=>({title:N(CUL(c.st))+' escapó',body:[N(CUL(c.st))+' era el asesino y logró escapar de la hacienda entre la nevada.','La policía llega y solo encuentra una huella de botas que se pierde en la nieve.']})},
+{k:'body3',tm:'12:22 am',ti:'Se ve el cuerpo (si el asesino no escapó)',cond:b=>!b.includes('x')&&!b.includes('e'),th:4,ar:9,f:c=>({title:'el cuerpo',body:[c.v3?N(c.v3)+' yace sin vida en medio de la sala.':'Alguien dice que falta una persona más.','La policía está por llegar. Alguien de esta sala es el asesino.'],cards:c.cul?[{l:'solo tú lo sabes',t:'no confieses por lo que más quieras',x:'Si te señalan, niega todo. Es la única forma de salirte con la tuya.',tone:'k'}]:[]})},
+{k:'v4turn',tm:'12:25 am',ti:'Sospechoso número uno (argumentos más fuertes)',ty:'turn',turns:1,cond:b=>!b.includes('x')&&!b.includes('e'),th:6,ar:14,f:c=>turnScreen(c,{title:'sospechosos',my:'Di quién es tu sospechoso número uno y por qué. Quien más votos reciba será detenido.',other:'Escucha a quién señala y por qué.',ui:argBtn(c,3)})},
+{k:'v4',tm:'12:30 am',ti:'Votación final del sospechoso',ty:'vote',cond:b=>!b.includes('x')&&!b.includes('e'),th:3,ar:19,f:c=>voteScreen(c,3)},
+{k:'v4res',tm:'12:33 am',ti:'Resultado de la votación final',cond:b=>!b.includes('x')&&!b.includes('e'),th:4,ar:12,f:c=>({title:'los más señalados',body:['La persona más votada será detenida por la policía.'],cards:(c.top3||[]).slice(0,3).map((x,i)=>({l:(i+1)+'º señalado',t:N(x.c),x:x.n+' voto(s)'}))})},
+{k:'detain',tm:'12:36 am',ti:'La policía detiene a alguien',cond:b=>!b.includes('x')&&!b.includes('e'),th:5,ar:4,f:c=>{
+ const d=c.det;
+ if(!d)return{title:'nadie es detenido',body:['La policía no tiene a quién llevarse.'],cards:c.cul?[{l:'solo tú lo sabes',t:'no confieses por lo que más quieras',x:'Sigues libre. Guarda silencio.',tone:'k'}]:[]};
+ if(c.me===d&&c.cul)return{title:'te detuvieron',body:['La policía te esposa y te saca de la hacienda.'],cards:[{l:'solo tú lo sabes',t:'te atraparon',x:'Ya no hay nada que ocultar.',tone:'k'}]};
+ if(c.me===d)return{title:'te detuvieron',body:['La policía te esposa y te saca de la hacienda.'],cards:[{l:'solo tú lo sabes',t:'no eres el asesino',x:'Te detuvieron: no le confieses a los demás personajes que no fuiste el asesino.',tone:'k'}]};
+ return{title:'la policía detiene a '+N(d),body:['Se lo llevan esposado ante la mirada de todos.'],cards:c.cul?[{l:'solo tú lo sabes',t:'no confieses por lo que más quieras',x:'Se llevan a otro. Guarda silencio.',tone:'k'}]:[]}}},
+{k:'ending',tm:'12:40 am',ti:'Final: ¿era el asesino?',cond:b=>!b.includes('x')&&!b.includes('e'),th:0,ar:7,f:c=>{const k=CUL(c.st);
+ if(c.det&&c.det===k){const m=/«([^»]*)»/.exec(ST[c.st].conf);return{title:'el asesino era '+N(k),body:['La policía llega y se lleva a '+N(k)+'.','Mientras lo arrastran hacia la puerta, '+N(k)+' confiesa gritando: «'+(m?m[1]:ST[c.st].conf)+'»','Caso cerrado.']}}
+ return{title:'final abierto',body:[c.det?N(c.det)+' grita que es inocente y que la policía está cometiendo un error mientras se lo llevan.':'La policía se va sin llevarse a nadie.','No se sabe si '+(c.det?N(c.det).split(' ')[0]:'alguien')+' fue el asesino: la noche termina con una duda.'],cards:c.cul?[{l:'solo tú lo sabes',t:'te saliste con la tuya',x:'Pero no confieses por lo que más quieras.',tone:'k'}]:(c.me===c.det?[{l:'solo tú lo sabes',t:'eres inocente',x:'No confieses que no fuiste el asesino.',tone:'k'}]:[])}}},
+{k:'final',tm:'12:35 am',ti:'Puntajes y regalos',th:1,ar:0,cue:'Hora de regalos.',f:c=>({title:'¡feliz navidad!',body:['La noche termina. Estos son los puntos de la familia.','Ahora sí… ¡los regalos!'],cards:scoreCards(c)})}
+];
+const EVI=k=>EV.findIndex(e=>e.k===k);
+const vis=(i,br)=>!EV[i].cond||EV[i].cond(br);
+function nextIdx(i,d,br){let n=i+d;while(n>=0&&n<EV.length&&!vis(n,br))n+=d;return n}
+
+/* trivia: [pregunta, correcta, incorrecta, incorrecta] */
+const TBANK=[
+['¿Quién dirigió «Titanic» (1997)?','James Cameron','Steven Spielberg','Ridley Scott'],
+['¿Cómo se llama el vaquero de «Toy Story»?','Woody','Buzz','Rex'],
+['¿En qué película se canta «Hakuna Matata»?','El Rey León','Tarzán','Mulán'],
+['¿Cómo se llama el reino de «Frozen»?','Arendelle','Agrabah','Corona'],
+['¿En qué serie aparece Walter White?','Breaking Bad','Dexter','Ozark'],
+['¿De qué país es la serie «La casa de papel»?','España','México','Argentina'],
+['¿Cómo se llama el café de «Friends»?','Central Perk','Café Nervosa','Los Pollos Hermanos'],
+['¿Cómo se llama la niña con poderes de «Stranger Things»?','Eleven','Max','Nancy'],
+['¿Quién es el villano principal de «Star Wars» original, de armadura negra?','Darth Vader','Kylo Ren','El Emperador'],
+['¿Cómo se llama el mago protagonista creado por J. K. Rowling?','Harry Potter','Percy Jackson','Merlín'],
+['¿En qué casa de Hogwarts queda Harry Potter?','Gryffindor','Slytherin','Ravenclaw'],
+['¿Qué película ganó el Óscar a mejor película en 2020 siendo la primera de habla no inglesa en lograrlo?','Parásitos','Roma','Joker'],
+['¿Quién dirigió «Roma» (2018)?','Alfonso Cuarón','Guillermo del Toro','Alejandro G. Iñárritu'],
+['¿Cómo se llama el pez payaso de «Buscando a Nemo»?','Nemo','Dory','Marlin Jr.'],
+['¿En qué serie hay un trono hecho de espadas?','Juego de Tronos','Vikingos','The Witcher'],
+['¿Cómo se llama el protagonista de «The Mandalorian» en la versión bebé que todos adoran?','Grogu','Yoda','Chewbacca'],
+['¿Qué actor interpreta a Jack Sparrow?','Johnny Depp','Orlando Bloom','Brad Pitt'],
+['¿Cómo se llama la ciudad donde vive Batman?','Gotham','Metrópolis','Springfield'],
+['¿Quién es el mejor amigo de Bob Esponja?','Patricio','Calamardo','Arenita'],
+['¿En qué serie aparece el Upside Down o «Mundo del Revés»?','Stranger Things','Dark','Black Mirror'],
+['¿Cómo se llama el robot de «WALL·E» que llega en una nave a buscar plantas?','EVA','R2-D2','Baymax'],
+['¿Qué película animada mexicana de Pixar trata sobre el Día de Muertos?','Coco','Soul','Encanto'],
+['¿Cómo se llama el protagonista de «Coco»?','Miguel','Héctor','Ernesto'],
+['¿Qué país es el origen de la serie «El juego del calamar»?','Corea del Sur','Japón','China'],
+['¿Quién interpreta a Iron Man en el universo Marvel?','Robert Downey Jr.','Chris Evans','Chris Hemsworth'],
+['¿Cómo se llama el martillo de Thor?','Mjolnir','Excalibur','Stormbreaker'],
+['¿Qué personaje dice «Yo soy tu padre»?','Darth Vader','Obi-Wan Kenobi','Han Solo'],
+['¿En qué película aparece un barco que choca con un iceberg y Jack y Rose?','Titanic','Poseidón','Avatar'],
+['¿Cómo se llama el planeta azul de la película de James Cameron de 2009?','Pandora','Naboo','Tatooine'],
+['¿Cómo se llama el león de «El Rey León» que es el protagonista?','Simba','Mufasa','Scar'],
+['¿Cómo se llama la serie animada de la familia amarilla de Springfield?','Los Simpson','Padre de familia','Futurama'],
+['¿Cómo se llama el padre en «Los Simpson»?','Homero','Ned','Moe'],
+['¿Qué serie sigue a un profesor de química que fabrica metanfetamina?','Breaking Bad','Better Call Saul','Narcos'],
+['¿Qué empresa produce la serie «Stranger Things»?','Netflix','HBO','Disney+'],
+['¿Cómo se llama el elfo arquero de «El Señor de los Anillos» interpretado por Orlando Bloom?','Legolas','Aragorn','Gimli'],
+['¿Cómo se llama el anillo del que trata «El Señor de los Anillos»?','El Anillo Único','El Anillo de Fuego','El Anillo del Rey'],
+['¿Cómo se llama el director de «El laberinto del fauno»?','Guillermo del Toro','Alfonso Cuarón','Robert Rodríguez'],
+['¿Qué película animada tiene al personaje «Elsa»?','Frozen','Moana','Rapunzel'],
+['¿Cómo se llama el protagonista de «Matrix»?','Neo','Morfeo','Cypher'],
+['¿De qué color es la pastilla que Neo elige para despertar en «Matrix»?','Roja','Azul','Verde'],
+['¿Cómo se llama el villano de «Avengers: Infinity War»?','Thanos','Loki','Ultrón'],
+['¿Qué serie tiene a «Sheldon Cooper»?','The Big Bang Theory','Friends','How I Met Your Mother'],
+['¿Cómo se llama el dragón de «Cómo entrenar a tu dragón»?','Chimuelo','Smaug','Drogon'],
+['¿En qué serie aparece el personaje «Daenerys Targaryen»?','Juego de Tronos','Vikingos','Merlín'],
+['¿Qué personaje de Disney es un ratón con orejas redondas y guantes blancos?','Mickey Mouse','Stuart Little','Ratatouille'],
+['¿Cuál es la capital de Francia?','París','Lyon','Marsella'],
+['¿Cuál es la capital de Japón?','Tokio','Kioto','Osaka'],
+['¿Cuál es la capital de Canadá?','Ottawa','Toronto','Vancouver'],
+['¿Cuál es el río más largo de Sudamérica?','El Amazonas','El Orinoco','El Paraná'],
+['¿Cuál es el planeta más grande del Sistema Solar?','Júpiter','Saturno','Neptuno'],
+['¿Cuál es el planeta más cercano al Sol?','Mercurio','Venus','Marte'],
+['¿Cuántos huesos tiene el cuerpo de un adulto?','206','180','250'],
+['¿En qué año llegó el hombre a la Luna?','1969','1959','1979'],
+['¿Quién pintó «La noche estrellada»?','Vincent van Gogh','Pablo Picasso','Claude Monet'],
+['¿Quién pintó la «Mona Lisa»?','Leonardo da Vinci','Miguel Ángel','Rafael'],
+['¿Quién escribió «Cien años de soledad»?','Gabriel García Márquez','Octavio Paz','Carlos Fuentes'],
+['¿Quién escribió «Don Quijote de la Mancha»?','Miguel de Cervantes','Lope de Vega','Quevedo'],
+['¿Cuál es el océano más grande del mundo?','Pacífico','Atlántico','Índico'],
+['¿Cuál es el animal terrestre más rápido?','El guepardo','El león','El caballo'],
+['¿Cuál es el metal cuyo símbolo químico es Au?','Oro','Plata','Aluminio'],
+['¿Cuántos jugadores hay en el campo por equipo en un partido de fútbol?','11','10','12'],
+['¿Qué país ganó el Mundial de fútbol de 2022?','Argentina','Francia','Brasil'],
+['¿Dónde se celebraron los Juegos Olímpicos de 2016?','Río de Janeiro','Londres','Tokio'],
+['¿Qué instrumento tiene teclas blancas y negras?','El piano','La guitarra','El violín'],
+['¿Qué banda canta «Bohemian Rhapsody»?','Queen','The Beatles','Led Zeppelin'],
+['¿Qué país tiene forma de bota?','Italia','Grecia','Portugal'],
+['¿Qué civilización construyó Chichén Itzá?','Los mayas','Los aztecas','Los incas'],
+['¿Cuál es el país más grande del mundo por superficie?','Rusia','Canadá','China'],
+['¿Qué gas respiramos para vivir?','Oxígeno','Nitrógeno','Helio'],
+['¿Cuántos colores tiene el arcoíris?','7','6','8'],
+['¿De qué país viene la tradición del árbol de Navidad?','Alemania','Italia','Estados Unidos'],
+['¿Qué flor típica se asocia con la Navidad en México?','Nochebuena','Girasol','Margarita'],
+['¿Qué película navideña tiene a Kevin McCallister?','Mi pobre angelito','Elf','El expreso polar'],
+['¿Cómo se llama el villano verde que quiso robarse la Navidad?','El Grinch','Shrek','Hulk']
+];
+function buildTrivia(chars){
+ const sh=a=>a.slice().sort(()=>Math.random()-.5),bank=sh(TBANK),order=sh(chars),out=[];let bi=0;
+ for(let r=0;r<3;r++)order.forEach(ch=>{const t=bank[bi++%bank.length],o=sh([t[1],t[2],t[3]]);out.push({q:t[0],o,a:enc(String(o.indexOf(t[1]))),to:ch})});
+ return out;
+}
+const hashS=s=>String(s).split('').reduce((a,c)=>a+c.charCodeAt(0),0);
+const pickSong=(arr,seed)=>{const l=(Array.isArray(arr)?arr:[]).filter(x=>x&&String(x).trim());return l.length?String(l[Math.abs(seed)%l.length]).trim():''};
+
+/* pantallas interactivas */
+let chkTimer=null;
+function chkScreen(c){
+ const k=c.chk||{};
+ if(k.res==='y')return{title:N(k.by)+' va a buscarlo',body:['Se oyen pasos hacia el estudio…']};
+ if(k.res==='n')return{title:'nadie va a revisar',body:['Todos fingen que no pasó nada.']};
+ if(c.cul)return{title:'¿qué habrá pasado?',body:['Los demás se miran entre sí. Tú sabes la verdad.'],cards:[{l:'solo tú lo sabes',t:'no puedes ir a revisar',x:'Sería muy sospechoso. Deja que otro lo haga.',tone:'k'}]};
+ if(CH[c.me].fam&&k.cur===c.me){
+  const t=h('div',{class:'hint',style:'margin-top:10px'},'');
+  const box=h('div',{style:'width:100%'},
+   h('button',{class:'opt',onclick:()=>{clearInterval(chkTimer);c.act('chk','y')}},'sí, voy a revisar'),
+   h('button',{class:'opt',onclick:()=>{clearInterval(chkTimer);c.act('chk','n')}},'mejor no'),t);
+  if(c.live){let s=20;t.textContent='tienes '+s+' segundos';clearInterval(chkTimer);chkTimer=setInterval(()=>{s--;t.textContent='tienes '+s+' segundos';if(s<=0){clearInterval(chkTimer);c.act('chk','n')}},1000)}
+  return{title:'¿quieres ir a buscar a Don Aurelio?',body:['Don Aurelio y Chelo no están. ¿Qué habrá pasado?'],ui:box};
+ }
+ if(CH[c.me].fam)return{title:'¿qué habrá pasado?',body:['Alguien de la familia piensa si ir a buscar a Don Aurelio.']};
+ return{title:'¿qué habrá pasado?',body:['Todos se miran entre sí: ¿alguien irá a ver?']};
+}
+function pickList(c,onPick,label){
+ const sel={v:c.mine||''};
+ const box=h('div',{style:'width:100%'});
+ const f=foot(!sel.v,()=>{if(sel.v)onPick(sel.v)},label);
+ const btn=f.querySelector('button');
+ c.cands.forEach(ch=>{const b=h('button',{class:'opt'+(ch===sel.v?' on':'')},N(ch));
+  b.onclick=()=>{sel.v=ch;box.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));b.classList.add('on');btn.disabled=false};box.append(b)});
+ return h('div',{style:'width:100%'},box,f);
+}
+function argBtn(c,t){
+ t=t||1;
+ const wrap=h('div',{style:'width:100%;margin-bottom:10px'}),panel=h('div',{style:'display:none;margin-top:8px'}),p=c.pts||{};
+ const cand=(c.alive||[]).filter(x=>x!==c.me&&CH[x]).sort((a,b)=>(p[a]||0)-(p[b]||0));
+ const pick=(c.cul?cand.slice().reverse():cand).slice(0,3);
+ panel.append(h('div',{class:'hint',style:'margin:2px 0 10px'},'Revisa estos argumentos y piensa en quién elegir como sospechoso.'));
+ pick.forEach(x=>{
+  const L=(ARG[c.me]&&ARG[c.me][x])||[],txt=L.length?L[Math.min(t-1,L.length-1)]:((REL[c.me]&&REL[c.me][x])||'No recuerdas nada concreto sobre '+N(x).split(' ')[0]+'.');
+  panel.append(h('div',{class:'ccard'},h('div',{class:'cl'},N(x)),h('div',{class:'cx',style:'margin:0'},txt)))});
+ wrap.append(h('button',{class:'ab',onclick:()=>{panel.style.display=panel.style.display==='none'?'block':'none'}},'busca argumentos'),panel);
+ return wrap;
+}
+let SIMMIS={};
+async function setMis(ch,d){
+ if(view==='sim'||view==='ob'||!G.state){SIMMIS[ch]=Math.max(0,(SIMMIS[ch]||0)+d);return renderSim()}
+ await refreshG();const s=G.state;if(!s)return;
+ const mis=Object.assign({},s.mis||{}),pts=Object.assign({},s.pts||{}),old=mis[ch]||0,n=Math.max(0,old+d);
+ mis[ch]=n;pts[ch]=(pts[ch]||0)-(n-old);
+ try{await db.doc('game/state').set(Object.assign({},s,{mis,pts,v:(s.v||0)+1}))}catch(e){}
+ await refreshG();render();
+}
+function g1Screen(c){
+ const base={title:'se cuentan los errores',body:['Quien se equivocó en la maleta pierde un punto por cada error.']};
+ if(!isAdmin)return base;
+ const mis=(G.state&&view!=='sim'&&view!=='ob'?G.state.mis:SIMMIS)||{};
+ const box=h('div',{style:'width:100%'},h('div',{class:'hint',style:'margin-bottom:8px'},'Tú eres el director: marca cuántas veces se equivocó cada quien.'));
+ CHIDS.forEach(ch=>box.append(h('div',{class:'mrow'},h('span',null,N(ch).split(' ')[0]),h('span',{class:'mb'},h('button',{onclick:()=>setMis(ch,-1)},'−'),h('b',null,String(mis[ch]||0)),h('button',{onclick:()=>setMis(ch,1)},'+')))));
+ return Object.assign(base,{ui:box});
+}
+function turnScreen(c,o){
+ const to=c.to||[],ti=c.ti||0,cur=to[ti];
+ if(!cur)return{title:o.title,body:['…']};
+ if(cur===c.me)return{title:'es tu turno',body:[o.my],cards:o.cards||[],ui:o.ui};
+ return{title:'turno de '+N(cur)+(c.nm&&c.nm(cur)?' ('+c.nm(cur)+')':''),body:[o.other,'turno '+(ti+1)+' de '+to.length],ui:o.ui};
+}
+function svScreen(c){
+ if(c.dead.includes(c.me))return{title:'eres un fantasma',body:['No puedes votar, pero observas todo.']};
+ if(c.mine)return{title:'voto enviado',body:['Esperen a los demás.']};
+ const box=h('div',{style:'width:100%'});
+ (CUL(c.st)==='valentina'?[['h','asesinato'],['s','infarto o accidente']]:[['h','homicidio'],['s','suicidio']]).forEach(([v,t])=>box.append(h('button',{class:'opt',onclick:()=>c.act('sv',v)},t)));
+ return{title:'¿qué creen que pasó?',body:[CUL(c.st)==='valentina'?'Voten: ¿asesinato o infarto?':'Voten: ¿homicidio o suicidio?'],ui:box};
+}
+function k1Screen(c){
+ if(!c.cul)return{title:'la noche sigue',body:['Alguien se mueve en la oscuridad de la hacienda.']};
+ const ko=c.ko||[],DT=['','fácil','media','difícil'],dif=x=>x==='chelo'?1:(CHX[x]?CHX[x].dif:2);
+ const why=x=>x==='chelo'?(c.ce?'Tienes que terminar lo que empezaste: Chelo está atada y, si se suelta, podría escapar y delatarte.':'Acompañó a Aurelio hasta el estudio y fue la última que lo vio con vida: pudo haber visto algo.'):x===c.w?'Te vio llegar tarde a la sala y puede decirlo frente a todos.':(THR[x]||'Sospecha más de lo que dice.');
+ const cards=ko.map(x=>({l:vn(x)+(x==='chelo'&&c.ce?' · ya decidida':' · dificultad '+DT[dif(x)]),t:why(x),tone:'k'}));
+ if(c.mine&&c.mine.length===2)return{title:'ya elegiste',body:['Primero: '+vn(c.mine[0])+' (puedes esconderlo).','Después: '+vn(c.mine[1])+'.'],cards};
+ const sel=c.ce?['chelo']:[],box=h('div',{style:'width:100%'}),f=foot(true,()=>c.act('kill',sel.slice()),'elegir'),btn=f.querySelector('button'),bs=[];
+ const paint=()=>bs.forEach((b,j)=>{const i=sel.indexOf(ko[j]);b.textContent=(i>=0?(i+1)+'º · ':'')+vn(ko[j]);b.classList.toggle('on',i>=0)});
+ ko.forEach((x,j)=>{const b=h('button',{class:'opt'},vn(x));b.onclick=()=>{if(c.ce&&x==='chelo')return;const i=sel.indexOf(x);if(i>=0)sel.splice(i,1);else if(sel.length<2)sel.push(x);paint();btn.disabled=sel.length!==2};bs.push(b);box.append(b)});
+ paint();
+ return{title:c.ce?'elige a tu segunda víctima':'elige a dos víctimas',body:[c.ce?'Chelo ya está decidida: termina lo que empezaste. Elige a quién más: ese será el cuerpo que encuentren.':'El primero que toques es al que podrás esconder.'],cards,ui:h('div',{style:'width:100%'},box,f)};
+}
+function killres1(c){
+ if(c.v1===c.me||c.v2===c.me)return{title:'te acaban de asesinar',body:['Ya no votas, pero sigues en la historia como fantasma: observa y calla.']};
+ if(c.cul)return{title:'ya está hecho',body:['Escondes a '+vn(c.v1)+'. Lo de '+vn(c.v2)+' no quedó tan limpio…'],cards:[{l:'solo tú lo sabes',t:'cuida tus coartadas',x:'Alguien va a oír un ruido en '+LOCof(c.v2)+'.',tone:'k'}]};
+ return{title:'la noche sigue',body:['Algo se mueve en la hacienda.']};
+}
+function invScreen(c){
+ if(c.dead.includes(c.me))return{title:'eres un fantasma',body:['Observas todo en silencio.']};
+ if(c.me!==c.lis)return{title:'la noche sigue',body:['Se oyen pasos lejanos entre las paredes.']};
+ if(c.mine)return{title:'encontraste un cuerpo',body:['En '+LOCof(c.v2)+' yace '+vn(c.v2)+'.','Corre a avisar a la sala.']};
+ return{title:'¿qué fue ese ruido?',body:['Escuchas un ruido en '+LOCof(c.v2)+'.'],ui:h('div',{style:'width:100%'},h('button',{class:'opt',onclick:()=>c.act('inv',1)},'investigar'))};
+}
+function topScreen(c){
+ const t=c.top3||[];
+ if(!t.length)return{title:'nadie votó',body:['Nadie queda señalado.']};
+ return{title:'los más señalados',body:['Pierden 3, 2 y 1 puntos. Quienes no recibieron votos ganan 1.'],cards:t.map((x,i)=>({l:(i+1)+'º señalado',t:N(x.c),x:x.n+' voto(s) · pierde '+[3,2,1][i]+' punto(s)'}))};
+}
+function voteScreen(c,t){
+ if(c.dead.includes(c.me))return{title:'eres un fantasma',body:['No puedes votar, pero observas todo.']};
+ if(c.mine)return{title:'voto enviado',body:['Votaste por '+N(c.mine)+'. Esperen a los demás.']};
+ return{title:'voten',body:['¿Quién creen que es el asesino?'],ui:h('div',{style:'width:100%'},argBtn(c,t),pickList(Object.assign({},c,{cands:c.alive.filter(x=>x!==c.me)}),v=>c.act('vote',v),'votar'))};
+}
+function rateScreen(c){
+ if(c.mine&&typeof c.mine==='object'&&Object.keys(c.mine).length)return{title:'calificaciones enviadas',body:['Esperen a los demás.']};
+ const v={},box=h('div',{style:'width:100%'}),others=CHIDS.filter(x=>x!==c.me);
+ const f=foot(true,()=>c.act('rt',v),'enviar'),btn=f.querySelector('button');
+ others.forEach(ch=>{const row=h('div',{class:'rrow'},h('span',null,N(ch).split(' ')[0]));const st=h('span',{class:'stars'});
+  for(let i=1;i<=5;i++){const b=h('button',{class:'star'},'★');b.onclick=()=>{v[ch]=i;[...st.children].forEach((x,j)=>x.classList.toggle('on',j<i));btn.disabled=Object.keys(v).length<others.length};st.append(b)}
+  row.append(st);box.append(row)});
+ return{title:'califica a cada personaje',body:['De 1 a 5 estrellas, por su actuación en el karaoke.'],ui:h('div',{style:'width:100%'},box,f)};
+}
+function triviaScreen(c){
+ const qs=c.qs||[],qi=c.qi||0,q=qs[qi];
+ if(!q)return{title:'trivia',body:['…']};
+ const who=N(q.to)+(c.nm&&c.nm(q.to)?' ('+c.nm(q.to)+')':'');
+ if(q.to!==c.me)return{title:'espera tu turno',body:['Pregunta para: '+who,'Mírala en la pantalla.']};
+ const done=c.tv&&c.tv[qi]!==undefined,box=h('div',{style:'width:100%'});
+ q.o.forEach((t,i)=>{const b=h('button',{class:'opt'+(done&&c.tv[qi]===i?' on':'')},t);if(done)b.disabled=true;b.onclick=()=>c.act('tv',{q:qi,v:i});box.append(b)});
+ return{title:'Pregunta para ti',body:[q.q,done?'respuesta enviada':''],ui:box};
+}
+
+/* pantalla de un evento (igual en vivo y en simulador) */
+const cardEl=o=>h('div',{class:'ccard'+(o.tone?' '+o.tone:'')},h('div',{class:'cl'},o.l),h('div',{class:'ct'},o.t),o.x?h('div',{class:'cx'},o.x):null);
+function showEvent(ev,c){
+ storyMode=true;clearInterval(chkTimer);
+ const o=ev.f(c)||{};
+ if(o.black){
+  const b=h('div',{class:'blk'},h('div',{class:'blt'},o.text));
+  if(o.opts){const w=h('div',{class:'blo'});o.opts.forEach(([v,t])=>w.append(h('button',{class:'blb',onclick:()=>{c.act('k2',v);b.querySelector('.blt').textContent=o.after||'listo';w.remove()}},t)));b.append(w)}
+  if(o.btn){const bb=h('button',{class:'blb',onclick:()=>{c.act('done',1);b.querySelector('.blt').textContent='regresa a la sala antes de que vuelva la luz';bb.remove()}},o.btn);b.append(bb)}
+  document.body.append(b);try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch(e){}
+  theme(0);app.replaceChildren();return;
+ }
+ const kids=[h('div',{class:'atag'},h('i'),'nueva alerta'),h('h2',null,o.title)];
+ (o.body||[]).forEach(p=>kids.push(h('p',{class:'hint big'},p)));
+ const cards=(o.cards||[]).slice();
+ if(c.dead.includes(c.me)&&ev.k!=='killres1'&&EVI(ev.k)>EVI('killres1'))cards.push({l:'fantasma',t:'ya no votas, pero sigues en la historia'});
+ cards.forEach(x=>kids.push(cardEl(x)));
+ if(o.ui)kids.push(o.ui);
+ frameX(ev.th,artEl(ev.ar),...kids);
+}
+
+/* ---- cuenta regresiva: onboarding y home ---- */
+const OB={step:0,list:false,fold:false},HM={sub:''};
+const ROB=6,NREL=9,SEC=ROB+NREL,LST=SEC+1,OBEND=LST+1;
+const nmS=(c,ch)=>c.nm&&c.nm(ch)?' · '+c.nm(ch):'';
+const relKeys=c=>['aurelio','chelo'].concat(CHIDS.filter(x=>x!==c.me));
+const relName=k=>k==='aurelio'?'Don Aurelio Montalvo':k==='chelo'?'Chelo':CH[k].n;
+const relRole=k=>k==='aurelio'?'dueño de Hacienda Escarcha':k==='chelo'?'ama de llaves':CH[k].r;
+const relRows=c=>relKeys(c).map(k=>h('div',{class:'ccard'},h('div',{class:'cl'},relName(k)+nmS(c,k)),h('div',{class:'cx',style:'margin:0;font-size:16px'},REL[c.me][k])));
+const meCard=c=>h('div',{class:'ccard'},h('div',{class:'cl'},'tu personaje'),h('div',{class:'ct'},CH[c.me].n),h('div',{class:'cx'},CH[c.me].d));
+const invPaper=(c,extra)=>{const m=CH[c.me];return h('div',{class:'paper'+(extra||'')},h('div',{class:'lb'},'invitación de don aurelio'),h('h2',null,(m.f?'Querida ':'Querido ')+m.n.split(' ')[0]),h('p',null,m.inv),h('p',{style:'margin-top:12px'},'Te espero el 24 de diciembre en Hacienda Escarcha.'),h('b',null,'— Aurelio Montalvo'))};
+const drawOb=c=>{storyMode=true;return OB.step<OBEND?renderOb(c):rHome(c)};
+function renderOb(c){
+ const m=CH[c.me],nx=()=>{OB.step++;OB.list=false;c.redraw()};
+ const s=OB.step;
+ if(s===0)return frame(4,h('div',{class:'cd'},cdTxt(c.days)),h('h2',null,'se acerca la fecha'),h('p',{class:'hint big'},'¿sabes qué sucederá ese día?'),foot(false,nx));
+ if(s===1)return frame(16,h('h2',null,'habrá varias dinámicas'),h('p',{class:'hint big'},'y todo girará en torno a una historia.'),foot(false,nx));
+ if(s===2)return frame(18,h('h2',null,'el contexto'),h('p',{class:'hint big'},'Don Aurelio Montalvo es el dueño de Hacienda Escarcha, en Parras, Coahuila. Es viudo: su esposa Elena murió hace cinco años. Cada 24 de diciembre organiza una gran fiesta, como ya es tradición.'),h('p',{class:'hint big'},'Este año están invitados Pilar, Joaquín, Mauricio, Renata, Ernesto, Sofía, Valentina y Tomás.'),foot(false,nx));
+ if(s===3){
+  const env=h('div',{class:'env'},h('div',{class:'bk'}),h('div',{class:'lt'}),h('div',{class:'fr'}),h('div',{class:'fl'}),h('div',{class:'sl'}));
+  env.onclick=()=>{if(env.classList.contains('open'))return;env.classList.add('open');setTimeout(nx,1300)};
+  return frameX(2,h('div',{class:'art',style:'margin-top:46px'},env),h('h2',{style:'margin-top:14px'},'descubre quién eres tú en esta historia'),h('p',{class:'hint'},'tócalo para abrirlo'));
+ }
+ if(s===4){
+  const paper=invPaper(c,OB.fold?' fold':'');
+  const f=foot(false,()=>{if(OB.fold)return;OB.fold=true;c.redraw();setTimeout(()=>{OB.fold=false;nx()},950)},'Guardar invitación');
+  return frameX(4,'',paper,f);
+ }
+ if(s===5)return frame(10,h('h2',null,'esta noche eres…'),meCard(c),foot(false,nx));
+ if(s>=ROB&&s<SEC){
+  const k=relKeys(c)[s-ROB];
+  return frame((s*5)%22,h('p',{class:'hint',style:'margin:0 0 6px;font-size:13px;letter-spacing:.2em;text-transform:uppercase'},'tu relación con los demás · '+(s-ROB+1)+'/'+NREL),h('h2',{style:'font-size:32px;margin-bottom:4px'},relName(k)),h('p',{class:'hint',style:'opacity:.6;margin:0 0 16px'},relRole(k)),h('p',{class:'hint big'},REL[c.me][k]),foot(false,nx));
+ }
+ if(s===SEC){
+  const rv=(d,n)=>{n.classList.add('rv');n.style.animationDelay=d+'s';return n};
+  const k=[rv(0,h('div',{class:'ccard k'},h('div',{class:'cl'},'tu secreto'),h('div',{class:'ct'},m.sec))),rv(1.8,h('p',{class:'hint big'},m.por)),
+   rv(3.4,c.cul?h('h2',{style:'color:#ff7a59'},'El 24 acabarás con Don Aurelio'):h('h2',null,'No tienes muchas ganas de ir a la fiesta'))];
+  const f=rv(5,h('div',{class:'foot'},h('button',{class:'plus',style:'margin:0;border-style:solid',onclick:()=>{OB.step=LST;c.redraw()}},'Conoce a los demás personajes')));
+  return frameX(3,'',...k,f);
+ }
+ if(s===LST){
+  const rows=CHIDS.filter(x=>x!==c.me).map(x=>h('div',{class:'ccard'},h('div',{class:'cl'},c.nm&&c.nm(x)?c.nm(x):'(por asignar)'),h('div',{class:'ct',style:'font-size:18px'},CH[x].n),h('div',{class:'cx',style:'margin-top:2px'},CH[x].r)));
+  return frameX(3,'',h('h2',{style:'font-size:26px;margin-bottom:12px'},'tu familia en esta historia'),...rows,foot(false,()=>{OB.step=OBEND;OB.list=false;if(c.fin)c.fin();c.redraw()},'siguiente'));
+ }
+}
+const ICON={
+ env:'<svg viewBox="0 0 80 80" width="64" height="64" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><rect x="8" y="18" width="64" height="46" rx="4"/><path d="M8 22l32 24 32-24"/></svg>',
+ me:'<svg viewBox="0 0 80 80" width="64" height="64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><circle cx="40" cy="28" r="14"/><path d="M12 70c4-18 14-24 28-24s24 6 28 24"/></svg>',
+ fam:'<svg viewBox="0 0 80 80" width="64" height="64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><rect x="8" y="14" width="64" height="48" rx="4"/><circle cx="28" cy="34" r="6"/><circle cx="52" cy="34" r="6"/><path d="M18 56c2-8 6-10 10-10s8 2 10 10M42 56c2-8 6-10 10-10s8 2 10 10"/></svg>'
+};
+function rHome(c){
+ const back=h('div',{class:'foot'},h('button',{class:'plus',onclick:()=>{HM.sub='';c.redraw()}},'← volver'));
+ if(HM.sub==='inv')return frameX(4,'',invPaper(c),back);
+ if(HM.sub==='me')return frameX(5,'',h('h2',null,'quién soy'),meCard(c),h('div',{class:'ccard k'},h('div',{class:'cl'},'tu secreto'),h('div',{class:'ct'},CH[c.me].sec)),back);
+ if(HM.sub==='fam')return frameX(1,'',h('h2',{style:'font-size:26px;margin-bottom:12px'},'la familia'),...relRows(c),back);
+ const tile=(k,t,sub)=>{const b=h('button',{class:'tile',onclick:()=>{HM.sub=sub;c.redraw()}});b.innerHTML=ICON[k]+'<span>'+t+'</span>';return b};
+ return frameX(2,'',cdEl(c.days)||'',h('h1',{style:'font-size:46px;margin:6px 0 24px'},'the',h('br'),'game'),h('div',{class:'tiles'},tile('env','Invitación de Don Aurelio','inv'),tile('me','Quién soy','me'),tile('fam','La familia','fam')));
+}
+const cdEl=d=>{d=d===undefined?daysLeft():d;if(d<0||d>7)return null;return h('div',{class:'cd'},cdTxt(d))};
+function daysLeft(){const n=new Date(),a=new Date(n.getFullYear(),n.getMonth(),n.getDate()),t=new Date(n.getFullYear(),11,24);return Math.round((t-a)/864e5)}
+
+/* ---- estado en vivo ---- */
+const G={state:null,map:{},uidChar:{},names:{},acts:{},rolesFor:0,obDone:false};
+async function refreshG(full){
+ try{
+  const s=dataOf(await db.doc('game/state').get());
+  G.state=s;
+  if(s){
+   if(G.rolesFor!==s.started){
+    const rs=await listDocs('roles');G.map={};G.uidChar={};G.names={};
+    rs.forEach(r=>{try{const ch=dec(r.d.c);G.map[ch]=r.id;G.uidChar[r.id]=ch}catch(e){}});
+    try{(await listDocs('roster')).forEach(r=>{const ch=G.uidChar[r.id];if(ch)G.names[ch]=String((r.d&&r.d.nombre)||'').split(' ')[0]})}catch(e){}
+    G.rolesFor=s.started}
+   const ev=EV[s.i];
+   if(full||isAdmin||(ev&&['check','kill','vote','rate','trivia','sv','inv','k2'].includes(ev.ty))){const a=await listDocs('acts');G.acts={};a.forEach(x=>G.acts[x.id]=x.d)}
+  }else{G.map={};G.uidChar={};G.names={};G.acts={};G.rolesFor=0}
+ }catch(e){}
+}
+function chkState(){
+ const s=G.state;if(!s||!s.chk)return{cur:null,res:'',by:''};
+ for(const ch of s.chk.o){const u=G.map[ch],a=u&&G.acts[u]&&G.acts[u].chk;
+  if(!a||a.e!==s.i)return{cur:ch,res:'',by:''};
+  if(a.v==='y')return{cur:null,res:'y',by:ch}}
+ return{cur:null,res:'n',by:''};
+}
+function stateCtx(s){
+ return{fl:flagsOf(s),ce:!!s.ce,v1:s.v1||'',v2:s.v2||'',v3:s.v3||'',lis:s.lis||'',fnd:s.fnd||'',esc:!!s.esc,to:s.to||[],ti:s.ti||0,ko:s.ko||[],top3:s.top3||[],det:s.det||'',mis:s.mis||{}};
+}
+function liveCtx(){
+ const s=G.state,st=+dec(s.s),me=G.uidChar[uid],dead=s.dead||[],ev=EV[s.i];
+ const my=G.acts[uid]||{};
+ const mineAct=k=>{const a=my[k];return a&&a.e===s.i?a.v:''};
+ const ty=ev.ty;
+ return Object.assign(stateCtx(s),{live:true,st,me,cul:me===CUL(st),w:dec(s.w),i:s.i,dead,br:s.br||'',by:s.by||'',kv:s.kv||'',top:s.top||null,rk:s.rk||[],pts:s.pts||{},qs:s.qs||[],qi:s.qi||0,tv:my.tv||{},
+  nm:ch=>G.names[ch]||'',song:pickSong(P.ans&&P.ans.karaoke,(s.started||0)+hashS(uid)),
+  chk:ty==='check'?chkState():null,alive:Object.keys(G.map).filter(x=>!dead.includes(x)),
+  mine:ty==='kill'?mineAct('kill'):ty==='vote'?mineAct('vote'):ty==='rate'?mineAct('rt'):ty==='sv'?mineAct('sv'):ty==='inv'?mineAct('inv'):ty==='k2'?mineAct('k2'):'',
+  act:async(k,v)=>{const cur=Object.assign({},G.acts[uid]||{});
+   if(k==='tv'){cur.tv=Object.assign({},cur.tv||{});cur.tv[v.q]=v.v}else cur[k]={e:s.i,v,t:Date.now()};
+   G.acts[uid]=cur;try{await db.doc('acts/'+uid).set(cur)}catch(e){} if(k!=='done'&&k!=='k2')render()}});
+}
+let showPts=false;
+let dirOpen=false;
+function dirBar(){
+ document.querySelectorAll('.dbar,.dpan,.dbub').forEach(x=>x.remove());
+ if(!isAdmin||!G.state)return;
+ const s=G.state,ev=EV[s.i];
+ const ti=ev?ev.ti+(ev.k==='g3q'?' · pregunta '+((s.qi||0)+1)+'/'+(s.qs||[]).length:ev.turns?' · turno '+((s.ti||0)+1)+'/'+(s.to||[]).length:''):'antes de la fiesta · ▸ abre la fiesta';
+ const bar=h('div',{class:'dbar'},TST.on?h('button',{class:'dx',onclick:exitTest},'✕'):null,h('button',{onclick:()=>advX(-1)},'◂'),h('div',null,h('b',null,'director'+(ev?' · '+(s.i+1)+'/'+EV.length:'')),h('br'),ti,ev&&ev.cue?h('div',{class:'dcue'},ev.cue):null),h('button',{onclick:()=>{showPts=!showPts;dirBar()}},'★'),h('button',{onclick:()=>advX(1)},'▸'));
+ const bub=h('button',{class:'dbub'+(dirOpen?' on':''),onclick:()=>{dirOpen=!dirOpen;if(!dirOpen)showPts=false;dirBar()}},dirOpen?'×':'◐');
+ const out=dirOpen?[bar]:[];
+ if(dirOpen&&showPts){
+  const pan=h('div',{class:'dpan'},h('b',null,'puntos'));
+  CHIDS.forEach(ch=>{pan.append(h('div',{class:'prow'},h('span',null,N(ch).split(' ')[0]+(G.names[ch]?' ('+G.names[ch]+')':'')),h('button',{onclick:()=>setPts(ch,-1)},'−'),h('b',null,String((s.pts||{})[ch]||0)),h('button',{onclick:()=>setPts(ch,1)},'+')))});
+   out.unshift(pan);
+ }
+ out.push(bub);document.body.append(...out);
+ tstBar();
+}
+async function setPts(ch,d){
+ await refreshG();const s=G.state;if(!s)return;
+ const p=Object.assign({},s.pts||{});p[ch]=(p[ch]||0)+d;
+ try{await db.doc('game/state').set(Object.assign({},s,{pts:p,v:(s.v||0)+1}))}catch(e){}
+ await refreshG();dirBar();
+}
+function rGame(){const c=liveCtx(),ev=EV[G.state.i];showEvent(ev,c);dirBar();app.style.paddingTop=''}
+function rPre(){
+ const s=G.state,st=+dec(s.s),me=G.uidChar[uid];
+ const c={me,st,cul:me===CUL(st),nm:ch=>G.names[ch]||'',days:daysLeft(),redraw:render,fin:()=>{G.obDone=true;try{db.doc('data/users/'+uid+'/ob').set({d:1})}catch(e){}}};
+ if(G.obDone&&OB.step<OBEND)OB.step=OBEND;
+ drawOb(c);dirBar();
+}
+const shuf=a=>a.slice().sort(()=>Math.random()-.5);
+async function advance(delta){
+ await refreshG(true);const s=G.state;if(!s)return;
+ const cur=EV[s.i]||{},cul=CUL(+dec(s.s)),u={};
+ const put=async o=>{try{await db.doc('game/state').set(Object.assign({},s,o,{v:(s.v||0)+1}));return true}catch(e){alert('no se pudo avanzar');return false}};
+ if(cur.k==='g3q'){
+  const qi=s.qi||0,tot=(s.qs||[]).length;
+  if(delta>0&&qi<tot-1){await put({qi:qi+1});await refreshG();return render()}
+  if(delta<0&&qi>0){await put({qi:qi-1});await refreshG();return render()}
+ }
+ if(cur.turns){
+  const ti=s.ti||0,tot=(s.to||[]).length;
+  if(delta>0&&ti<tot-1){await put({ti:ti+1});await refreshG();return render()}
+  if(delta<0&&ti>0){await put({ti:ti-1});await refreshG();return render()}
+ }
+ if(delta>0){
+  if(cur.ty==='check'){const k=chkState();u.br=k.res==='y'?'y':'n';u.by=k.by||''}
+  if(cur.k==='rate'){
+   const ri=EVI('rate'),sum={},cnt={},pts=Object.assign({},s.pts||{});
+   Object.keys(G.acts).forEach(uu=>{const a=G.acts[uu].rt;if(a&&a.e===ri&&a.v)Object.keys(a.v).forEach(ch=>{sum[ch]=(sum[ch]||0)+a.v[ch];cnt[ch]=(cnt[ch]||0)+1})});
+   const rk=Object.keys(sum).map(ch=>({c:ch,avg:Math.round(sum[ch]/cnt[ch]*10)/10})).sort((a,b)=>b.avg-a.avg),bonus=[3,2,1];
+   CHIDS.forEach(ch=>{const i=rk.findIndex(x=>x.c===ch);pts[ch]=(pts[ch]||0)+(i>=0&&i<3?bonus[i]:-1)});
+   u.rk=rk.slice(0,3);u.pts=pts;
+  }
+  if(cur.k==='g3q'){
+   const pts=Object.assign({},u.pts||s.pts||{});
+   (s.qs||[]).forEach((q,qi)=>{const uu=G.map[q.to],a=uu&&G.acts[uu]&&G.acts[uu].tv;if(a&&a[qi]===+dec(q.a))pts[q.to]=(pts[q.to]||0)+5});
+   u.pts=pts;
+  }
+ }
+ const fl0=flagsOf(Object.assign({},s,u));
+ const n=nextIdx(s.i,delta,fl0);if(n<0||n>=EV.length)return;
+ const ev=EV[n];
+ if(delta>0){
+  const S=()=>Object.assign({},s,u),dead0=()=>(S().dead||[]).slice(),pts=Object.assign({},s.pts||{},u.pts||{});
+  const alive=()=>Object.keys(G.map).filter(x=>!dead0().includes(x));
+  let ptsTouched=false;const addp=(c,d)=>{pts[c]=(pts[c]||0)+d;ptsTouched=true};
+  const actsOf=(key,idx)=>Object.keys(G.acts).map(x=>({u:x,a:G.acts[x][key]})).filter(z=>z.a&&z.a.e===idx);
+  if(ev.k==='check'){u.chk={o:Object.keys(G.map).filter(x=>CH[x].fam&&x!==cul).sort(()=>Math.random()-.5),t0:Date.now()};u.br='';u.by=''}
+  if(ev.k==='g3q')u.qi=0;
+  if(ev.turns){u.to=shuf(alive());u.ti=0}
+  if(ev.k==='light')addp(cul,1);
+  if(ev.k==='svres'){
+   const vi=EVI('sv'),vs=actsOf('sv',vi).map(z=>z.a.v);
+   u.x=vs.length>0&&vs.every(v=>v==='s');
+  }
+  if(ev.k==='v2res'||ev.k==='v3res'||ev.k==='v4res'){
+   const vi=EVI(ev.k.replace('res','')),t={},al=alive();
+   actsOf('vote',vi).forEach(z=>{const v=z.a.v;if(al.includes(v))t[v]=(t[v]||0)+1});
+   const rank=shuf(al).filter(x=>t[x]).sort((a,b)=>t[b]-t[a]).slice(0,3);
+   u.top3=rank.map(x=>({c:x,n:t[x]}));
+   if(ev.k==='v4res')u.det=rank[0]||'';
+   else if(rank.length){rank.forEach((x,i)=>addp(x,-[3,2,1][i]));al.filter(x=>!t[x]).forEach(x=>addp(x,1))}
+  }
+  if(ev.k==='kill1'){
+   const al=alive().filter(x=>x!==cul),w=dec(s.w),ko=['chelo'];
+   if(al.includes(w))ko.push(w);
+   const rest=shuf(al.filter(x=>!ko.includes(x)));
+   if(rest.length)ko.push(rest[0]);
+   u.ko=ko;
+  }
+  if(ev.k==='killres1'){
+   const ki=EVI('kill1'),cu=G.map[cul],a=cu&&G.acts[cu]&&G.acts[cu].kill,ko=S().ko||[];
+   let pick=a&&a.e===ki&&Array.isArray(a.v)?a.v.filter(x=>ko.includes(x)):[];
+   ko.forEach(x=>{if(pick.length<2&&!pick.includes(x))pick.push(x)});
+   pick=pick.slice(0,2);
+   if(s.ce){const o2=pick.find(x=>x!=='chelo')||ko.find(x=>x!=='chelo');pick=['chelo',o2].filter(Boolean)}
+   u.v1=pick[0]||'';u.v2=pick[1]||'';
+   const d=dead0();pick.forEach(x=>{if(x!=='chelo'&&!d.includes(x))d.push(x)});u.dead=d;
+   addp(cul,pick.length);
+  }
+  if(ev.k==='invest'){const al=alive().filter(x=>x!==cul);u.lis=al[Math.floor(Math.random()*al.length)]||''}
+  if(ev.k==='disp2'){const al=alive().filter(x=>x!==cul);u.fnd=al[Math.floor(Math.random()*al.length)]||''}
+  if(ev.k==='light2'){
+   const bi=EVI('black2'),cu=G.map[cul],a=cu&&G.acts[cu]&&G.acts[cu].k2;
+   if(a&&a.e===bi){
+    if(a.v==='escape'){u.esc=true;addp(cul,5)}
+    else if(alive().includes(a.v)){const d=dead0();d.push(a.v);u.dead=d;u.v3=a.v;addp(cul,1)}
+   }
+  }
+  if(ptsTouched)u.pts=pts;
+ }
+ if(!await put(Object.assign(u,{i:n})))return;
+ await refreshG();render();
+}
+async function clearGame(){
+ try{await db.doc('game/state').delete()}catch(e){}
+ try{(await listDocs('roles')).forEach(async r=>{try{await db.doc('roles/'+r.id).delete()}catch(e){}})}catch(e){}
+ try{(await listDocs('acts')).forEach(async r=>{try{await db.doc('acts/'+r.id).delete()}catch(e){}})}catch(e){}
+}
+const newState=(st,w,qs,ce,i)=>({s:enc(String(st)),w:enc(w),i:i,v:1,br:'',by:'',kv:'',dead:[],top:null,chk:null,qs,qi:0,pts:{},rk:[],ce:!!ce,x:false,esc:false,v1:'',v2:'',v3:'',lis:'',fnd:'',to:[],ti:0,ko:[],top3:[],det:'',mis:{},started:Date.now()});
+async function startGame(){
+ const ros=(await listDocs('roster')).filter(r=>r.d&&r.d.done);
+ if(ros.length<3){alert('Se necesitan al menos 3 personas completas.');return false}
+ const chars=CHIDS.slice().sort(()=>Math.random()-.5);
+ const assign=ros.slice().sort(()=>Math.random()-.5).slice(0,8).map((r,i)=>[r.id,chars[i]]);
+ const have=assign.map(x=>x[1]),stories=Object.keys(ST).map(Number).filter(s=>have.includes(CUL(s)));
+ if(!stories.length){alert('Con tan pocos jugadores no se puede armar la historia.');return false}
+ const st=stories[Math.floor(Math.random()*stories.length)],inn=have.filter(x=>x!==CUL(st)),w=inn[Math.floor(Math.random()*inn.length)];
+ const qs=buildTrivia(assign.map(x=>x[1]));
+ await clearGame();
+ for(const [u,ch] of assign)await db.doc('roles/'+u).set({c:enc(ch)});
+ await db.doc('game/state').set(newState(st,w,qs,Math.random()<.35&&CUL(st)!=='valentina',-1));
+ return true;
+}
+let gTimer=null,gSig='',holdKey='',holdT=0;
+function gameLoop(){if(gTimer)return;gTimer=setInterval(gameTick,2500)}
+async function gameTick(){
+ if(!db||view==='sim'||view==='ob'||view==='tv'||view==='admin'||pv)return;
+ const had=!!(G.state&&G.uidChar[uid]);
+ await refreshG();
+ const has=!!(G.state&&G.uidChar[uid]),ev=has&&EV[G.state.i];
+ const sig=JSON.stringify([has,G.state&&G.state.v,G.state&&G.state.i,ev&&ev.ty==='check'?chkState():'']);
+ if(sig!==gSig){gSig=sig;if(has||had)render()}
+ if(isAdmin&&has&&ev&&ev.ty==='check'){
+  const k=chkState();
+  if(k.res||!k.cur){holdKey=''}
+  else{const key=G.state.i+':'+k.cur;if(key!==holdKey){holdKey=key;holdT=Date.now()}
+   else if(Date.now()-holdT>30000){const uu=G.map[k.cur];if(uu){const cu=G.acts[uu]||{};cu.chk={e:G.state.i,v:'n',t:Date.now(),auto:1};G.acts[uu]=cu;try{await db.doc('acts/'+uu).set(cu)}catch(e){}}holdKey=''}}
+ }
+}
+
+/* ---- simulador de alertas (solo admin) ---- */
+const SIM={st:1,me:'mauricio',i:0,br:'y',by:'',kv:'',vote:'',kill:'',rt:false,tv:undefined,ce:false,x:false,esc:false,inv:false,k2:''};
+const brS=()=>SIM.br+(SIM.ce?'c':'')+(SIM.x?'x':'')+(SIM.esc?'e':'');
+function simCtx(){
+ const st=SIM.st,ev=EV[SIM.i],cul=CUL(st),me=SIM.me,fl=brS();
+ const by=SIM.by||CHIDS.find(x=>CH[x].fam&&x!==cul);
+ const others=CHIDS.filter(x=>x!==me),w=ST[st].w;
+ const v1='chelo',v2=others.find(x=>x!==cul&&x!==w)||others[0],afterKill=EVI('killres1')<=SIM.i;
+ const to=[me].concat(others),ti=(SIM.qi||0)===1?1:0;
+ const ko=['chelo',w===cul?others[0]:w,others.find(x=>x!==cul&&x!==w&&x!==v2)||others[1]];
+ return{live:false,st,me,cul:me===cul,w,i:SIM.i,dead:afterKill?[v2]:[],br:SIM.br,fl,ce:SIM.ce,by,kv:v2,v1,v2,v3:'',lis:others.find(x=>x!==cul&&x!==v2)||'',fnd:others.find(x=>x!==cul)||'',esc:SIM.esc,to,ti,ko,
+  det:SIM.dt?cul:(others.find(x=>x!==cul)||''),top3:[{c:others[0],n:3},{c:others[1],n:2},{c:others[2],n:1}],
+  nm:ch=>FAKE[ch],song:'una de tus 3 canciones',qs:[{q:TBANK[0][0],o:[TBANK[0][1],TBANK[0][2],TBANK[0][3]],to:me},{q:TBANK[1][0],o:[TBANK[1][1],TBANK[1][2],TBANK[1][3]],to:others[0]}],qi:SIM.qi||0,tv:SIM.tv===undefined?{}:{[SIM.qi||0]:SIM.tv},
+  pts:{mauricio:8,renata:5,joaquin:3,pilar:-1,sofia:1,ernesto:2,valentina:0,tomas:4},rk:[{c:'renata',avg:4.6},{c:'mauricio',avg:4.1},{c:'sofia',avg:3.8}],
+  top:{c:SIM.vote||cul,n:3},chk:ev.ty==='check'?{cur:CH[me].fam?me:null,res:'',by:''}:null,
+  alive:CHIDS.filter(x=>!(afterKill&&x===v2)),
+  mine:ev.ty==='kill'?SIM.kill:ev.ty==='vote'||ev.ty==='sv'?SIM.vote:ev.ty==='rate'?(SIM.rt?{ok:1}:''):ev.ty==='inv'?(SIM.inv?1:''):'',
+  act:(k,v)=>{if(k==='chk'){SIM.br=v==='y'?'y':'n';if(v==='y')SIM.by=me;SIM.i=nextIdx(SIM.i,1,brS())}
+   else if(k==='kill'){SIM.kill=v}else if(k==='vote'||k==='sv'){SIM.vote=v}else if(k==='rt'){SIM.rt=true}else if(k==='tv'){SIM.tv=v.v}else if(k==='inv'){SIM.inv=true}
+   if(k!=='done'&&k!=='k2')renderSim()}};
+}
+const cleanUi=()=>document.querySelectorAll('.dbar,.dpan,.dbub,.simhead,.simbar,.blk').forEach(x=>x.remove());
+const chipEl=(t,on,fn)=>h('button',{class:'chip'+(on?' on':''),onclick:fn},t);
+function simHeadEl(redo,withBr){
+ const rows=[h('div',{class:'simrow'},h('span',{class:'simlb'},'historia'),Object.keys(ST).map(Number).map(s=>chipEl('asesino: '+CH[ST[s].cul].n.split(' ')[0],SIM.st===s,()=>{SIM.st=s;SIM.kv='';SIM.kill='';SIM.vote='';redo()}))),
+  h('div',{class:'simrow'},h('span',{class:'simlb'},'ver como'),CHIDS.map(x=>chipEl(CH[x].n.split(' ')[0]+(x===CUL(SIM.st)?' ★':''),SIM.me===x,()=>{SIM.me=x;redo()})))];
+ if(withBr&&(EV[SIM.i].ty==='trivia'||EV[SIM.i].turns))rows.push(h('div',{class:'simrow'},h('span',{class:'simlb'},'pregunta'),[[0,'mi turno / para mí'],[1,'turno de otro']].map(([v,t])=>chipEl(t,(SIM.qi||0)===v,()=>{SIM.qi=v;redo()}))));
+ if(withBr)rows.push(h('div',{class:'simrow'},h('span',{class:'simlb'},'revisan'),[['y','alguien revisa'],['n','nadie revisa']].map(([v,t])=>chipEl(t,SIM.br===v,()=>{SIM.br=v;if(!vis(SIM.i,brS()))SIM.i=nextIdx(SIM.i,1,brS());redo()}))));
+ if(withBr){const fix=()=>{if(!vis(SIM.i,brS()))SIM.i=nextIdx(SIM.i,1,brS());redo()};
+  rows.push(h('div',{class:'simrow'},h('span',{class:'simlb'},'variante'),chipEl('topa a Chelo',SIM.ce,()=>{SIM.ce=!SIM.ce;fix()}),chipEl('todos: suicidio',SIM.x,()=>{SIM.x=!SIM.x;fix()}),chipEl('el asesino escapa',SIM.esc,()=>{SIM.esc=!SIM.esc;fix()}),chipEl('detienen al asesino',SIM.dt,()=>{SIM.dt=!SIM.dt;redo()})))}
+ return h('div',{class:'simhead'},...rows);
+}
+const exitPrev=()=>{cleanUi();app.style.paddingTop='';app.style.paddingBottom='';view=isAdmin?'admin':'game';render()};
+function renderSim(){
+ cleanUi();
+ const c=simCtx(),ev=EV[SIM.i];
+ showEvent(ev,c);
+ app.style.paddingTop='140px';app.style.paddingBottom='80px';
+ const go=d=>{const n=nextIdx(SIM.i,d,brS());if(n>=0&&n<EV.length){SIM.i=n;renderSim()}};
+ const list=EV.filter((e,j)=>vis(j,brS()));
+ const bar=h('div',{class:'simbar'},h('button',{onclick:()=>go(-1)},'◂'),h('div',{class:'simt'},h('b',null,(list.indexOf(ev)+1)+'/'+list.length+' · '+ev.tm),h('br'),ev.ti),h('button',{onclick:()=>go(1)},'▸'),h('button',{class:'simx',onclick:exitPrev},'salir'));
+ document.body.append(simHeadEl(renderSim,true),bar);
+}
+function openSim(){SIM.i=0;SIM.kv='';SIM.kill='';SIM.vote='';SIM.by='';SIM.rt=false;SIM.tv=undefined;view='sim';renderSim()}
+/* vista previa de la cuenta regresiva */
+function renderObPrev(){
+ cleanUi();
+ const c={me:SIM.me,st:SIM.st,cul:SIM.me===CUL(SIM.st),nm:ch=>FAKE[ch],days:7,redraw:()=>drawOb(c),fin:null};
+ drawOb(c);
+ app.style.paddingTop='84px';app.style.paddingBottom='70px';
+ const head=simHeadEl(renderObPrev,false);
+ const bar=h('div',{class:'simbar'},h('button',{class:'simx',onclick:()=>{OB.step=0;HM.sub='';renderObPrev()}},'reiniciar'),h('div',{class:'simt'},'cuenta regresiva · vista previa'),h('button',{class:'simx',onclick:exitPrev},'salir'));
+ document.body.append(head,bar);
+}
+function openOb(){OB.step=0;OB.list=false;OB.fold=false;HM.sub='';view='ob';renderObPrev()}
+
+
+
+/* ---- partida de prueba: todos bots, tú eres el director ---- */
+const TST={on:false,real:null,view:'mauricio',killer:'',ce:'',truth:false,sui:false,last:''};
+function memDb(){
+ const st={};
+ const mk=p=>({async get(){const v=st[p];return{exists:v!==undefined,data:()=>v}},async set(d){st[p]=JSON.parse(JSON.stringify(d))},async delete(){delete st[p]}});
+ return{doc:mk,collection:c=>({async get(){const docs=Object.keys(st).filter(k=>k.startsWith(c+'/')&&k.split('/').length===2).map(k=>({id:k.split('/')[1],data:()=>st[k]}));return{docs}}})};
+}
+const tuid=ch=>'bot_'+ch;
+async function startTest(){
+ if(!TST.on){TST.real={db,uid,isAdmin,view};TST.on=true}
+ db=memDb();isAdmin=true;view='game';
+ const chars=CHIDS.slice();
+ for(const ch of chars){await db.doc('roster/'+tuid(ch)).set({nombre:FAKE[ch],done:true});await db.doc('roles/'+tuid(ch)).set({c:enc(ch)})}
+ const kc=TST.killer||chars[Math.floor(Math.random()*chars.length)],st=+Object.keys(ST).find(k=>ST[k].cul===kc);
+ const inn=chars.filter(x=>x!==kc),w=inn[Math.floor(Math.random()*inn.length)];
+ const ce=kc==='valentina'?false:(TST.ce===''?Math.random()<.35:TST.ce==='1');
+ await db.doc('game/state').set(newState(st,w,buildTrivia(chars),ce,-1));
+ OB.step=0;OB.list=false;OB.fold=false;G.obDone=false;
+ G.state=null;G.map={};G.uidChar={};G.names={};G.acts={};G.rolesFor=0;
+ uid=tuid(TST.view);
+ await refreshG(true);render();
+}
+async function exitTest(){
+ const r=TST.real;TST.on=false;TST.real=null;
+ if(r){db=r.db;uid=r.uid;isAdmin=r.isAdmin;view=r.view==='game'?'admin':r.view}
+ G.state=null;G.map={};G.uidChar={};G.names={};G.acts={};G.rolesFor=0;
+ document.querySelectorAll('.tstbar,.dbar,.dpan,.dbub,.blk').forEach(x=>x.remove());
+ view='admin';render();
+}
+async function tAct(uu,key,v,e){
+ const cur=Object.assign({},G.acts[uu]||{});
+ if(key==='tv'){cur.tv=Object.assign({},cur.tv||{});cur.tv[v.q]=v.v}else cur[key]={e,v,t:Date.now()};
+ G.acts[uu]=cur;await db.doc('acts/'+uu).set(cur);
+}
+const hasAct=(uu,key,e)=>{const a=G.acts[uu]&&G.acts[uu][key];return a&&a.e===e};
+async function botFill(s,ev){
+ const cul=CUL(+dec(s.s)),i=s.i,al=Object.keys(G.map).filter(x=>!(s.dead||[]).includes(x)),pick=a=>a[Math.floor(Math.random()*a.length)];
+ const me=TST.view,U=ch=>G.map[ch],skip=ch=>ch===me;
+ if(ev.ty==='rate'){for(const ch of CHIDS){if(skip(ch))continue;const uu=U(ch);if(hasAct(uu,'rt',i))continue;const v={};CHIDS.filter(x=>x!==ch).forEach(x=>v[x]=1+Math.floor(Math.random()*5));await tAct(uu,'rt',v,i)}}
+ if(ev.k==='g3q'){const ans={};for(const ch of CHIDS){if(skip(ch))continue;const uu=U(ch);(s.qs||[]).forEach((q,qi)=>{if(q.to===ch){const ok=Math.random()<.6;const right=+dec(q.a);const v=ok?right:(right+1)%q.o.length;ans[qi]=[uu,v]}})}
+   for(const qi of Object.keys(ans)){await tAct(ans[qi][0],'tv',{q:+qi,v:ans[qi][1]},i)}}
+ if(ev.ty==='sv'){for(const ch of al){if(skip(ch))continue;const uu=U(ch);if(hasAct(uu,'sv',i))continue;await tAct(uu,'sv',TST.sui?'s':(Math.random()<.75?'h':'s'),i)}}
+ if(ev.ty==='vote'){for(const ch of al){if(skip(ch))continue;const uu=U(ch);if(hasAct(uu,'vote',i))continue;await tAct(uu,'vote',pick(al.filter(x=>x!==ch)),i)}}
+ if(ev.ty==='kill'&&!skip(cul)){const uu=U(cul);if(!hasAct(uu,'kill',i)){await tAct(uu,'kill',shuf((s.ko||[]).slice()).slice(0,2),i)}}
+ if(ev.ty==='inv'){const uu=s.lis&&U(s.lis);if(uu&&!skip(s.lis)&&!hasAct(uu,'inv',i))await tAct(uu,'inv',1,i)}
+ if(ev.ty==='k2'&&!skip(cul)){const uu=U(cul);if(!hasAct(uu,'k2',i))await tAct(uu,'k2',Math.random()<.5?'escape':pick(al.filter(x=>x!==cul)),i)}
+}
+async function advX(d){
+ if(!TST.on)return advance(d);
+ await refreshG(true);const s=G.state;if(!s)return;
+ const ev=EV[s.i]||{};
+ if(d>0&&ev.ty==='check'){
+  const k=chkState();
+  if(k.cur){const uu=G.map[k.cur];await tAct(uu,'chk',Math.random()<.3?'y':'n',s.i);await refreshG(true);return render()}
+ }
+ if(d>0)await botFill(s,ev);
+ await advance(d);
+ TST.last='';
+}
+function tstTruth(){
+ const s=G.state;if(!s)return null;
+ const cul=CUL(+dec(s.s));
+ return [['asesino',N(cul)],['topó a Chelo',s.ce?'sí':'no'],['testigo',N(dec(s.w))],['víctimas',[s.v1,s.v2,s.v3].filter(Boolean).map(vn).join(', ')||'—'],['oyó el ruido',s.lis?N(s.lis):'—'],['halló el otro cuerpo',s.fnd?N(s.fnd):'—'],['escapó',s.esc?'sí':'no'],['puntos',CHIDS.map(x=>N(x).split(' ')[0]+' '+((s.pts||{})[x]||0)).join(' · ')]];
+}
+function tstBar(){
+ document.querySelectorAll('.tstbar').forEach(x=>x.remove());
+ return;
+ const rows=[h('div',{class:'simrow'},h('span',{class:'simlb'},'ver como'),CHIDS.map(x=>chipEl(CH[x].n.split(' ')[0],TST.view===x,()=>{TST.view=x;uid=tuid(x);render()}))),
+  h('div',{class:'simrow'},h('span',{class:'simlb'},'prueba'),chipEl('verdad oculta',TST.truth,()=>{TST.truth=!TST.truth;render()}),chipEl('todos votan suicidio',TST.sui,()=>{TST.sui=!TST.sui;render()}),chipEl('reiniciar',false,()=>startTest()),chipEl('salir',false,exitTest))];
+ const bar=h('div',{class:'simhead tstbar'},...rows);
+ if(TST.truth){const t=tstTruth();if(t)bar.append(h('div',{class:'tsttruth'},t.map(([a,b])=>h('div',null,h('b',null,a+': '),b))))}
+ document.body.append(bar);
+}
+async function openTest(){const pk=a=>a[Math.floor(Math.random()*a.length)];const me=pk(CHIDS.filter(x=>x!=='sofia'));TST.view=me;TST.killer=pk(CHIDS.filter(x=>x!==me));TST.ce='';TST.truth=false;TST.sui=false;
+ try{await startTest()}catch(e){const m=h('div',{style:'position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#7a1020;color:#fff;padding:10px;border-radius:8px;font-size:12px'},'error en la prueba: '+(e&&e.message||e));document.body.append(m);setTimeout(()=>m.remove(),9000)}}
+
+/* ---- modo tele (proyector, sin personaje) ---- */
+CH.tv={n:'',r:'',d:'',sec:'',al:'',song:'',fam:0,f:0};
+let tvTimer=null,tvSig='';
+const TVHIDE=/^(tu |solo t|hora de actuar|mientras|te acab|lo que ves)/i;
+function tvCtx(){
+ const s=G.state,ev=EV[s.i],dead=s.dead||[];
+ return Object.assign(stateCtx(s),{live:true,st:+dec(s.s),me:'tv',cul:false,w:'',i:s.i,dead,br:s.br||'',by:s.by||'',kv:s.kv||'',top:s.top||null,rk:s.rk||[],pts:s.pts||{},qs:s.qs||[],qi:s.qi||0,tv:{},nm:ch=>G.names[ch]||'',song:'',chk:ev.ty==='check'?chkState():null,alive:Object.keys(G.map).filter(x=>!dead.includes(x)),mine:'',act:()=>{}});
+}
+function tvCount(s,ev){
+ if(ev.ty==='trivia'){const q=(s.qs||[])[s.qi||0],uu=q&&G.map[q.to],a=uu&&G.acts[uu]&&G.acts[uu].tv;return[a&&a[s.qi||0]!==undefined?1:0,1]}
+ const tot=Object.keys(G.map).length-(ev.ty==='vote'?(s.dead||[]).length:0);let n=0;
+ Object.keys(G.acts).forEach(u=>{const a=G.acts[u];if(ev.ty==='trivia'){if(a.tv&&a.tv[s.qi||0]!==undefined)n++}else{const k=ev.ty==='rate'?'rt':ev.ty==='sv'?'sv':'vote';if(a[k]&&a[k].e===s.i)n++}});
+ return[n,tot];
+}
+function renderTV(){
+ storyMode=true;
+ document.querySelectorAll('.tv').forEach(x=>x.remove());
+ app.replaceChildren();
+ const s=G.state,ev=s&&EV[s.i];
+ let th=0,ar=0,title='the game',body=['christmas time'],cards=[],extra=[],ui=null,black=false;
+ if(s&&ev){
+  const o=ev.f(tvCtx())||{};th=ev.th;ar=ev.ar;
+  if(o.black){black=true;title='se fue la luz';body=[]}
+  else{
+   title=o.title;body=(o.body||[]).slice();cards=(o.cards||[]).filter(x=>!x.tone&&!TVHIDE.test(x.l));
+   if(ev.ty==='rate'||ev.ty==='vote'||ev.ty==='sv'){const[n,t]=tvCount(s,ev);title=ev.ty==='sv'?'¿homicidio o suicidio?':o.title;body=[ev.ty==='rate'?'califiquen a cada personaje desde su celular':'voten desde su celular',n+' de '+t+' ya respondieron']}
+   if(ev.ty==='trivia'){const q=(s.qs||[])[s.qi||0],[n]=tvCount(s,ev);if(q){title='Pregunta para: '+N(q.to)+(G.names[q.to]?' ('+G.names[q.to]+')':'');body=[q.q,'pregunta '+((s.qi||0)+1)+' de '+s.qs.length+(n?' · respuesta enviada':' · esperando respuesta')];ui=h('div',{class:'tvopts'},q.o.map((x,i)=>h('div',{class:'tvopt'},'ABC'[i]+' · '+x)))}}
+  }
+  if(s.i<0){title='la fiesta está por comenzar';body=[]}
+ }else if(s&&s.i<0){title='la fiesta está por comenzar';body=['the game · christmas time']}
+ theme(th);
+ const wrap=h('div',{class:'tv'+(black?' tvblack':'')});
+ if(black){wrap.append(h('div',{class:'tvt'},title))}
+ else{
+  const art=h('div',{class:'tvart'});artBuild(ar,art);
+  const txt=h('div',{class:'tvtxt'},h('h2',null,title),body.map(p=>h('p',null,p)),ui||'',h('div',{class:'tvcards'},cards.map(cardEl)));
+  const cd=!s?cdEl():null;if(cd)txt.append(cd);
+  wrap.append(art,txt);
+  const foot=[];
+  const sh=[];if(s&&s.i>=EVI('body2')&&s.v2)sh.push(vn(s.v2));if(s&&s.i>=EVI('light2')&&s.v1)sh.push(vn(s.v1));if(s&&s.i>=EVI('light2')&&s.v3)sh.push(vn(s.v3));if(sh.length)foot.push('asesinados: '+sh.join(', '));
+  const p=(s&&s.pts)||{},top=CHIDS.map(x=>[x,p[x]||0]).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]!==0).slice(0,3);
+  if(top.length)foot.push('puntos: '+top.map(([x,v],i)=>(i+1)+'. '+N(x).split(' ')[0]+' '+v).join(' · '));
+  if(foot.length)wrap.append(h('div',{class:'tvfoot'},foot.join('     ')));
+ }
+ wrap.append(h('button',{class:'tvx',onclick:exitTV},'salir'));
+ document.body.append(wrap);
+}
+function exitTV(){clearInterval(tvTimer);tvTimer=null;document.querySelectorAll('.tv').forEach(x=>x.remove());view=isAdmin?'admin':'game';render()}
+async function openTV(){
+ view='tv';try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}
+ try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
+ await refreshG(true);renderTV();
+ clearInterval(tvTimer);tvSig='';
+ tvTimer=setInterval(async()=>{await refreshG(true);const s=G.state,ev=s&&EV[s.i],c=ev&&['rate','vote','trivia'].includes(ev.ty)?tvCount(s,ev)[0]:0;const sig=JSON.stringify([s&&s.v,c]);if(sig!==tvSig){tvSig=sig;renderTV()}},2000);
+}
+
+
+/* ---------- supabase (reemplaza la base del artefacto) ---------- */
+const SB_URL='https://urcoxcyamoudtfcbvghk.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVyY294Y3lhbW91ZHRmY2J2Z2hrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNTUxNjcsImV4cCI6MjExMTkzMTE2N30.bm2fqUHZp_QVlHwlPMHPnARxGkRU1S-CKPk7XyQxuqE';
+const sbRq=async(m,u,b,x)=>{const r=await fetch(SB_URL+'/rest/v1/docs'+u,{method:m,headers:Object.assign({apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},x||{}),body:b?JSON.stringify(b):undefined});if(!r.ok)throw new Error(await r.text());const t=await r.text();return t?JSON.parse(t):null};
+function sbDb(){return{
+ doc:p=>({
+  get:async()=>{const a=await sbRq('GET','?path=eq.'+encodeURIComponent(p)+'&select=data');const row=a[0]||null;return{id:p.split('/').pop(),exists:!!row,data:()=>row?row.data:undefined}},
+  set:async d=>{await sbRq('POST','?on_conflict=path',{path:p,data:d,updated_at:new Date().toISOString()},{Prefer:'resolution=merge-duplicates,return=minimal'})},
+  delete:async()=>{await sbRq('DELETE','?path=eq.'+encodeURIComponent(p),null,{Prefer:'return=minimal'})}}),
+ collection:p=>({get:async()=>{const a=await sbRq('GET','?path=like.'+encodeURIComponent(p+'/*')+'&select=path,data');
+  const docs=a.filter(x=>!x.path.slice(p.length+1).includes('/')).map(x=>({id:x.path.slice(p.length+1),exists:true,data:()=>x.data}));
+  return{docs,forEach:f=>docs.forEach(f)}}})}}
+const slug=n=>n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);
+function loginScreen(dbx){return new Promise(res=>{
+ theme(0);
+ const nm=h('input',{type:'text',placeholder:'tu nombre',autocomplete:'off'}),pin=h('input',{type:'password',inputmode:'numeric',maxlength:'4',placeholder:'••••',autocomplete:'off',style:'letter-spacing:.5em;text-indent:.5em;margin-top:14px'}),msg=h('div',{class:'err'});
+ pin.oninput=()=>{pin.value=pin.value.replace(/\D/g,'').slice(0,4);msg.textContent=''};
+ const go=async()=>{const id=slug(nm.value);if(!id){msg.textContent='escribe tu nombre';return}if(pin.value.length!==4){msg.textContent='tu clave son 4 números';return}
+  try{const cur=dataOf(await dbx.doc('accounts/'+id).get());
+   if(pin.value==='1606'&&id!=='fernando'){msg.textContent='esa clave no está disponible';return}
+   if(cur){if(cur.pin!==pin.value){msg.textContent='clave incorrecta';return}}
+   else await dbx.doc('accounts/'+id).set({name:nm.value.trim(),pin:pin.value,at:Date.now()});
+   try{localStorage.setItem('tg_login',JSON.stringify({id,pin:pin.value}))}catch(e){}
+   res({id,admin:id==='fernando'&&pin.value==='1606'})}catch(e){msg.textContent='no hay conexión, intenta otra vez'}};
+ const b=h('button',{class:'go wide',onclick:go},'entrar');
+ app.replaceChildren(h('div',{class:'step',style:'justify-content:center;text-align:center'},h('h2',null,'The Game'),h('p',{class:'hint'},'escribe tu nombre y una clave de 4 números. si es tu primera vez, se crea tu cuenta; después usa la misma.'),nm,pin,msg,h('div',{class:'foot'},b)));
+ pin.onkeydown=nm.onkeydown=e=>{if(e.key==='Enter')go()};
+})}
+async function autoLogin(dbx){try{const l=JSON.parse(localStorage.getItem('tg_login')||'null');if(!l)return null;const cur=dataOf(await dbx.doc('accounts/'+l.id).get());if(cur&&cur.pin===l.pin)return{id:l.id,admin:l.id==='fernando'&&l.pin==='1606'}}catch(e){}return null}
+
+/* ---------- arranque ---------- */
+(async()=>{
+ theme(0);
+ try{
+  db=sbDb();
+  const acc=(await autoLogin(db))||(await loginScreen(db));
+  uid=acc.id;
+  const d=dataOf(await db.doc('data/users/'+uid+'/profile').get());
+  if(d&&d.v===3)P=Object.assign(P,d);
+  P.regalos=giftsOf(P.regalos);if(!P.regalos.length)P.regalos=[{t:'',u:''}];
+  if(P.step>0&&P.step<DONE){resume=P.step;P.step=0}
+  if(!(P.ans&&P.ans.karaoke)&&resume>KIDX)resume=KIDX;
+  isAdmin=!!acc.admin;
+  if(P.step>=DONE){await loadPost();ph=match?'ask':'wait'}
+  try{G.obDone=!!dataOf(await db.doc('data/users/'+uid+'/ob').get())}catch(e){}
+  await refreshG(true);
+  if(isAdmin&&/tv/i.test(location.hash+location.search)){openTV();gameLoop();return}
+  if(isAdmin&&/bots/i.test(location.hash+location.search)){gameLoop();openTest();return}
+  render();gameLoop();
+ }catch(e){app.replaceChildren(h('div',{class:'step',style:'justify-content:center'},h('h2',null,'no cargó'),h('p',{class:'hint'},'recarga la página.')))}
+})();
+</script>
+</body>
+</html>

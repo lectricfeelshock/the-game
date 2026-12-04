@@ -150,6 +150,25 @@ h1{cursor:default}
 .tvopts{display:grid;gap:1.4vh;margin-top:2vh}.tvopt{border:4px solid var(--fg);border-radius:34px 14px 30px 16px;padding:1.6vh 2vw;font:700 clamp(22px,2.8vw,46px) "DM Sans"}
 .tvblack{background:#050508;color:#e9e4d8}.tvt{font:800 clamp(40px,7vw,120px) Syne,sans-serif}
 .tvfoot{position:absolute;left:5vw;right:5vw;bottom:3vh;font:700 clamp(14px,1.6vw,26px) "DM Sans";opacity:.85;white-space:pre-wrap}
+.coinov{position:fixed;inset:0;z-index:50;background:#0a0806;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none}
+.cv-w{position:absolute;inset:0;touch-action:none}
+.cv-st{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.cv-st img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+.cv-m{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border:5px solid #ffd65a;border-radius:50%;box-shadow:0 0 18px #ffd65a,inset 0 0 12px #ffd65a;animation:cvp .9s ease-out;pointer-events:none}
+.cv-m.miss{border-color:#fff;border-style:dashed;box-shadow:0 0 14px rgba(255,255,255,.7);animation:none}
+.cv-x{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;color:#ff6a6a;font:700 46px/44px sans-serif;text-align:center;animation:cvx .65s forwards;pointer-events:none}
+@keyframes cvp{0%{transform:scale(2.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes cvx{to{opacity:0;transform:scale(1.6)}}
+.cv-hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:max(10px,env(safe-area-inset-top)) 18px 22px;color:#fff;font:700 18px "DM Sans",sans-serif;background:linear-gradient(rgba(0,0,0,.65),transparent);pointer-events:none;z-index:2}
+.cv-t{font:800 30px Syne,sans-serif}
+.cv-bar{position:absolute;left:0;top:0;height:4px;background:#ffd65a;z-index:3;width:100%;transition:width .25s linear}
+.cv-end{position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 10px);transform:translateX(-50%);z-index:4;max-width:86%;text-align:center;color:#fff;background:rgba(8,10,22,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:12px 18px}
+.cv-end h3{margin:0 0 4px;font:800 20px Syne,sans-serif}.cv-end p{margin:0 0 4px;font-size:15px}.cv-end small{opacity:.6;font-size:12px}
+.cv-end.lo{opacity:.15}
+.tvcoin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0a0806}
+.tvci{position:relative;aspect-ratio:16/9;height:min(100vh,56.25vw);box-shadow:0 0 40px rgba(0,0,0,.6)}
+.tvci img{width:100%;height:100%;display:block}
+.tvct{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:3;color:#fff;font:800 6vh Syne,sans-serif;text-shadow:0 2px 14px rgba(0,0,0,.9);background:rgba(0,0,0,.35);padding:.4vh 2vw;border-radius:3vh}
 .tvx{position:absolute;right:14px;top:10px;background:none;border:0;color:inherit;opacity:.25;font-size:13px;cursor:pointer}
 .tvp{right:70px}.tvp.on{opacity:.95;font-weight:700}
 .tvnav{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;z-index:5;max-width:92%}
@@ -375,6 +394,7 @@ function foot(dis,fn,wide){const b=h('button',{class:'go'+(wide?' wide':''),oncl
 
 function render(){
  storyMode=false;
+ {const ce=G.state&&G.state.i>=0?EV[G.state.i]:null;if(!(ce&&ce.ty==='coin'&&view==='game'))coinClose()}
  document.querySelectorAll('.blk,.dbar,.dpan,.dbub,.simhead,.simbar').forEach(x=>x.remove());
  if(view==='tv')return renderTV();
  document.querySelectorAll('.tv').forEach(x=>x.remove());
@@ -651,7 +671,9 @@ const EV=[
 {k:'check',tm:'10:13 pm',ti:'¿Qué habrá pasado? ¿Alguien revisa?',ty:'check',th:5,ar:17,f:c=>chkScreen(c)},
 {k:'found',tm:'10:15 pm',ti:'Se descubre el cuerpo (si alguien revisó)',cond:b=>b.includes('y'),th:4,ar:9,f:c=>({title:'Don Aurelio está muerto',body:[N(c.by)+' entra al estudio y grita.'].concat(CUL(c.st)==='valentina'?['Tiene un golpe en la cabeza, pero parece que pudo ser un infarto.']:(c.ce?['Es evidente que lo asesinaron. Chelo no aparece por ningún lado.']:['Parece que se quitó la vida.','Chelo llega corriendo detrás y asegura que no sabe qué pasó: solo salió un momento a la cocina.'])),cards:c.me===c.by?[{l:'lo que ves en el estudio',t:'cuéntalo en voz alta, con tus palabras',x:scnTxt(c.st,c.ce)}]:[]})},
 {k:'nobody',tm:'10:15 pm',ti:'Nadie revisó',cond:b=>b.includes('n'),th:5,ar:4,f:c=>({title:'nadie va a revisar',body:['El tiempo pasa, pero Don Aurelio no vuelve.','«Que siga el juego», dice alguien.']})},
-{k:'g4',tm:'10:20 pm',ti:'Juego 4: ¿qué cambió en la sala? (solo si nadie revisó; lo defines tú)',cond:b=>b.includes('n'),th:2,ar:21,f:c=>({title:'juego 4 · ¿qué cambió en la sala?',body:['Miren bien la sala unos segundos. Alguien cambia algo mientras los demás cierran los ojos.'],cards:[{l:'reglas',t:'Quien adivine qué cambió, gana el punto.'}]})},
+{k:'g4',tm:'10:20 pm',ti:'Juego 4: busca las monedas (solo si nadie revisó)',cond:b=>b.includes('n'),th:2,ar:21,f:c=>({title:'juego 4 · busca las monedas',body:['Hay monedas de oro escondidas en una imagen del estudio de Don Aurelio.','Tienen un minuto y medio. Toquen cada moneda que encuentren.'],cards:[{l:'cómo se juega',t:'Pellizca con dos dedos para hacer zoom.',x:'Gira tu celular para ver la imagen completa.'},{l:'puntos',t:'Gana quien encuentre más monedas',x:'1.º +3 · 2.º +2 · 3.º +1'}]})},
+{k:'g4q',tm:'10:22 pm',ti:'Monedas: 1 min 30 s (empieza al avanzar)',ty:'coin',cond:b=>b.includes('n'),th:2,ar:21,f:c=>coinScreen(c)},
+{k:'g4res',tm:'10:25 pm',ti:'Resultado de las monedas',cond:b=>b.includes('n'),th:5,ar:11,f:c=>coinRes(c)},
 {k:'late',tm:'10:35 pm',ti:'Chelo grita y avisa (si nadie revisó)',cond:b=>b.includes('n'),th:4,ar:20,f:c=>({title:'Chelo aparece gritando',body:c.ce?['Chelo, con las muñecas marcadas por las cuerdas, logra liberarse.','«¡Mataron a Don Aurelio!»']:['«¡Don Aurelio ha muerto!»']})},
 {k:'scene',tm:'10:40 pm',ti:'Todos van al estudio',th:2,ar:10,f:c=>({title:'todos van al estudio',body:[CUL(c.st)==='valentina'?'Parece un infarto, pero hay un golpe en la cabeza: todos dudan.':(c.ce?'Es evidente que fue un asesinato.':'Aunque parece un suicidio, todos dudan.')],cards:c.me==='tomas'?[{l:'tu reacción',t:'te da igual',x:'Reaccionas con indiferencia: no te sorprende ni te asusta.'}]:[]})},
 {k:'turns1',tm:'10:45 pm',ti:'Debate: cada quien cuenta su coartada (por turnos)',ty:'turn',turns:1,th:3,ar:12,f:c=>turnScreen(c,{title:'el debate',my:'Cuenta qué hacías y con quién estabas cuando pasó todo.',other:'Escucha su coartada.',cards:[c.cul?{l:'tu coartada',t:ST[c.st].fal}:{l:'tu coartada',t:(CH[c.me]||{}).al}]})},
@@ -923,6 +945,84 @@ function showEvent(ev,c){
  frameX(ev.th,artEl(ev.ar),...kids);
 }
 
+/* ---------- juego 4: monedas ---------- */
+const CW=1600,CHH=900,CTIME=90;
+const COINS=[
+ {src:'img/monedas1.jpg',c:[[.1266,.623],[.2708,.588],[.0397,.660],[.2116,.924],[.465,.328],[.749,.287],[.868,.551],[.861,.841]]},
+ {src:'img/monedas2.jpg',c:[[.1705,.2725],[.0592,.4463],[.1859,.5015],[.5505,.3906],[.451,.4229],[.7193,.291],[.849,.436],[.9033,.4448],[.490,.5176],[.165,.5874],[.1395,.712],[.3476,.700],[.6535,.8833],[.8449,.604],[.9457,.5806],[.971,.589]]}
+];
+const coinRem=ct=>Math.max(0,Math.min(CTIME,CTIME-(Date.now()-ct)/1000));
+const fmtT=r=>{r=Math.ceil(r);return Math.floor(r/60)+':'+String(r%60).padStart(2,'0')};
+const CN={key:'',ov:null,tm:null,found:[],st:{s:1,r:0,tx:0,ty:0},s0:1,cool:0,ct:0,end:false,rs:null};
+function coinClose(){if(CN.ov){CN.ov.remove();CN.ov=null}clearInterval(CN.tm);CN.tm=null;CN.key='';if(CN.rs){removeEventListener('resize',CN.rs);CN.rs=null}}
+function coinOpen(c){
+ const key=c.i+':'+c.ct;if(CN.key===key&&CN.ov&&document.body.contains(CN.ov))return;
+ coinClose();CN.key=key;CN.ct=c.ct||Date.now();CN.end=false;CN.cool=0;
+ const set=COINS[(c.cim||0)%2],act=c.act;
+ CN.found=c.mine&&Array.isArray(c.mine.ids)?c.mine.ids.slice():[];
+ const stage=h('div',{class:'cv-st',style:'width:'+CW+'px;height:'+CHH+'px'},h('img',{src:set.src,draggable:'false',alt:''}));
+ const wrap=h('div',{class:'cv-w'},stage),tEl=h('b',{class:'cv-t'},fmtT(coinRem(CN.ct))),nEl=h('span',{class:'cv-n'}),bar=h('i',{class:'cv-bar'});
+ const ov=h('div',{class:'coinov'},wrap,h('div',{class:'cv-hud'},tEl,nEl),bar);
+ CN.ov=ov;document.body.append(ov);
+ const mk=(i,miss)=>stage.append(h('div',{class:'cv-m'+(miss?' miss':''),style:'left:'+set.c[i][0]*CW+'px;top:'+set.c[i][1]*CHH+'px'}));
+ const upd=()=>{nEl.textContent=CN.found.length+' / '+set.c.length+' monedas'};
+ const apply=()=>{const t=CN.st;stage.style.transform='translate('+t.tx+'px,'+t.ty+'px) rotate('+t.r+'deg) scale('+t.s+')'};
+ const clamp=()=>{const t=CN.st,cw=ov.clientWidth,ch=ov.clientHeight;
+  let x0,x1,y0,y1;if(t.r===0){x0=t.tx;x1=t.tx+CW*t.s;y0=t.ty;y1=t.ty+CHH*t.s}else{x0=t.tx-CHH*t.s;x1=t.tx;y0=t.ty;y1=t.ty+CW*t.s}
+  let dx=0,dy=0;
+  if(x1-x0<=cw)dx=(cw-(x0+x1))/2;else if(x0>0)dx=-x0;else if(x1<cw)dx=cw-x1;
+  if(y1-y0<=ch)dy=(ch-(y0+y1))/2;else if(y0>0)dy=-y0;else if(y1<ch)dy=ch-y1;
+  t.tx+=dx;t.ty+=dy};
+ const fit=()=>{const cw=ov.clientWidth,ch=ov.clientHeight,r=ch>cw?90:0;let s0;
+  s0=r===0?Math.min(cw/CW,ch/CHH):Math.min(cw/CHH,ch/CW);CN.s0=s0;CN.st={s:s0,r,tx:0,ty:0};clamp();apply()};
+ const q=(px,py)=>{const t=CN.st,dx=px-t.tx,dy=py-t.ty;return t.r===0?[dx/t.s,dy/t.s]:[dy/t.s,-dx/t.s]};
+ const placeAt=(px,py,qx,qy,ns)=>{const t=CN.st;t.s=ns;if(t.r===0){t.tx=px-ns*qx;t.ty=py-ns*qy}else{t.tx=px+ns*qy;t.ty=py-ns*qx}};
+ const zoomTo=(px,py,ns)=>{const [qx,qy]=q(px,py);ns=Math.max(CN.s0,Math.min(CN.s0*7,ns));placeAt(px,py,qx,qy,ns);clamp();apply()};
+ const finish=()=>{if(CN.end)return;CN.end=true;
+  set.c.forEach((p,i)=>{if(!CN.found.includes(i))mk(i,true)});
+  const all=CN.found.length===set.c.length;
+  const bn=h('div',{class:'cv-end',onclick:()=>bn.classList.toggle('lo')},h('h3',null,all?'¡las encontraste todas!':'¡se acabó el tiempo!'),h('p',null,'Encontraste '+CN.found.length+' de '+set.c.length+'. Los círculos blancos eran las que faltaron.'),h('small',null,'espera el siguiente juego · toca para ocultar'));
+  ov.append(bn);clearInterval(CN.tm);CN.tm=null;if(!all)tEl.textContent='0:00'};
+ const doTap=(px,py)=>{if(CN.end||Date.now()<CN.cool)return;const [qx,qy]=q(px,py),R=Math.max(46,28/CN.st.s);
+  let hit=-1,bd=1e9;set.c.forEach((p,i)=>{if(CN.found.includes(i))return;const d=Math.hypot(p[0]*CW-qx,p[1]*CHH-qy);if(d<R&&d<bd){bd=d;hit=i}});
+  if(hit>=0){CN.found.push(hit);mk(hit);try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}
+   upd();try{act&&act('co',{n:CN.found.length,ids:CN.found.slice()})}catch(e){}
+   if(CN.found.length===set.c.length)finish()}
+  else{CN.cool=Date.now()+700;const x=h('div',{class:'cv-x',style:'left:'+qx+'px;top:'+qy+'px'},'×');stage.append(x);setTimeout(()=>x.remove(),650)}};
+ const ptrs=new Map();let tap=null;
+ wrap.addEventListener('pointerdown',e=>{try{wrap.setPointerCapture(e.pointerId)}catch(_){}ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptrs.size===1)tap={x:e.clientX,y:e.clientY,t:Date.now(),mv:false};else if(tap)tap.mv=true});
+ wrap.addEventListener('pointermove',e=>{const prev=ptrs.get(e.pointerId);if(!prev)return;const cur=[e.clientX,e.clientY];
+  if(ptrs.size===1){if(tap&&!tap.mv&&Math.hypot(cur[0]-tap.x,cur[1]-tap.y)>9)tap.mv=true;if(tap&&tap.mv){CN.st.tx+=cur[0]-prev[0];CN.st.ty+=cur[1]-prev[1];clamp();apply()}}
+  else if(ptrs.size===2){const oe=[...ptrs.entries()].find(z=>z[0]!==e.pointerId),o=oe[1];
+   const d0=Math.hypot(prev[0]-o[0],prev[1]-o[1]),d1=Math.hypot(cur[0]-o[0],cur[1]-o[1]);
+   if(d0>0){const pm=[(prev[0]+o[0])/2,(prev[1]+o[1])/2],nm=[(cur[0]+o[0])/2,(cur[1]+o[1])/2],[qx,qy]=q(pm[0],pm[1]);
+    let ns=Math.max(CN.s0,Math.min(CN.s0*7,CN.st.s*d1/d0));placeAt(nm[0],nm[1],qx,qy,ns);clamp();apply()}}
+  ptrs.set(e.pointerId,cur)});
+ const up=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
+  if(ptrs.size===0){if(tap&&!tap.mv&&e.type==='pointerup'&&Date.now()-tap.t<600)doTap(e.clientX,e.clientY);tap=null}};
+ wrap.addEventListener('pointerup',up);wrap.addEventListener('pointercancel',up);
+ wrap.addEventListener('wheel',e=>{e.preventDefault();zoomTo(e.clientX,e.clientY,CN.st.s*(e.deltaY<0?1.18:1/1.18))},{passive:false});
+ CN.rs=()=>{if(CN.ov)fit()};addEventListener('resize',CN.rs);
+ CN.found.forEach(i=>mk(i));upd();fit();
+ const tick=()=>{const r=coinRem(CN.ct);tEl.textContent=fmtT(r);bar.style.width=(r/CTIME*100)+'%';if(r<=0)finish()};
+ tick();if(!CN.end)CN.tm=setInterval(tick,250);
+ if(coinRem(CN.ct)<=0)finish();
+}
+function coinScreen(c){
+ if(c.live&&c.me&&c.me!=='tv')coinOpen(c);
+ return{title:'busca las monedas',body:['Toca cada moneda de oro que encuentres en la imagen.']};
+}
+function coinRes(c){
+ const set=COINS[(c.cim||0)%2],cnt=c.cn||{};
+ const rk=CHIDS.filter(x=>cnt[x]>0).sort((a,b)=>cnt[b]-cnt[a]).slice(0,3);
+ const cards=rk.map((x,i)=>({l:(i+1)+'° lugar',t:N(x),x:cnt[x]+(cnt[x]===1?' moneda':' monedas')+' · +'+[3,2,1][i]+(i===2?' punto':' puntos')}));
+ if(!cards.length)cards.push({l:'resultado',t:'nadie encontró monedas',x:'Estaban bien escondidas.'});
+ const body=['Había '+set.c.length+' monedas escondidas.'];
+ if(c.me&&CH[c.me])body.push('Tú encontraste '+(cnt[c.me]||0)+'.');
+ return{title:'resultado de las monedas',body,cards};
+}
+
 /* ---- cuenta regresiva: onboarding y home ---- */
 const OB={step:0,list:false,fold:false},HM={sub:''};
 const ROB=6,NREL=9,SEC=ROB+NREL,LST=SEC+1,OBEND=LST+1;
@@ -996,7 +1096,7 @@ async function refreshG(full){
     try{(await listDocs('roster')).forEach(r=>{const ch=G.uidChar[r.id];if(ch)G.names[ch]=String((r.d&&r.d.nombre)||'').split(' ')[0]})}catch(e){}
     G.rolesFor=s.started}
    const ev=EV[s.i];
-   if(full||isAdmin||(ev&&['check','kill','vote','rate','trivia','sv','inv','k2'].includes(ev.ty))){const a=await listDocs('acts');G.acts={};a.forEach(x=>G.acts[x.id]=x.d)}
+   if(full||isAdmin||(ev&&['check','kill','vote','rate','trivia','sv','inv','k2','coin'].includes(ev.ty))){const a=await listDocs('acts');G.acts={};a.forEach(x=>G.acts[x.id]=x.d)}
   }else{G.map={};G.uidChar={};G.names={};G.acts={};G.rolesFor=0}
  }catch(e){}
 }
@@ -1008,7 +1108,7 @@ function chkState(){
  return{cur:null,res:'n',by:''};
 }
 function stateCtx(s){
- return{fl:flagsOf(s),ce:!!s.ce,v1:s.v1||'',v2:s.v2||'',v3:s.v3||'',lis:s.lis||'',fnd:s.fnd||'',esc:!!s.esc,to:s.to||[],ti:s.ti||0,ko:s.ko||[],top3:s.top3||[],det:s.det||'',mis:s.mis||{},ra:s.ra||{}};
+ return{fl:flagsOf(s),ce:!!s.ce,v1:s.v1||'',v2:s.v2||'',v3:s.v3||'',lis:s.lis||'',fnd:s.fnd||'',esc:!!s.esc,to:s.to||[],ti:s.ti||0,ko:s.ko||[],top3:s.top3||[],det:s.det||'',mis:s.mis||{},ra:s.ra||{},cim:s.cim||0,ct:s.ct||0,cn:s.cn||{}};
 }
 function liveCtx(){
  const s=G.state,st=+dec(s.s),me=G.uidChar[uid],dead=s.dead||[],ev=EV[s.i];
@@ -1018,7 +1118,7 @@ function liveCtx(){
  return Object.assign(stateCtx(s),{live:true,st,me,cul:me===CUL(st),w:dec(s.w),i:s.i,dead,br:s.br||'',by:s.by||'',kv:s.kv||'',top:s.top||null,rk:s.rk||[],pts:s.pts||{},qs:s.qs||[],qi:s.qi||0,tv:my.tv||{},
   nm:ch=>G.names[ch]||'',song:pickSong(P.ans&&P.ans.karaoke,(s.started||0)+hashS(uid)),
   chk:ty==='check'?chkState():null,alive:Object.keys(G.map).filter(x=>!dead.includes(x)),
-  mine:ty==='kill'?mineAct('kill'):ty==='vote'?mineAct('vote'):ty==='rate'?mineAct('rt'):ty==='sv'?mineAct('sv'):ty==='inv'?mineAct('inv'):ty==='k2'?mineAct('k2'):'',
+  mine:ty==='kill'?mineAct('kill'):ty==='vote'?mineAct('vote'):ty==='rate'?mineAct('rt'):ty==='sv'?mineAct('sv'):ty==='inv'?mineAct('inv'):ty==='k2'?mineAct('k2'):ty==='coin'?mineAct('co'):'',
   act:async(k,v)=>{const cur=Object.assign({},G.acts[uid]||{});
    if(k==='tv'){cur.tv=Object.assign({},cur.tv||{});cur.tv[v.q]=v.v}else cur[k]={e:s.i,v,t:Date.now()};
    G.acts[uid]=cur;try{await db.doc('acts/'+uid).set(cur)}catch(e){} if(k!=='done'&&k!=='k2')render()}});
@@ -1092,6 +1192,13 @@ async function advance(delta){
   const alive=()=>Object.keys(G.map).filter(x=>!dead0().includes(x));
   let ptsTouched=false;const addp=(c,d)=>{pts[c]=(pts[c]||0)+d;ptsTouched=true};
   const actsOf=(key,idx)=>Object.keys(G.acts).map(x=>({u:x,a:G.acts[x][key]})).filter(z=>z.a&&z.a.e===idx);
+  if(ev.k==='g4q'){u.cim=Math.random()<.5?0:1;u.ct=Date.now();u.cn={}}
+  if(cur.k==='g4q'){
+   const ci=EVI('g4q'),cnt={};
+   CHIDS.forEach(ch=>{const uu=G.map[ch],a=uu&&G.acts[uu]&&G.acts[uu].co;cnt[ch]=a&&a.e===ci&&a.v?(a.v.n||0):0});
+   CHIDS.slice().sort((a,b)=>cnt[b]-cnt[a]).filter(x=>cnt[x]>0).slice(0,3).forEach((x,i)=>addp(x,[3,2,1][i]));
+   u.cn=cnt;
+  }
   if(ev.k==='check'){u.chk={o:Object.keys(G.map).filter(x=>CH[x].fam&&x!==cul).sort(()=>Math.random()-.5),t0:Date.now()};u.br='';u.by=''}
   if(ev.k==='g3q')u.qi=0;
   if(ev.turns){u.to=shuf(alive());u.ti=0}
@@ -1275,6 +1382,7 @@ async function botFill(s,ev){
  if(ev.ty==='rate'){for(const ch of CHIDS){if(skip(ch))continue;const uu=U(ch);if(hasAct(uu,'rt',i))continue;const v={};CHIDS.filter(x=>x!==ch).forEach(x=>v[x]=1+Math.floor(Math.random()*5));await tAct(uu,'rt',v,i)}}
  if(ev.k==='g3q'){const ans={};for(const ch of CHIDS){if(skip(ch))continue;const uu=U(ch);(s.qs||[]).forEach((q,qi)=>{if(q.to===ch){const ok=Math.random()<.6;const right=+dec(q.a);const v=ok?right:(right+1)%q.o.length;ans[qi]=[uu,v]}})}
    for(const qi of Object.keys(ans)){await tAct(ans[qi][0],'tv',{q:+qi,v:ans[qi][1]},i)}}
+ if(ev.k==='g4q'){const set=COINS[(s.cim||0)%2];for(const ch of CHIDS){if(skip(ch))continue;const uu=U(ch);if(hasAct(uu,'co',i))continue;await tAct(uu,'co',{n:Math.floor(Math.random()*(set.c.length+1)),ids:[]},i)}}
  if(ev.ty==='sv'){for(const ch of al){if(skip(ch))continue;const uu=U(ch);if(hasAct(uu,'sv',i))continue;await tAct(uu,'sv',TST.sui?'s':(Math.random()<.75?'h':'s'),i)}}
  if(ev.ty==='vote'){for(const ch of al){if(skip(ch))continue;const uu=U(ch);if(hasAct(uu,'vote',i))continue;await tAct(uu,'vote',pick(al.filter(x=>x!==ch)),i)}}
  if(ev.ty==='kill'&&!skip(cul)){const uu=U(cul);if(!hasAct(uu,'kill',i)){await tAct(uu,'kill',shuf((s.ko||[]).slice()).slice(0,2),i)}}
@@ -1313,9 +1421,10 @@ async function openTest(){const pk=a=>a[Math.floor(Math.random()*a.length)];cons
 /* ---- modo tele (proyector, sin personaje) ---- */
 CH.tv={n:'',r:'',d:'',sec:'',al:'',song:'',fam:0,f:0};
 let tvTimer=null,tvSig='';
+const TVC={tm:null};
 const TVP={on:false,i:0,fake:null};
 const tvBase=()=>G.state||TVP.fake||(TVP.fake=newState(1,'copo',buildTrivia(CHIDS),false,0));
-function tvStep(d){const b=tvBase(),n=nextIdx(TVP.i,d,flagsOf(b));if(n>=0&&n<EV.length){TVP.i=n;renderTV()}}
+function tvStep(d){const b=tvBase(),n=nextIdx(TVP.i,d,flagsOf(b));if(n>=0&&n<EV.length){TVP.i=n;TVP.ct=0;renderTV()}}
 function tvToggleP(){TVP.on=!TVP.on;if(TVP.on){const r=G.state;TVP.i=Math.max(0,r&&r.i>=0?r.i:0)}tvSig='';renderTV()}
 const TVHIDE=/^(esta noche|tu |solo t|hora de actuar|mientras|te acab|lo que ves)/i;
 function tvCtx(){
@@ -1349,13 +1458,23 @@ function renderTV0(){
   if(s.i<0){title='la fiesta está por comenzar';body=[]}
  }else if(s&&s.i<0){title='la fiesta está por comenzar';body=['the game · christmas time']}
  theme(th);
+ clearInterval(TVC.tm);TVC.tm=null;
  const wrap=h('div',{class:'tv'+(black?' tvblack':'')});
  if(black){wrap.append(h('div',{class:'tvt'},title))}
+ else if(s&&ev&&ev.ty==='coin'){
+  const set=COINS[(s.cim||0)%2],ct=(s.ct&&!TVP.on)?s.ct:(TVP.ct||(TVP.ct=Date.now()));
+  const tt=h('div',{class:'tvct'},fmtT(coinRem(ct)));
+  wrap.append(h('div',{class:'tvcoin'},h('div',{class:'tvci'},h('img',{src:set.src}),tt)));
+  TVC.tm=setInterval(()=>{const r=coinRem(ct);tt.textContent=r<=0?'¡tiempo!':fmtT(r)},250);
+ }
  else{
   const art=h('div',{class:'tvart'});artBuild(ar,art);
   const txt=h('div',{class:'tvtxt'},h('h2',null,title),body.map(p=>h('p',null,p)),ui||'',h('div',{class:'tvcards'},cards.map(cardEl)));
   const cd=!s?cdEl():null;if(cd)txt.append(cd);
-  wrap.append(art,txt);
+  if(ev&&ev.k==='g4res'){const set=COINS[(s.cim||0)%2],im=h('div',{class:'tvci',style:'height:auto;width:50vw;flex:none'},h('img',{src:set.src}));
+   set.c.forEach(p=>im.append(h('div',{class:'cv-m miss',style:'left:'+p[0]*100+'%;top:'+p[1]*100+'%;width:3vw;height:3vw;margin:-1.5vw 0 0 -1.5vw;border-width:.3vw'})));
+   wrap.append(im,txt)}
+  else wrap.append(art,txt);
   const foot=[];
   const sh=[];if(s&&s.i>=EVI('body2')&&s.v2)sh.push(vn(s.v2));if(s&&s.i>=EVI('light2')&&s.v1)sh.push(vn(s.v1));if(s&&s.i>=EVI('light2')&&s.v3)sh.push(vn(s.v3));if(sh.length)foot.push('asesinados: '+sh.join(', '));
   const p=(s&&s.pts)||{},top=CHIDS.map(x=>[x,p[x]||0]).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]!==0).slice(0,3);
@@ -1366,7 +1485,7 @@ function renderTV0(){
  if(TVP.on){const sl=EV[TVP.i];wrap.append(h('div',{class:'tvnav'},h('button',{onclick:()=>tvStep(-1)},'◂'),h('span',null,(TVP.i+1)+' / '+EV.length+(sl?' · '+sl.ti:'')),h('button',{onclick:()=>tvStep(1)},'▸')))}
  document.body.append(wrap);
 }
-function exitTV(){TVP.on=false;clearInterval(tvTimer);tvTimer=null;document.querySelectorAll('.tv').forEach(x=>x.remove());view=isAdmin?'admin':'game';render()}
+function exitTV(){TVP.on=false;clearInterval(TVC.tm);clearInterval(tvTimer);tvTimer=null;document.querySelectorAll('.tv').forEach(x=>x.remove());view=isAdmin?'admin':'game';render()}
 async function openTV(){
  view='tv';try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}
  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}

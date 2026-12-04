@@ -807,6 +807,18 @@ function argBtn(c,t){
  if(t===3&&!c.cul){ /* hecho 2 (dorado): el del apagón si el señalado es el asesino */
   const k=pick.indexOf(kil);if(k>=0&&hec(kil,1))out[k]=[kil,'h2',hec(kil,1)];
  }
+ /* pistas del cuerpo: Mauricio (marcas en el cuello = hombre) y Renata (empuñadura = mujer) */
+ const place=cd=>{const k=out.findIndex(o=>o[0]===cd[0]);if(k>=0){out[k]=cd;return}
+  for(let q=out.length-1;q>=0;q--)if(out[q][1]!=='h2'){out[q]=cd;return}out.unshift(cd)};
+ if(t>=2&&!c.cul&&kil){
+  const vivos=x=>(c.alive||[]).includes(x);
+  if(c.me==='mauricio'&&MEN.includes(kil)&&vivos('joaquin'))
+   place(['joaquin','h2','Al ver a Aurelio te fijaste en las marcas del cuello: son de unas manos grandes que lo apretaron. Lo hizo un hombre. Y Joaquín es de los que no te cuadran.']);
+  if(c.me==='renata'&&['pilar','sofia'].includes(kil)){
+   const op=['pilar','sofia'].filter(vivos).sort((a,b)=>(p[a]||0)-(p[b]||0));
+   if(op.length)place([op[0],'h2','Al ver el cuchillo notaste las manchas en la empuñadura: son de una mano pequeña, de mujer. Y desconfías de '+N(op[0]).split(' ')[0]+'.']);
+  }
+ }
  /* el testigo: lo que vio al volver la luz, argumento muy fuerte desde la ronda 2 */
  if(t>=2&&!c.cul&&c.me===c.w&&kil&&(c.alive||[]).includes(kil)){
   const card=[kil,'h2','Recordaste que cuando volvió la luz '+N(kil).split(' ')[0]+' no estaba con los demás: llegó a la sala después que todos.'];

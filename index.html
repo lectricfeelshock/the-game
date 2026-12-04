@@ -151,6 +151,10 @@ h1{cursor:default}
 .tvblack{background:#050508;color:#e9e4d8}.tvt{font:800 clamp(40px,7vw,120px) Syne,sans-serif}
 .tvfoot{position:absolute;left:5vw;right:5vw;bottom:3vh;font:700 clamp(14px,1.6vw,26px) "DM Sans";opacity:.85;white-space:pre-wrap}
 .tvx{position:absolute;right:14px;top:10px;background:none;border:0;color:inherit;opacity:.25;font-size:13px;cursor:pointer}
+.tvp{right:70px}.tvp.on{opacity:.95;font-weight:700}
+.tvnav{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;z-index:5;max-width:92%}
+.tvnav button{background:rgba(0,0,0,.35);border:2px solid currentColor;color:inherit;width:46px;height:46px;border-radius:50%;font-size:20px;cursor:pointer}
+.tvnav span{font-size:13px;opacity:.7;text-align:center}
 
 /* ===== iconos 3D ===== */
 .art,.tvart{position:relative;perspective:800px}
@@ -1309,7 +1313,11 @@ async function openTest(){const pk=a=>a[Math.floor(Math.random()*a.length)];cons
 /* ---- modo tele (proyector, sin personaje) ---- */
 CH.tv={n:'',r:'',d:'',sec:'',al:'',song:'',fam:0,f:0};
 let tvTimer=null,tvSig='';
-const TVHIDE=/^(tu |solo t|hora de actuar|mientras|te acab|lo que ves)/i;
+const TVP={on:false,i:0,fake:null};
+const tvBase=()=>G.state||TVP.fake||(TVP.fake=newState(1,'copo',buildTrivia(CHIDS),false,0));
+function tvStep(d){const b=tvBase(),n=nextIdx(TVP.i,d,flagsOf(b));if(n>=0&&n<EV.length){TVP.i=n;renderTV()}}
+function tvToggleP(){TVP.on=!TVP.on;if(TVP.on){const r=G.state;TVP.i=Math.max(0,r&&r.i>=0?r.i:0)}tvSig='';renderTV()}
+const TVHIDE=/^(esta noche|tu |solo t|hora de actuar|mientras|te acab|lo que ves)/i;
 function tvCtx(){
  const s=G.state,ev=EV[s.i],dead=s.dead||[];
  return Object.assign(stateCtx(s),{live:true,st:+dec(s.s),me:'tv',cul:false,w:'',i:s.i,dead,br:s.br||'',by:s.by||'',kv:s.kv||'',top:s.top||null,rk:s.rk||[],pts:s.pts||{},qs:s.qs||[],qi:s.qi||0,tv:{},nm:ch=>G.names[ch]||'',song:'',chk:ev.ty==='check'?chkState():null,alive:Object.keys(G.map).filter(x=>!dead.includes(x)),mine:'',act:()=>{}});
@@ -1321,6 +1329,10 @@ function tvCount(s,ev){
  return[n,tot];
 }
 function renderTV(){
+ const realSt=G.state;if(TVP.on)G.state=Object.assign({},tvBase(),{i:TVP.i});
+ try{renderTV0()}finally{G.state=realSt}
+}
+function renderTV0(){
  storyMode=true;
  document.querySelectorAll('.tv').forEach(x=>x.remove());
  app.replaceChildren();
@@ -1350,16 +1362,17 @@ function renderTV(){
   if(top.length)foot.push('puntos: '+top.map(([x,v],i)=>(i+1)+'. '+N(x).split(' ')[0]+' '+v).join(' · '));
   if(foot.length)wrap.append(h('div',{class:'tvfoot'},foot.join('     ')));
  }
- wrap.append(h('button',{class:'tvx',onclick:exitTV},'salir'));
+ wrap.append(h('button',{class:'tvx',onclick:exitTV},'salir'),h('button',{class:'tvx tvp'+(TVP.on?' on':''),onclick:tvToggleP},'prueba'));
+ if(TVP.on){const sl=EV[TVP.i];wrap.append(h('div',{class:'tvnav'},h('button',{onclick:()=>tvStep(-1)},'◂'),h('span',null,(TVP.i+1)+' / '+EV.length+(sl?' · '+sl.ti:'')),h('button',{onclick:()=>tvStep(1)},'▸')))}
  document.body.append(wrap);
 }
-function exitTV(){clearInterval(tvTimer);tvTimer=null;document.querySelectorAll('.tv').forEach(x=>x.remove());view=isAdmin?'admin':'game';render()}
+function exitTV(){TVP.on=false;clearInterval(tvTimer);tvTimer=null;document.querySelectorAll('.tv').forEach(x=>x.remove());view=isAdmin?'admin':'game';render()}
 async function openTV(){
  view='tv';try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}
  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
  await refreshG(true);renderTV();
  clearInterval(tvTimer);tvSig='';
- tvTimer=setInterval(async()=>{await refreshG(true);const s=G.state,ev=s&&EV[s.i],c=ev&&['rate','vote','trivia'].includes(ev.ty)?tvCount(s,ev)[0]:0;const sig=JSON.stringify([s&&s.v,c]);if(sig!==tvSig){tvSig=sig;renderTV()}},2000);
+ tvTimer=setInterval(async()=>{if(TVP.on)return;await refreshG(true);const s=G.state,ev=s&&EV[s.i],c=ev&&['rate','vote','trivia'].includes(ev.ty)?tvCount(s,ev)[0]:0;const sig=JSON.stringify([s&&s.v,c]);if(sig!==tvSig){tvSig=sig;renderTV()}},2000);
 }
 
 

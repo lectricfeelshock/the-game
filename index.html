@@ -221,7 +221,7 @@ const S=[
  {t:'reg',k:'correo',q:'¿a qué correo te escribimos?',ph:'tucorreo@ejemplo.com',type:'email',chk:v=>/^\S+@\S+\.\S+$/.test(v)||'ese correo no parece correcto'},
  {t:'reg',k:'telefono',q:'¿y tu teléfono?',ph:'10 dígitos',type:'tel',chk:v=>v.replace(/\D/g,'').length>=10||'faltan dígitos'},
  ...QS.map(q=>Object.assign({t:'q'},q)),
- {t:'gift'},{t:'done'}
+ {t:'done'}
 ];
 const DONE=S.length-1,TOTAL=8,KIDX=S.findIndex(x=>x.k==='karaoke');
 const THEMES=[
@@ -307,18 +307,16 @@ if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))
 }
 
 /* ---------- estado ---------- */
-const fresh=()=>({v:3,step:0,reg:{},ans:{},regalos:[{t:'',u:''}],updated:0});
+const fresh=()=>({v:3,step:0,reg:{},ans:{},updated:0});
 let db=null,uid=null,P=fresh(),isAdmin=false,view='game',pv=false,realP=null,realM=null;
-let match=null,doneCount=0,ph='wait',seenLetter=false,resume=0;
+let doneCount=0,resume=0;
 const dataOf=s=>{if(!s)return null;const ex=typeof s.exists==='function'?s.exists():s.exists;if(ex===false)return null;const d=typeof s.data==='function'?s.data():s.data;return d&&Object.keys(d).length?d:null};
 async function listDocs(path){const s=await db.collection(path).get();const out=[],get=x=>({id:x.id,d:typeof x.data==='function'?x.data():x});
  if(s.docs&&s.docs.length)s.docs.forEach(x=>out.push(get(x)));else if(s.forEach)s.forEach(x=>out.push(get(x)));return out}
-const giftsOf=a=>(a||[]).map(x=>typeof x==='string'?{t:x,u:''}:{t:(x&&x.t)||'',u:(x&&x.u)||''});
-function normUrl(v){v=(v||'').trim();if(!v)return '';if(!/^https?:\/\//i.test(v)){if(/^[\w-]+(\.[\w-]+)+(\/|$|\?)/.test(v))v='https://'+v;else return null}try{const u=new URL(v);return /^https?:$/.test(u.protocol)?u.href.replace(/^http:/,'https:'):null}catch(e){return null}}
 const enc=s=>btoa(s.split('').reverse().join('')),dec=s=>atob(s).split('').reverse().join('');
 
-function startPreview(){realP=P;realM=match;P=fresh();P.reg={nombre:'Fernando'};match={name:'Ana',regalos:giftsOf([{t:'Audífonos',u:'https://www.amazon.com.mx'},'Libro de cocina',{t:'Taza térmica',u:'https://www.mercadolibre.com.mx'}])};doneCount=5;pv=true;view='game';seenLetter=false;render()}
-function endPreview(){P=realP||fresh();match=realM;pv=false;realP=null;seenLetter=false;ph=match?'ask':'wait';render()}
+function startPreview(){realP=P;P=fresh();P.reg={nombre:'Fernando'};doneCount=5;pv=true;view='game';render()}
+function endPreview(){P=realP||fresh();pv=false;realP=null;render()}
 
 async function save(){
  if(pv)return;
@@ -326,33 +324,17 @@ async function save(){
  try{
   await db.doc('data/users/'+uid+'/profile').set(P);
   await db.doc('players/'+uid).set(P);
-  await db.doc('roster/'+uid).set({nombre:P.reg.nombre||'',done:P.step>=DONE,regalos:P.regalos||[],updated:P.updated});
+  await db.doc('roster/'+uid).set({nombre:P.reg.nombre||'',done:P.step>=DONE,updated:P.updated});
  }catch(e){const m=document.querySelector('.err');if(m)m.textContent='no se pudo guardar, intenta otra vez'}
 }
 
-async function makeDraw(ros){
- const ids=ros.filter(r=>r.d&&r.d.done).map(r=>r.id);
- if(ids.length<3)return false;
- let p;
- for(let t=0;t<5000;t++){p=ids.slice();for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}if(ids.every((x,i)=>x!==p[i]))break;p=null}
- if(!p)return false;
- for(let i=0;i<ids.length;i++)await db.doc('draw/'+ids[i]).set({t:enc(p[i]),at:Date.now()});
- return true;
-}
 async function loadPost(){
- match=null;
- try{
-  const ros=await listDocs('roster');
-  doneCount=ros.filter(r=>r.d&&r.d.done).length;
-  let mine=dataOf(await db.doc('draw/'+uid).get());
-  if(!mine&&isAdmin&&doneCount>=TOTAL){if(await makeDraw(ros))mine=dataOf(await db.doc('draw/'+uid).get())}
-  if(mine&&mine.t){const to=dec(mine.t),r=ros.find(x=>x.id===to);if(r)match={name:r.d.nombre||'tu persona',regalos:giftsOf(r.d.regalos)}}
- }catch(e){}
+ try{const ros=await listDocs('roster');doneCount=ros.filter(r=>r.d&&r.d.done).length}catch(e){}
 }
 async function go(n){
  P.step=Math.max(0,Math.min(DONE,n));
  await save();
- if(P.step===DONE){seenLetter=false;if(pv){ph='wait'}else{await loadPost();ph=match?'ask':'wait'}}
+ if(P.step===DONE&&!pv)await loadPost();
  render();
 }
 
@@ -401,7 +383,6 @@ function render(){
  if(s.t==='intro')return rIntro();
  if(s.t==='reg')return rInput(s,P.reg);
  if(s.t==='q')return s.type==='trio'?rTrio(s):s.o?rChoice(s):rInput(s,P.ans);
- if(s.t==='gift')return rGift();
  return rPost();
 }
 
@@ -443,81 +424,23 @@ function rChoice(s){
   b.onclick=()=>{sel=o;box.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));b.classList.add('on');btn.disabled=false};box.append(b)});
  frame(P.step,h('h2',null,s.q),box,f);
 }
-function rGift(edit){
- const list=giftsOf(P.regalos);if(!list.length)list.push({t:'',u:''});
- const box=h('div',{style:'width:100%'}),err=h('div',{class:'err'});
- const f=foot(true,async()=>{
-  const out=[];
-  for(let i=0;i<list.length;i++){const t=list[i].t.trim();if(!t)continue;const u=normUrl(list[i].u);if(u===null){err.textContent='revisa el link de la opción '+(i+1);return}out.push({t,u})}
-  P.regalos=out.slice(0,5);
-  if(edit){btn.disabled=true;await save();ph='letter';render()}else go(P.step+1);
- },edit?'guardar':null);
- const btn=f.querySelector('button');
- const plus=h('button',{class:'plus'},'+ otra opción');
- const upd=()=>{btn.disabled=!pv&&!list.some(x=>x.t.trim());plus.style.display=list.length>=5?'none':'inline-block'};
- const draw=()=>{box.replaceChildren(...list.map((it,i)=>{
-  const inp=h('input',{placeholder:'opción '+(i+1),value:it.t,autocomplete:'off'});inp.oninput=()=>{it.t=inp.value;err.textContent='';upd()};
-  const lin=h('input',{class:'lkin',type:'url',placeholder:'pega el link (Amazon, Mercado Libre…)',value:it.u,autocomplete:'off',style:it.u?'':'display:none'});
-  lin.oninput=()=>{it.u=lin.value;err.textContent='';lb.textContent=lin.value.trim()?'link ✓':'agregar link'};
-  const lb=h('button',{class:'lb2',onclick:()=>{const show=lin.style.display==='none';lin.style.display=show?'block':'none';if(show)lin.focus()}},it.u?'link ✓':'agregar link');
-  return h('div',{class:'gw'},h('div',{class:'gi'},inp,lb,list.length>1?h('button',{onclick:()=>{list.splice(i,1);draw()}},'×'):null),lin)}));upd()};
- plus.onclick=()=>{if(list.length<5){list.push({t:'',u:''});draw();const a=box.querySelectorAll('.gi input');a[a.length-1].focus()}};
- frame(edit?9:P.step,h('h2',null,edit?'cambia tus regalos':'¿qué regalo quieres esta navidad?'),h('p',{class:'hint'},'hasta 5 ideas, mínimo 1. puedes agregar un link a cada una.'),box,err,plus,f);
- draw();
-}
-
 /* ---------- después del cuestionario ---------- */
 function rPost(){
  const first=(P.reg.nombre||'').split(' ')[0];
- if(ph==='wait'){
-  const f=h('div',{class:'foot'});
-  const chk=h('button',{class:'plus',onclick:async()=>{if(pv){ph='ask';return render()}chk.textContent='revisando…';await loadPost();ph=match?'ask':'wait';render()}},pv?'siguiente →':'revisar si ya está listo');
-  f.append(chk);
-  if(!pv&&!match)f.append(h('button',{class:'plus',style:'margin:0;border-style:solid;opacity:.7',onclick:()=>go(1)},'editar mis respuestas'));
-  return frame(DONE,cdEl()||'',h('h2',null,'listo'+(first?', '+first:'')+'.'),h('p',{class:'hint big'},'pronto te diremos quién te tocó en el intercambio.'),h('p',{class:'hint'},doneCount+' de '+TOTAL+' ya terminaron'),f);
- }
- if(ph==='ask')return frame(19,h('h2',null,'¿quieres saber quién te tocó en el intercambio?'),foot(false,()=>{ph='reveal';render()},'sí'));
- if(ph==='reveal')return frame(20,h('p',{class:'hint big',style:'margin-bottom:4px'},'te tocó regalarle a'),h('div',{class:'name'},match?match.name:'…'),foot(false,()=>{ph='wishes';render()}));
- if(ph==='wishes'||ph==='wishes2'){
-  const second=ph==='wishes2';
-  const gl=match&&match.regalos.length?match.regalos:[{t:'(aún sin ideas)',u:''}];
-  const ul=h('ul',{class:'wl'},gl.map((r,i)=>{const u=normUrl(r.u);return h('li',{style:'animation-delay:'+(i*.12)+'s'},r.t,u?h('div',null,h('a',{class:'vl',href:u,target:'_blank',rel:'noopener noreferrer'},'ver link')):null)}));
-  const f=second?h('div',{class:'foot'},h('button',{class:'plus',onclick:()=>{ph='letter';render()}},'volver a la carta')):foot(false,()=>{ph='env';render()});
-  return frame(21,h('h2',null,'esto le gustaría recibir a '+(match?match.name:'')),second?h('p',{class:'hint'},'recuerda: de $350 a $850'):null,ul,f);
- }
- if(ph==='env'){
-  const env=h('div',{class:'env'},h('div',{class:'bk'}),h('div',{class:'lt'}),h('div',{class:'fr'}),h('div',{class:'fl'}),h('div',{class:'sl'}));
-  const wrap=h('div',{class:'art',style:'margin-top:46px'},env);
-  env.onclick=()=>{if(env.classList.contains('open'))return;env.classList.add('open');setTimeout(()=>{ph='letter';render()},1300)};
-  return frameX(2,wrap,h('h2',{style:'margin-top:14px'},'tienes un sobre'),h('p',{class:'hint'},'tócalo para abrirlo'));
- }
- if(ph==='editgifts')return rGift(true);
- if(ph==='letter'){
-  const card=h('div',{class:'paper'},h('div',{class:'lb'},'invitación'),h('h2',null,'te esperamos este 24 de diciembre para la fiesta navideña'),h('p',null,'el rango de precios del regalo es de'),h('b',null,'$350 a $850'));
-  const flake=h('button',{class:'flake',title:'cambiar mis regalos',onclick:()=>{ph='editgifts';render()}});
-  flake.innerHTML='<svg viewBox="0 0 100 100" width="44" height="44"><g stroke="currentColor" stroke-width="7" stroke-linecap="round" fill="none"><path d="M50 8V92M14 29L86 71M14 71L86 29"/><path stroke-width="5" d="M42 16l8 8 8-8M42 84l8-8 8 8M10 38l11-1-3-11M90 62l-11 1 3 11M10 62l11 1-3 11M90 38l-11-1 3-11"/></g></svg>';
-  const note=h('div',{class:'fnote'},h('span',null,'¿Quieres cambiar tus regalos? Toca el copo de nieve'),flake);
-  return frameX(4,'',cdEl()||'',card,note,foot(false,()=>{ph='wishes2';render()},'ver regalos'));
- }
+ const f=h('div',{class:'foot'});
+ const chk=h('button',{class:'plus',onclick:async()=>{if(pv)return;chk.textContent='revisando…';await loadPost();render()}},'actualizar');
+ if(!pv)f.append(chk,h('button',{class:'plus',style:'margin:0;border-style:solid;opacity:.7',onclick:()=>go(1)},'editar mis respuestas'));
+ return frame(DONE,cdEl()||'',h('h2',null,'listo'+(first?', '+first:'')+'.'),h('p',{class:'hint big'},'te esperamos el 24 de diciembre para la fiesta navideña.'),h('p',{class:'hint'},doneCount+' de '+TOTAL+' ya terminaron'),f);
 }
 
 /* ---------- admin ---------- */
 async function renderAdmin(){
  theme(2);app.replaceChildren(h('div',{class:'step'},h('h2',null,'cargando…')));
- let rows=[],ros=[],dr=[];
+ let rows=[],ros=[];
  try{rows=await listDocs('players')}catch(e){view='game';isAdmin=false;return render()}
- try{ros=await listDocs('roster');dr=await listDocs('draw')}catch(e){}
+ try{ros=await listDocs('roster')}catch(e){}
  const done=ros.filter(r=>r.d&&r.d.done).length;
  const wrap=h('div',{class:'step'},h('h2',null,done+' completos · '+rows.length+' de '+TOTAL));
- const nm=id=>{const r=ros.find(x=>x.id===id);return r&&r.d.nombre||'?'};
- const bar=h('div',{style:'width:100%;text-align:center'});
- if(!dr.length)bar.append(h('button',{class:'ab',disabled:done<3?'disabled':null,onclick:async()=>{if(await makeDraw(ros))renderAdmin();else alert('Se necesitan al menos 3 personas completas.')}},'hacer sorteo ahora'));
- else{
-  bar.append(h('button',{class:'ab',onclick:async()=>{if(confirm('Se vuelve a sortear y cambian todos los resultados. ¿Seguro?')){await makeDraw(ros);renderAdmin()}}},'rehacer sorteo'));
-  bar.append(h('button',{class:'ab',onclick:()=>{if(!confirm('Esto muestra quién le toca a quién (spoiler). ¿Seguro?'))return;
-   const box=h('div',{class:'pl'},dr.map(x=>h('div',null,nm(x.id)+' → '+nm(dec(x.d.t)))));bar.append(box)}},'ver sorteo (spoiler)'));
- }
- wrap.append(bar);
  await refreshG(true);
  const gb=h('div',{style:'width:100%;margin-bottom:12px'});
  if(G.state){const pre=G.state.i<0;gb.append(h('p',{class:'hint'},pre?'personajes asignados · aún antes de la fiesta':'partida en curso · '+(G.state.i+1)+'/'+EV.length+' · '+EV[G.state.i].ti),h('button',{class:'ab',onclick:async()=>{if(pre){await advance(1)}view='game';render()}},pre?'abrir la fiesta (empezar)':'ir a la partida (director)'),h('button',{class:'ab',onclick:async()=>{if(confirm('Se borra la partida actual.')){await clearGame();G.state=null;G.uidChar={};G.map={};G.acts={};renderAdmin()}}},'terminar partida'))}
@@ -527,7 +450,7 @@ async function renderAdmin(){
  rows.sort((a,b)=>((a.d.reg&&a.d.reg.nombre)||'').localeCompare((b.d.reg&&b.d.reg.nombre)||'')).forEach(({d:r})=>{
   const a=r.ans||{},g=r.reg||{};
   wrap.append(h('div',{class:'pl'},h('b',null,g.nombre||'(sin nombre)'),h('br'),(g.correo||'')+' · '+(g.telefono||''),h('br'),
-   Object.keys(a).map(k=>h('span',{class:'tag'},k+': '+a[k])),h('br'),'regalos: '+(giftsOf(r.regalos).map(x=>x.t+(x.u?' (link)':'')).join(' · ')||'—'),h('br'),r.step>=DONE?'completo':'va en el paso '+r.step));
+   Object.keys(a).map(k=>h('span',{class:'tag'},k+': '+a[k])),h('br'),r.step>=DONE?'completo':'va en el paso '+r.step));
  });
  wrap.append(h('div',{class:'foot',style:'margin-top:10px'},h('button',{class:'plus',onclick:()=>{view='game';render()}},'← volver')));
  app.replaceChildren(wrap);
@@ -750,7 +673,7 @@ const EV=[
 {k:'ending',tm:'12:40 am',ti:'Final: ¿era el asesino?',cond:b=>!b.includes('x')&&!b.includes('e'),th:0,ar:7,f:c=>{const k=CUL(c.st);
  if(c.det&&c.det===k){const m=/«([^»]*)»/.exec(ST[c.st].conf);return{title:'el asesino era '+N(k),body:['La policía llega y se lleva a '+N(k)+'.','Mientras lo arrastran hacia la puerta, '+N(k)+' confiesa gritando: «'+(m?m[1]:ST[c.st].conf)+'»','Caso cerrado.']}}
  return{title:'final abierto',body:[c.det?N(c.det)+' grita que es inocente y que la policía está cometiendo un error mientras se lo llevan.':'La policía se va sin llevarse a nadie.','No se sabe si '+(c.det?N(c.det).split(' ')[0]:'alguien')+' fue el asesino: la noche termina con una duda.'],cards:c.cul?[{l:'solo tú lo sabes',t:'te saliste con la tuya',x:'Pero no confieses por lo que más quieras.',tone:'k'}]:(c.me===c.det?[{l:'solo tú lo sabes',t:'eres inocente',x:'No confieses que no fuiste el asesino.',tone:'k'}]:[])}}},
-{k:'final',tm:'12:35 am',ti:'Puntajes y regalos',th:1,ar:0,cue:'Hora de regalos.',f:c=>({title:'¡feliz navidad!',body:['La noche termina. Estos son los puntos de la familia.','Ahora sí… ¡los regalos!'],cards:scoreCards(c)})}
+{k:'final',tm:'12:35 am',ti:'Puntajes finales',th:1,ar:0,cue:'Fin de la noche.',f:c=>({title:'¡feliz navidad!',body:['La noche termina. Estos son los puntos de la familia.'],cards:scoreCards(c)})}
 ];
 const EVI=k=>EV.findIndex(e=>e.k===k);
 const vis=(i,br)=>!EV[i].cond||EV[i].cond(br);
@@ -1470,11 +1393,10 @@ async function autoLogin(dbx){try{const l=JSON.parse(localStorage.getItem('tg_lo
   uid=acc.id;
   const d=dataOf(await db.doc('data/users/'+uid+'/profile').get());
   if(d&&d.v===3)P=Object.assign(P,d);
-  P.regalos=giftsOf(P.regalos);if(!P.regalos.length)P.regalos=[{t:'',u:''}];
   if(P.step>0&&P.step<DONE){resume=P.step;P.step=0}
   if(!(P.ans&&P.ans.karaoke)&&resume>KIDX)resume=KIDX;
   isAdmin=!!acc.admin;
-  if(P.step>=DONE){await loadPost();ph=match?'ask':'wait'}
+  if(P.step>=DONE)await loadPost();
   try{G.obDone=!!dataOf(await db.doc('data/users/'+uid+'/ob').get())}catch(e){}
   await refreshG(true);
   if(isAdmin&&/tv/i.test(location.hash+location.search)){openTV();gameLoop();return}

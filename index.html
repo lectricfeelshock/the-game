@@ -1439,22 +1439,27 @@ function sbDb(){return{
   const docs=a.filter(x=>!x.path.slice(p.length+1).includes('/')).map(x=>({id:x.path.slice(p.length+1),exists:true,data:()=>x.data}));
   return{docs,forEach:f=>docs.forEach(f)}}})}}
 const slug=n=>n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);
+const FAM=['Fer','Ale','Gera','Yes','Jorge','Dali','Geo','Gerardo'];
+const isAdm=(id,pin)=>id==='fer'&&pin==='1606';
 function loginScreen(dbx){return new Promise(res=>{
  theme(0);
- const nm=h('input',{type:'text',placeholder:'tu nombre',autocomplete:'off'}),pin=h('input',{type:'password',inputmode:'numeric',maxlength:'4',placeholder:'••••',autocomplete:'off',style:'letter-spacing:.5em;text-indent:.5em;margin-top:14px'}),msg=h('div',{class:'err'});
- pin.oninput=()=>{pin.value=pin.value.replace(/\D/g,'').slice(0,4);msg.textContent=''};
- const go=async()=>{const id=slug(nm.value);if(!id){msg.textContent='escribe tu nombre';return}if(pin.value.length!==4){msg.textContent='tu clave son 4 números';return}
-  try{const cur=dataOf(await dbx.doc('accounts/'+id).get());
-   if(pin.value==='1606'&&id!=='fernando'){msg.textContent='esa clave no está disponible';return}
-   if(cur){if(cur.pin!==pin.value){msg.textContent='clave incorrecta';return}}
-   else await dbx.doc('accounts/'+id).set({name:nm.value.trim(),pin:pin.value,at:Date.now()});
-   try{localStorage.setItem('tg_login',JSON.stringify({id,pin:pin.value}))}catch(e){}
-   res({id,admin:id==='fernando'&&pin.value==='1606'})}catch(e){msg.textContent='no hay conexión, intenta otra vez'}};
- const b=h('button',{class:'go wide',onclick:go},'entrar');
- app.replaceChildren(h('div',{class:'step',style:'justify-content:center;text-align:center'},h('h2',null,'The Game'),h('p',{class:'hint'},'escribe tu nombre y una clave de 4 números. si es tu primera vez, se crea tu cuenta; después usa la misma.'),nm,pin,msg,h('div',{class:'foot'},b)));
- pin.onkeydown=nm.onkeydown=e=>{if(e.key==='Enter')go()};
+ const list=()=>{
+  const chips=FAM.map(n=>h('button',{class:'ab',style:'margin:6px;font-size:20px;padding:12px 22px',onclick:()=>pick(n)},n));
+  app.replaceChildren(h('div',{class:'step',style:'justify-content:center;text-align:center'},h('h2',null,'The Game'),h('p',{class:'hint'},'¿quién eres?'),h('div',{style:'display:flex;flex-wrap:wrap;justify-content:center;max-width:420px;margin:0 auto'},...chips)))};
+ const pick=async n=>{const id=slug(n);let cur=null;
+  try{cur=dataOf(await dbx.doc('accounts/'+id).get())}catch(e){app.replaceChildren(h('div',{class:'step',style:'justify-content:center;text-align:center'},h('p',{class:'hint'},'no hay conexión, intenta otra vez'),h('button',{class:'ab',onclick:list},'volver')));return}
+  const pin=h('input',{type:'password',inputmode:'numeric',maxlength:'4',placeholder:'••••',autocomplete:'off',style:'letter-spacing:.5em;text-indent:.5em'}),msg=h('div',{class:'err'});
+  const go=async()=>{const v=pin.value;if(v.length!==4){msg.textContent='son 4 números';return}
+   try{if(cur){if(cur.pin!==v){msg.textContent='clave incorrecta';return}}
+    else{if(v==='1606'&&id!=='fer'){msg.textContent='esa clave no está disponible';return}await dbx.doc('accounts/'+id).set({name:n,pin:v,at:Date.now()})}
+    try{localStorage.setItem('tg_login',JSON.stringify({id,pin:v}))}catch(e){}
+    res({id,admin:isAdm(id,v)})}catch(e){msg.textContent='no hay conexión, intenta otra vez'}};
+  pin.oninput=()=>{pin.value=pin.value.replace(/\D/g,'').slice(0,4);msg.textContent='';if(pin.value.length===4)go()};
+  app.replaceChildren(h('div',{class:'step',style:'justify-content:center;text-align:center'},h('h2',null,n),h('p',{class:'hint'},cur?'escribe tu clave de 4 números':'es tu primera vez: elige una clave de 4 números y no la olvides'),pin,msg,h('div',null,h('button',{class:'ab',onclick:list},'← no soy yo'))));
+  setTimeout(()=>pin.focus(),60)};
+ list();
 })}
-async function autoLogin(dbx){try{const l=JSON.parse(localStorage.getItem('tg_login')||'null');if(!l)return null;const cur=dataOf(await dbx.doc('accounts/'+l.id).get());if(cur&&cur.pin===l.pin)return{id:l.id,admin:l.id==='fernando'&&l.pin==='1606'}}catch(e){}return null}
+async function autoLogin(dbx){try{const l=JSON.parse(localStorage.getItem('tg_login')||'null');if(!l)return null;const cur=dataOf(await dbx.doc('accounts/'+l.id).get());if(cur&&cur.pin===l.pin)return{id:l.id,admin:isAdm(l.id,l.pin)}}catch(e){}return null}
 
 /* ---------- arranque ---------- */
 (async()=>{

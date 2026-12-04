@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="img/icon-192.png"><meta name="theme-color" content="#0a0814"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Game</title>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -1549,6 +1549,7 @@ async function autoLogin(dbx){try{const l=JSON.parse(localStorage.getItem('tg_lo
   render();gameLoop();
  }catch(e){app.replaceChildren(h('div',{class:'step',style:'justify-content:center'},h('h2',null,'no cargó'),h('p',{class:'hint'},'recarga la página.')))}
 })();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>

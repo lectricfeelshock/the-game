@@ -469,7 +469,7 @@ async function renderAdmin(){
  const gb=h('div',{style:'width:100%;margin-bottom:12px'});
  if(G.state){const pre=G.state.i<0;gb.append(h('p',{class:'hint'},pre?'personajes asignados · aún antes de la fiesta':'partida en curso · '+(G.state.i+1)+'/'+EV.length+' · '+EV[G.state.i].ti),h('button',{class:'ab',onclick:async()=>{if(pre){await advance(1)}view='game';render()}},pre?'abrir la fiesta (empezar)':'ir a la partida (director)'),h('button',{class:'ab',onclick:async()=>{if(confirm('Se borra la partida actual.')){await clearGame();G.state=null;G.uidChar={};G.map={};G.acts={};renderAdmin()}}},'terminar partida'))}
  else gb.append(h('button',{class:'ab',onclick:async()=>{if(await startGame()){await refreshG(true);renderAdmin()}}},'asignar personajes'));
- gb.append(h('button',{class:'ab',onclick:openTV},'modo tele (proyectar)'),h('button',{class:'ab',onclick:openSim},'simulador de alertas'),h('button',{class:'ab',onclick:openOb},'cuenta regresiva (vista previa)'),h('button',{class:'ab',onclick:openTest},'partida de prueba (bots)'));
+ gb.append(h('button',{class:'ab',onclick:openTV},'modo tele (proyectar)'),h('button',{class:'ab',onclick:openSim},'simulador de alertas'),h('button',{class:'ab',onclick:openOb},'cuenta regresiva (vista previa)'),h('button',{class:'ab',onclick:()=>openTest()},'partida de prueba (bots)'),h('button',{class:'ab',onclick:()=>openTest(true)},'prueba en vivo (cel + tele)'));
  wrap.append(gb);
  rows.sort((a,b)=>((a.d.reg&&a.d.reg.nombre)||'').localeCompare((b.d.reg&&b.d.reg.nombre)||'')).forEach(({d:r})=>{
   const a=r.ans||{},g=r.reg||{};
@@ -1342,7 +1342,7 @@ function openOb(){OB.step=0;OB.list=false;OB.fold=false;HM.sub='';view='ob';rend
 
 
 /* ---- partida de prueba: todos bots, tú eres el director ---- */
-const TST={on:false,real:null,view:'mauricio',killer:'',ce:'',truth:false,sui:false,last:''};
+const TST={on:false,live:false,real:null,view:'mauricio',killer:'',ce:'',truth:false,sui:false,last:''};
 function memDb(){
  const st={};
  const mk=p=>({async get(){const v=st[p];return{exists:v!==undefined,data:()=>v}},async set(d){st[p]=JSON.parse(JSON.stringify(d))},async delete(){delete st[p]}});
@@ -1351,20 +1351,22 @@ function memDb(){
 const tuid=ch=>'bot_'+ch;
 async function startTest(){
  if(!TST.on){TST.real={db,uid,isAdmin,view};TST.on=true}
- db=memDb();isAdmin=true;view='game';
+ const base=TST.real.db;isAdmin=true;view='game';
+ if(TST.live){db=pfxDb(base,'test/');for(const c of ['acts','roles','roster']){const q=await db.collection(c).get();for(const d of q.docs)await db.doc(c+'/'+d.id).delete()}await db.doc('game/state').delete()}else db=memDb();
  const chars=CHIDS.slice();
- for(const ch of chars){await db.doc('roster/'+tuid(ch)).set({nombre:FAKE[ch],done:true});await db.doc('roles/'+tuid(ch)).set({c:enc(ch)})}
+ for(const ch of chars){if(TST.live&&ch===TST.view)continue;await db.doc('roster/'+tuid(ch)).set({nombre:FAKE[ch],done:true});await db.doc('roles/'+tuid(ch)).set({c:enc(ch)})}
+ if(TST.live){await db.doc('roster/'+TST.real.uid).set({nombre:FAKE[TST.view],done:true});await db.doc('roles/'+TST.real.uid).set({c:enc(TST.view)})}
  const kc=TST.killer||chars[Math.floor(Math.random()*chars.length)],st=+Object.keys(ST).find(k=>ST[k].cul===kc);
  const inn=chars.filter(x=>x!==kc),w=inn[Math.floor(Math.random()*inn.length)];
  const ce=kc==='valentina'?false:(TST.ce===''?Math.random()<.35:TST.ce==='1');
  await db.doc('game/state').set(newState(st,w,buildTrivia(chars),ce,-1));
  OB.step=0;OB.list=false;OB.fold=false;G.obDone=false;
  G.state=null;G.map={};G.uidChar={};G.names={};G.acts={};G.rolesFor=0;
- uid=tuid(TST.view);
+ uid=TST.live?TST.real.uid:tuid(TST.view);
  await refreshG(true);render();
 }
 async function exitTest(){
- const r=TST.real;TST.on=false;TST.real=null;
+ const r=TST.real;TST.on=false;TST.live=false;TST.real=null;
  if(r){db=r.db;uid=r.uid;isAdmin=r.isAdmin;view=r.view==='game'?'admin':r.view}
  G.state=null;G.map={};G.uidChar={};G.names={};G.acts={};G.rolesFor=0;
  document.querySelectorAll('.tstbar,.dbar,.dpan,.dbub,.blk').forEach(x=>x.remove());
@@ -1415,7 +1417,7 @@ function tstBar(){
  if(TST.truth){const t=tstTruth();if(t)bar.append(h('div',{class:'tsttruth'},t.map(([a,b])=>h('div',null,h('b',null,a+': '),b))))}
  document.body.append(bar);
 }
-async function openTest(){const pk=a=>a[Math.floor(Math.random()*a.length)];const me=pk(CHIDS.filter(x=>x!=='sofia'));TST.view=me;TST.killer=pk(CHIDS.filter(x=>x!==me));TST.ce='';TST.truth=false;TST.sui=false;
+async function openTest(live){TST.live=live===true;const pk=a=>a[Math.floor(Math.random()*a.length)];const me=pk(CHIDS.filter(x=>x!=='sofia'));TST.view=me;TST.killer=pk(CHIDS.filter(x=>x!==me));TST.ce='';TST.truth=false;TST.sui=false;
  try{await startTest()}catch(e){const m=h('div',{style:'position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#7a1020;color:#fff;padding:10px;border-radius:8px;font-size:12px'},'error en la prueba: '+(e&&e.message||e));document.body.append(m);setTimeout(()=>m.remove(),9000)}}
 
 /* ---- modo tele (proyector, sin personaje) ---- */
@@ -1506,6 +1508,7 @@ function sbDb(){return{
  collection:p=>({get:async()=>{const a=await sbRq('GET','?path=like.'+encodeURIComponent(p+'/*')+'&select=path,data');
   const docs=a.filter(x=>!x.path.slice(p.length+1).includes('/')).map(x=>({id:x.path.slice(p.length+1),exists:true,data:()=>x.data}));
   return{docs,forEach:f=>docs.forEach(f)}}})}}
+function pfxDb(b,x){return{doc:p=>b.doc(x+p),collection:p=>b.collection(x+p)}}
 const slug=n=>n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);
 const FAM=['Fer','Ale','Gera','Yes','Jorge','Dali','Geo','Gerardo'];
 const isAdm=(id,pin)=>id==='fer'&&pin==='1606';
@@ -1543,6 +1546,7 @@ async function autoLogin(dbx){try{const l=JSON.parse(localStorage.getItem('tg_lo
   isAdmin=!!acc.admin;
   if(P.step>=DONE)await loadPost();
   try{G.obDone=!!dataOf(await db.doc('data/users/'+uid+'/ob').get())}catch(e){}
+  if(isAdmin&&/prueba/i.test(location.search+location.hash)){db=pfxDb(db,'test/');TST.live=true}
   await refreshG(true);
   if(isAdmin&&/tv/i.test(location.hash+location.search)){openTV();gameLoop();return}
   if(isAdmin&&/bots/i.test(location.hash+location.search)){gameLoop();openTest();return}

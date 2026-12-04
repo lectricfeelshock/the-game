@@ -1363,7 +1363,9 @@ async function startTest(){
  OB.step=0;OB.list=false;OB.fold=false;G.obDone=false;
  G.state=null;G.map={};G.uidChar={};G.names={};G.acts={};G.rolesFor=0;
  uid=TST.live?TST.real.uid:tuid(TST.view);
- await refreshG(true);render();
+ await refreshG(true);
+ if(TST.live)await advX(1);
+ render();
 }
 async function exitTest(){
  const r=TST.real;TST.on=false;TST.live=false;TST.real=null;

@@ -248,26 +248,26 @@ const S=[
 ];
 const DONE=S.length-1,TOTAL=8,KIDX=S.findIndex(x=>x.k==='karaoke');
 const THEMES=[
- {img:'bg/verdea.jpg',bg:'#030d0f',fg:'#eafff6',ac:'#ffc94a'},
- {img:'bg/fuegoa.jpg',bg:'#270c02',fg:'#fff0dc',ac:'#ffb347'},
- {img:'bg/marinoa.jpg',bg:'#1a1710',fg:'#eafff6',ac:'#ffc94a'},
- {img:'bg/corala.jpg',bg:'#1e1116',fg:'#fff0dc',ac:'#ffb347'},
- {img:'bg/ambara.jpg',bg:'#10150a',fg:'#eafff6',ac:'#ffc94a'},
- {img:'bg/aurorab.jpg',bg:'#222414',fg:'#fff0dc',ac:'#ffb347'},
- {img:'bg/verdeb.jpg',bg:'#050811',fg:'#eafff6',ac:'#ffc94a'},
- {img:'bg/coralb.jpg',bg:'#1e1314',fg:'#fff0dc',ac:'#ffb347'},
- {img:'bg/marinob.jpg',bg:'#1b130f',fg:'#eafff6',ac:'#ffc94a'},
- {img:'bg/fuegob.jpg',bg:'#280308',fg:'#fff0dc',ac:'#ffb347'},
- {img:'bg/ambarb.jpg',bg:'#121005',fg:'#fff0dc',ac:'#ffb347'},
- {img:'bg/auroraa.jpg',bg:'#261e12',fg:'#fff0dc',ac:'#ffb347'}
+ {img:'bg/verdea.webp',bg:'#030d0f',fg:'#eafff6',ac:'#ffc94a'},
+ {img:'bg/fuegoa.webp',bg:'#270c02',fg:'#fff0dc',ac:'#ffb347'},
+ {img:'bg/marinoa.webp',bg:'#1a1710',fg:'#eafff6',ac:'#ffc94a'},
+ {img:'bg/corala.webp',bg:'#1e1116',fg:'#fff0dc',ac:'#ffb347'},
+ {img:'bg/ambara.webp',bg:'#10150a',fg:'#eafff6',ac:'#ffc94a'},
+ {img:'bg/aurorab.webp',bg:'#222414',fg:'#fff0dc',ac:'#ffb347'},
+ {img:'bg/verdeb.webp',bg:'#050811',fg:'#eafff6',ac:'#ffc94a'},
+ {img:'bg/coralb.webp',bg:'#1e1314',fg:'#fff0dc',ac:'#ffb347'},
+ {img:'bg/marinob.webp',bg:'#1b130f',fg:'#eafff6',ac:'#ffc94a'},
+ {img:'bg/fuegob.webp',bg:'#280308',fg:'#fff0dc',ac:'#ffb347'},
+ {img:'bg/ambarb.webp',bg:'#121005',fg:'#fff0dc',ac:'#ffb347'},
+ {img:'bg/auroraa.webp',bg:'#261e12',fg:'#fff0dc',ac:'#ffb347'}
 ];
 /* historia: más oscuras y cálidas (ventanas iluminadas de noche) */
 const STHEMES=[
- {img:'bg/fuegoa.jpg',bg:'#270c02',fg:'#fff0dc',ac:'#ffb347'},
- {img:'bg/auroraa.jpg',bg:'#261e12',fg:'#fff0dc',ac:'#ffb347'},
- {img:'bg/fuegob.jpg',bg:'#280308',fg:'#fff0dc',ac:'#ffb347'},
- {img:'bg/aurorab.jpg',bg:'#222414',fg:'#fff0dc',ac:'#ffb347'},
- {img:'bg/marinoa.jpg',bg:'#1a1710',fg:'#eafff6',ac:'#ffc94a'}
+ {img:'bg/fuegoa.webp',bg:'#270c02',fg:'#fff0dc',ac:'#ffb347'},
+ {img:'bg/auroraa.webp',bg:'#261e12',fg:'#fff0dc',ac:'#ffb347'},
+ {img:'bg/fuegob.webp',bg:'#280308',fg:'#fff0dc',ac:'#ffb347'},
+ {img:'bg/aurorab.webp',bg:'#222414',fg:'#fff0dc',ac:'#ffb347'},
+ {img:'bg/marinoa.webp',bg:'#1a1710',fg:'#eafff6',ac:'#ffc94a'}
 ];
 let storyMode=false;
 
@@ -948,8 +948,8 @@ function showEvent(ev,c){
 /* ---------- juego 4: monedas ---------- */
 const CW=1600,CHH=900,CTIME=90;
 const COINS=[
- {src:'img/monedas1.jpg',c:[[.1266,.623],[.2708,.588],[.0397,.660],[.2116,.924],[.465,.328],[.749,.287],[.868,.551],[.861,.841]]},
- {src:'img/monedas2.jpg',c:[[.1705,.2725],[.0592,.4463],[.1859,.5015],[.5505,.3906],[.451,.4229],[.7193,.291],[.849,.436],[.9033,.4448],[.490,.5176],[.165,.5874],[.1395,.712],[.3476,.700],[.6535,.8833],[.8449,.604],[.9457,.5806],[.971,.589]]}
+ {src:'img/monedas1.webp',c:[[.1266,.623],[.2708,.588],[.0397,.660],[.2116,.924],[.465,.328],[.749,.287],[.868,.551],[.861,.841]]},
+ {src:'img/monedas2.webp',c:[[.1705,.2725],[.0592,.4463],[.1859,.5015],[.5505,.3906],[.451,.4229],[.7193,.291],[.849,.436],[.9033,.4448],[.490,.5176],[.165,.5874],[.1395,.712],[.3476,.700],[.6535,.8833],[.8449,.604],[.9457,.5806],[.971,.589]]}
 ];
 const coinRem=ct=>Math.max(0,Math.min(CTIME,CTIME-(Date.now()-ct)/1000));
 const fmtT=r=>{r=Math.ceil(r);return Math.floor(r/60)+':'+String(r%60).padStart(2,'0')};

@@ -178,9 +178,9 @@ h1,h2,.name{text-shadow:0 2px 14px rgba(0,0,0,.35)}
 @keyframes breathe{0%,100%{opacity:.4;scale:.92}50%{opacity:.7;scale:1.08}}
 #bgl i{animation:drift 26s ease-in-out infinite alternate;transform-origin:50% 50%;will-change:transform,opacity;backface-visibility:hidden}
 #bgl i:nth-child(2){animation-duration:32s;animation-direction:alternate-reverse}
-@keyframes drift{0%{transform:translate3d(-3%,-2%,0) scale(1.22)}50%{transform:translate3d(3%,2%,0) scale(1.32)}100%{transform:translate3d(-2%,3%,0) scale(1.24)}}
+@keyframes drift{0%{transform:translate3d(-3%,0,0) scale(1.15)}50%{transform:translate3d(3%,0,0) scale(1.15)}100%{transform:translate3d(-2%,0,0) scale(1.15)}}
 #bgl::before{content:"";position:absolute;z-index:1;inset:-20%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle at 30% 30%,color-mix(in srgb,var(--ac) 55%,transparent) 0%,transparent 38%);animation:roam 20s ease-in-out infinite alternate}
-@keyframes roam{0%{transform:translate(-18%,-10%) scale(1)}50%{transform:translate(22%,18%) scale(1.25)}100%{transform:translate(0,38%) scale(.9)}}
+@keyframes roam{0%{transform:translate(-18%,0) scale(1)}50%{transform:translate(22%,0) scale(1.25)}100%{transform:translate(0,0) scale(.9)}}
 #bgl::after{z-index:2}
 @media (prefers-reduced-motion:reduce){#bgl i,#bgl::before,.sprite,.shine,.sg{animation:none}}
 .blo{display:flex;flex-direction:column;gap:10px;width:82%;max-width:340px;margin-top:20px}.blo .blb{position:static;width:100%}

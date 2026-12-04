@@ -1035,7 +1035,7 @@ function renderOb(c){
  if(s===SEC){
   const rv=(d,n)=>{n.classList.add('rv');n.style.animationDelay=d+'s';return n};
   const k=[rv(0,h('div',{class:'ccard k'},h('div',{class:'cl'},'tu secreto'),h('div',{class:'ct'},m.sec))),rv(1.8,h('p',{class:'hint big'},m.por)),
-   rv(3.4,c.cul?h('h2',{style:'color:#ff7a59'},'El 24 acabarás con Don Aurelio'):h('h2',null,'No tienes muchas ganas de ir a la fiesta'))];
+   rv(3.4,c.cul?h('h2',{style:'color:#ff7a59'},c.me==='valentina'?'El 24 hablarás seriamente con Don Aurelio':'El 24 acabarás con Don Aurelio'):h('h2',null,'No tienes muchas ganas de ir a la fiesta'))];
   const f=rv(5,h('div',{class:'foot'},h('button',{class:'plus',style:'margin:0;border-style:solid',onclick:()=>{OB.step=LST;c.redraw()}},'Conoce a los demás personajes')));
   return frameX(3,'',...k,f);
  }

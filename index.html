@@ -617,22 +617,14 @@ const cdTxt=d=>d<=0?'hoy es la fiesta':d===1?'falta 1 día':'faltan '+d+' días'
 function recapScreen(c){
  const me=c.me;
  if(!me||!CH[me])return{title:'recap',body:['Cada quien ve en su celular dónde ganó puntos y dónde se equivocó.'],cards:scoreCards(c)};
- const k=CUL(c.st),pts=(c.pts||{})[me]||0,mis=(c.mis||{})[me]||0,cards=[];
+ const pts=(c.pts||{})[me]||0,mis=(c.mis||{})[me]||0,cards=[];
  cards.push({l:'tus puntos',t:pts+(pts===1||pts===-1?' punto':' puntos'),x:'Esto sumaste en toda la noche.'});
  cards.push(mis?{l:'la maleta',t:'te equivocaste '+mis+(mis===1?' vez':' veces'),x:'−'+mis+(mis===1?' punto':' puntos')}:{l:'la maleta',t:'cero errores',x:'No perdiste puntos aquí.'});
- const ri=(c.rk||[]).findIndex(x=>x.c===me);
- cards.push(ri>=0?{l:'el karaoke',t:'quedaste en el lugar '+(ri+1),x:'+'+[3,2,1][ri]+(ri===2?' punto':' puntos')}:{l:'el karaoke',t:'fuera del podio',x:'−1 punto'});
+ const ri=(c.rk||[]).findIndex(x=>x.c===me),av=(c.ra||{})[me],avT=av!==undefined?'tu promedio: '+av+' ★':'';
+ cards.push(ri>=0?{l:'el karaoke',t:avT||'quedaste en el lugar '+(ri+1),x:'Lugar '+(ri+1)+' · +'+[3,2,1][ri]+(ri===2?' punto':' puntos')}:{l:'el karaoke',t:avT||'fuera del podio',x:'Fuera del podio · −1 punto'});
  (c.qs||[]).forEach((q,qi)=>{if(q.to!==me)return;const a=c.tv&&c.tv[qi],right=+dec(q.a);
   cards.push({l:'trivia',t:q.q,x:a===right?'✓ acertaste: '+q.o[right]+' (+5)':(a===undefined?'No respondiste. Era: '+q.o[right]:'✗ elegiste «'+q.o[a]+'». Era: '+q.o[right])})});
- const fl=c.fl||'';
- if(fl.includes('x'))cards.push({l:'el misterio',t:'el asesino era '+N(k),x:'La familia decidió que no hubo asesinato, y se equivocó.'});
- else{
-  const rs=[c.v1,c.v2,c.v3].filter(Boolean);
-  const line=rs.map((v,i)=>'ronda '+(i+1)+': '+N(v).split(' ')[0]+(v===k?' ✓':' ✗')).join(' · ');
-  cards.push({l:'el misterio',t:'el asesino era '+N(k),x:(line?'La familia señaló a… '+line:'La familia no llegó a señalar a nadie.')+(fl.includes('e')?'. Escapó entre la nevada.':'')});
- }
- if(c.cul)cards.push({l:'solo tú lo sabías',t:'tú fuiste el asesino',x:'Nadie lo supo hasta ahora.',tone:'k'});
- return{title:'tu recap',body:['Así te fue, '+N(me).split(' ')[0]+'. Aquí ves dónde ganaste puntos y dónde te equivocaste.'],cards};
+ return{title:'tu recap',body:['Así te fue, '+N(me).split(' ')[0]+'. Aquí ves tus puntos y dónde te equivocaste.'],cards};
 }
 const scoreCards=c=>{const p=c.pts||{};return CHIDS.map(x=>[x,p[x]||0]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([x,v],i)=>({l:(i+1)+'° lugar',t:N(x),x:v+' puntos'+(c.nm&&c.nm(x)?' · '+c.nm(x):'')}))};
 const EV=[
@@ -1012,7 +1004,7 @@ function chkState(){
  return{cur:null,res:'n',by:''};
 }
 function stateCtx(s){
- return{fl:flagsOf(s),ce:!!s.ce,v1:s.v1||'',v2:s.v2||'',v3:s.v3||'',lis:s.lis||'',fnd:s.fnd||'',esc:!!s.esc,to:s.to||[],ti:s.ti||0,ko:s.ko||[],top3:s.top3||[],det:s.det||'',mis:s.mis||{}};
+ return{fl:flagsOf(s),ce:!!s.ce,v1:s.v1||'',v2:s.v2||'',v3:s.v3||'',lis:s.lis||'',fnd:s.fnd||'',esc:!!s.esc,to:s.to||[],ti:s.ti||0,ko:s.ko||[],top3:s.top3||[],det:s.det||'',mis:s.mis||{},ra:s.ra||{}};
 }
 function liveCtx(){
  const s=G.state,st=+dec(s.s),me=G.uidChar[uid],dead=s.dead||[],ev=EV[s.i];
@@ -1080,7 +1072,7 @@ async function advance(delta){
    Object.keys(G.acts).forEach(uu=>{const a=G.acts[uu].rt;if(a&&a.e===ri&&a.v)Object.keys(a.v).forEach(ch=>{sum[ch]=(sum[ch]||0)+a.v[ch];cnt[ch]=(cnt[ch]||0)+1})});
    const rk=Object.keys(sum).map(ch=>({c:ch,avg:Math.round(sum[ch]/cnt[ch]*10)/10})).sort((a,b)=>b.avg-a.avg),bonus=[3,2,1];
    CHIDS.forEach(ch=>{const i=rk.findIndex(x=>x.c===ch);pts[ch]=(pts[ch]||0)+(i>=0&&i<3?bonus[i]:-1)});
-   u.rk=rk.slice(0,3);u.pts=pts;
+   u.rk=rk.slice(0,3);u.ra=Object.fromEntries(rk.map(x=>[x.c,x.avg]));u.pts=pts;
   }
   if(cur.k==='g3q'){
    const pts=Object.assign({},u.pts||s.pts||{});

@@ -1406,7 +1406,7 @@ function tstBar(){
  if(TST.truth){const t=tstTruth();if(t)bar.append(h('div',{class:'tsttruth'},t.map(([a,b])=>h('div',null,h('b',null,a+': '),b))))}
  document.body.append(bar);
 }
-async function openTest(live){TST.live=live===true;const pk=a=>a[Math.floor(Math.random()*a.length)];const me=pk(CHIDS.filter(x=>x!=='sofia'));TST.view=me;TST.killer=pk(CHIDS.filter(x=>x!==me));TST.ce='';TST.truth=false;TST.sui=false;
+async function openTest(live){TST.live=live===true;const pk=a=>a[Math.floor(Math.random()*a.length)];const me=pk(CHIDS.filter(x=>x!=='sofia'));TST.view=me;TST.killer=pk(CHIDS);TST.ce='';TST.truth=false;TST.sui=false;
  try{await startTest()}catch(e){const m=h('div',{style:'position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#7a1020;color:#fff;padding:10px;border-radius:8px;font-size:12px'},'error en la prueba: '+(e&&e.message||e));document.body.append(m);setTimeout(()=>m.remove(),9000)}}
 
 /* ---- modo tele (proyector, sin personaje) ---- */

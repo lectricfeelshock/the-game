@@ -783,7 +783,7 @@ function pickList(c,onPick,label){
 }
 function argBtn(c,t){
  t=t||1;
- const wrap=h('div',{style:'width:100%;margin-bottom:10px'}),panel=h('div',{style:'display:none;margin-top:8px'}),p=c.pts||{};
+ const wrap=h('div',{class:'argw',style:'width:100%;margin-bottom:10px'}),panel=h('div',{style:'display:none;margin-top:8px'}),p=c.pts||{};
  const cand=(c.alive||[]).filter(x=>x!==c.me&&CH[x]).sort((a,b)=>(p[a]||0)-(p[b]||0));
  const pick=(c.cul?cand.slice().reverse():cand).slice(0,3);
  const sd=(s=>{let n=0;for(const ch of s)n=(n*31+ch.charCodeAt(0))>>>0;return n})(String(c.me)+String(c.st));
@@ -929,10 +929,11 @@ function showEvent(ev,c){
  }
  const kids=[h('div',{class:'atag'},h('i'),'nueva alerta'),h('h2',null,o.title)];
  (o.body||[]).forEach(p=>kids.push(h('p',{class:'hint big'},p)));
- const cards=(o.cards||[]).slice();
- if(c.dead.includes(c.me)&&ev.k!=='killres1'&&EVI(ev.k)>EVI('killres1'))cards.push({l:'fantasma',t:'ya no votas, pero sigues en la historia'});
+ const gh=c.dead.includes(c.me)&&ev.k!=='killres1'&&EVI(ev.k)>EVI('killres1');
+ const cards=gh?[]:(o.cards||[]).slice();
+ if(gh)cards.push({l:'fantasma',t:'ya no votas, pero sigues en la historia'});
  cards.forEach(x=>kids.push(cardEl(x)));
- if(o.ui)kids.push(o.ui);
+ if(o.ui&&!(gh&&o.ui.classList&&o.ui.classList.contains('argw')))kids.push(o.ui);
  frameX(ev.th,artEl(ev.ar),...kids);
 }
 
@@ -1482,7 +1483,7 @@ function renderTV0(){
    wrap.append(im,txt)}
   else wrap.append(art,txt);
   const foot=[];
-  const sh=[];if(s&&s.i>=EVI('body2')&&s.v2)sh.push(vn(s.v2));if(s&&s.i>=EVI('light2')&&s.v1&&!s.nq)sh.push(vn(s.v1));if(s&&s.i>=EVI('light2')&&s.v3)sh.push(vn(s.v3));if(sh.length)foot.push('asesinados: '+sh.join(', '));
+  const sh=[];if(s&&s.i>=EVI('body2')&&s.v2)sh.push(vn(s.v2));if(s&&s.i>=EVI('light2')&&s.v1&&s.v1!=='chelo')sh.push(vn(s.v1));if(s&&s.i>=EVI('light2')&&s.v3)sh.push(vn(s.v3));if(sh.length)foot.push('Fuera de juego: '+sh.join(', '));
   const p=(s&&s.pts)||{},top=CHIDS.map(x=>[x,p[x]||0]).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]!==0).slice(0,3);
   if(top.length)foot.push('puntos: '+top.map(([x,v],i)=>(i+1)+'. '+N(x).split(' ')[0]+' '+v).join(' · '));
   if(foot.length)wrap.append(h('div',{class:'tvfoot'},foot.join('     ')));

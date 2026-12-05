@@ -102,6 +102,7 @@ h1{cursor:default}
 .cd{display:inline-block;border:2px solid var(--fg);border-radius:20px;padding:4px 16px;font:700 14px "DM Sans";margin:0 0 14px;letter-spacing:.04em}
 .atag{display:inline-flex;align-items:center;gap:8px;font:700 12px "DM Sans";letter-spacing:.3em;text-transform:uppercase;opacity:.8;margin:0 0 12px}
 .atag i{width:9px;height:9px;border-radius:50%;background:#e5322d;animation:tw 1.2s infinite}
+@keyframes bellr{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(14deg)}20%{transform:rotate(-12deg)}30%{transform:rotate(9deg)}40%{transform:rotate(-6deg)}50%{transform:rotate(3deg)}}
 .ccard.arg.r1{border-color:#8fd18f;background:rgba(70,150,80,.55)}
 .ccard.arg.r2{border-color:#f0dc5a;background:rgba(215,185,30,.50)}
 .ccard.arg.r3{border-color:#ffa04d;background:rgba(235,100,20,.60)}
@@ -415,7 +416,7 @@ function render(){
  if(view==='sim')return renderSim();
  if(view==='ob')return renderObPrev();
  if(view==='admin')return renderAdmin();
- if(!pv&&G.state&&G.uidChar[uid]){if(G.state.i>=0)return rGame();if(daysLeft()<=10||TST.on)return rPre()}
+ if(!pv&&G.state&&G.uidChar[uid]){if(G.state.i>=0)return rGame();if(daysLeft()<=14||TST.on)return rPre()}
  const s=S[P.step];
  if(s.t==='intro')return rIntro();
  if(s.t==='reg')return rInput(s,P.reg);
@@ -467,7 +468,28 @@ function rPost(){
  const f=h('div',{class:'foot'});
  const chk=h('button',{class:'plus',onclick:async()=>{if(pv)return;chk.textContent='revisando…';await loadPost();render()}},'actualizar');
  if(!pv)f.append(chk,h('button',{class:'plus',style:'margin:0;border-style:solid;opacity:.7',onclick:()=>go(1)},'editar mis respuestas'));
+ if(!pv&&doneCount>=TOTAL)return rBell(first,f);
  return frame(DONE,cdEl()||'',h('h2',null,'listo'+(first?', '+first:'')+'.'),h('p',{class:'hint big'},'te esperamos el 24 de diciembre para la fiesta navideña.'),h('p',{class:'hint'},doneCount+' de '+TOTAL+' ya terminaron'),f);
+}
+/* ---------- campana: activar alertas (cuando los 8 ya terminaron) ---------- */
+function rBell(first,f){
+ const supp='Notification' in window;
+ const st=h('p',{class:'hint'},'');
+ const on=()=>supp&&Notification.permission==='granted';
+ const bell=h('div',{style:'font-size:84px;line-height:1;margin:6px 0 2px;animation:bellr 1.6s ease-in-out infinite;transform-origin:50% 8%'},'🔔');
+ const btn=h('button',{class:'opt on',style:'margin-top:10px',onclick:async()=>{
+  if(!supp){st.textContent='Este navegador no permite notificaciones. En iPhone, instala la app en la pantalla de inicio y vuelve a abrirla.';return}
+  btn.disabled=true;btn.textContent='…';
+  let r='default';try{r=await Notification.requestPermission()}catch(e){}
+  if(r==='granted'){
+   try{db.doc('data/users/'+uid+'/alerts').set({on:1,t:Date.now()})}catch(e){}
+   try{const reg=await navigator.serviceWorker.ready;reg.showNotification('The Game',{body:'Alertas activadas. Te avisaremos cuando empiece la noche.',icon:'img/icon-192.png',vibrate:[200,100,200]})}catch(e){}
+   render();
+  }else{btn.disabled=false;btn.textContent='activar alertas';st.textContent='No se activaron. Puedes permitirlas desde los ajustes del navegador.'}
+ }},'activar alertas');
+ if(on()){btn.textContent='alertas activadas ✓';btn.disabled=true;st.textContent='Te avisaremos cuando empiece la noche.'}
+ else if(supp&&Notification.permission==='denied')st.textContent='Las alertas están bloqueadas. Puedes permitirlas desde los ajustes del navegador.';
+ return frame(DONE,cdEl()||'',bell,h('h2',null,'ya estamos todos'+(first?', '+first:'')+'.'),h('p',{class:'hint big'},'Activa las alertas para enterarte de lo que pase la noche del 24.'),btn,st,f);
 }
 
 /* ---------- admin ---------- */
@@ -1074,7 +1096,7 @@ function rHome(c){
  const tile=(k,t,sub)=>{const b=h('button',{class:'tile',onclick:()=>{HM.sub=sub;c.redraw()}});b.innerHTML=ICON[k]+'<span>'+t+'</span>';return b};
  return frameX(2,'',cdEl(c.days)||'',h('h1',{style:'font-size:46px;margin:6px 0 24px'},'the',h('br'),'game'),h('div',{class:'tiles'},tile('env','Invitación de Don Aurelio','inv'),tile('me','Quién soy','me'),tile('fam','La familia','fam')));
 }
-const cdEl=d=>{d=d===undefined?daysLeft():d;if(d<0||d>10)return null;return h('div',{class:'cd'},cdTxt(d))};
+const cdEl=d=>{d=d===undefined?daysLeft():d;if(d<0||d>14)return null;return h('div',{class:'cd'},cdTxt(d))};
 function daysLeft(){const n=new Date(),a=new Date(n.getFullYear(),n.getMonth(),n.getDate()),t=new Date(n.getFullYear(),11,24);return Math.round((t-a)/864e5)}
 
 /* ---- estado en vivo ---- */

@@ -407,6 +407,7 @@ function snowUpd(){let e=document.getElementById('snowadm');const on=isAdmin&&![
  e.addEventListener('pointerup',()=>{const n=Date.now();if(n-snowT<500){snowT=0;pv=false;view='admin';render()}else snowT=n});
  document.body.append(e)}
 function render(){
+ if(!window._ps){window._ps=1;setTimeout(()=>{try{pushSub()}catch(e){}},2500)}
  storyMode=false;setTimeout(snowUpd,0);
  {const ce=G.state&&G.state.i>=0?EV[G.state.i]:null;if(!(ce&&ce.ty==='coin'&&view==='game'))coinClose()}
  document.querySelectorAll('.blk,.dbar,.dpan,.dbub,.simhead,.simbar').forEach(x=>x.remove());
@@ -472,6 +473,18 @@ function rPost(){
  return frame(DONE,cdEl()||'',h('h2',null,'listo'+(first?', '+first:'')+'.'),h('p',{class:'hint big'},'te esperamos el 24 de diciembre para la fiesta navideña.'),h('p',{class:'hint'},doneCount+' de '+TOTAL+' ya terminaron'),f);
 }
 /* ---------- campana: activar alertas (cuando los 8 ya terminaron) ---------- */
+const VAPID_PUB='BB44HZt5cupOwKh6kyoAQqM2HzL3oZFF48niRCwsd0vHzH93J02N5bCOGCi3kh1SWsdkkjRgW7R6GHBCNhaiz90';
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b);return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
+async function pushSub(){
+ try{
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)||Notification.permission!=='granted'||!uid||TST.on||TST.live)return false;
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});
+  await db.doc('data/users/'+uid+'/push').set({sub:sub.toJSON(),t:Date.now()});
+  return true;
+ }catch(e){return false}
+}
 function rBell(first,f){
  const supp='Notification' in window;
  const st=h('p',{class:'hint'},'');
@@ -483,11 +496,12 @@ function rBell(first,f){
   let r='default';try{r=await Notification.requestPermission()}catch(e){}
   if(r==='granted'){
    try{db.doc('data/users/'+uid+'/alerts').set({on:1,t:Date.now()})}catch(e){}
+   await pushSub();
    try{const reg=await navigator.serviceWorker.ready;reg.showNotification('The Game',{body:'Alertas activadas. Te avisaremos cuando empiece la noche.',icon:'img/icon-192.png',vibrate:[200,100,200]})}catch(e){}
    render();
   }else{btn.disabled=false;btn.textContent='activar alertas';st.textContent='No se activaron. Puedes permitirlas desde los ajustes del navegador.'}
  }},'activar alertas');
- if(on()){btn.textContent='alertas activadas ✓';btn.disabled=true;st.textContent='Te avisaremos cuando empiece la noche.'}
+ if(on()){pushSub();btn.textContent='alertas activadas ✓';btn.disabled=true;st.textContent='Te avisaremos cuando empiece la noche.'}
  else if(supp&&Notification.permission==='denied')st.textContent='Las alertas están bloqueadas. Puedes permitirlas desde los ajustes del navegador.';
  return frame(DONE,cdEl()||'',bell,h('h2',null,'ya estamos todos'+(first?', '+first:'')+'.'),h('p',{class:'hint big'},'Activa las alertas para enterarte de lo que pase la noche del 24.'),btn,st,f);
 }
@@ -1583,7 +1597,7 @@ async function autoLogin(dbx){try{const l=JSON.parse(localStorage.getItem('tg_lo
   render();gameLoop();
  }catch(e){app.replaceChildren(h('div',{class:'step',style:'justify-content:center'},h('h2',null,'no cargó'),h('p',{class:'hint'},'recarga la página.')))}
 })();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>setTimeout(pushSub,4000)).catch(()=>{});
 </script>
 </body>
 </html>

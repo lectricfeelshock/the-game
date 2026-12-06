@@ -655,7 +655,7 @@ function recapItems(c){
  const vrnd=(key,nm,n)=>{const vd=c.vd&&c.vd[key];if(!vd)return;const mine=vd[me],rec=Object.keys(vd).filter(x=>vd[x]===me).map(F),pl=by('votación '+n+':')[0];
   it.push({l:nm,t:(mine?'Votaste por '+F(mine):'No votaste')+' · Votaron por ti: '+Q(rec),x:pl?pl.w.replace('votación '+n+': ','')[0].toUpperCase()+pl.w.replace('votación '+n+': ','').slice(1)+' · '+sg(pl.d):(key==='v4res'&&c.det===me?'Fuiste el más votado: te detuvieron.':'')})};
  vrnd(rd[0][0],rd[0][1],rd[0][2]);
- if(c.hdd)it.push({l:'tu decisión',t:c.hdd==='hide'?'Te escondiste: no quisiste ser víctima':'Decidiste ayudar a averiguar qué pasó',x:c.hdd==='hide'?'−8 puntos':''});
+ if(c.hdd&&me==='ernesto')it.push({l:'tu decisión',t:c.hdd==='hide'?'Te escondiste: no quisiste ser víctima':'Decidiste ayudar a averiguar qué pasó',x:c.hdd==='hide'?'−8 puntos':''});
  by('asesino: víctima').forEach(e=>it.push({l:'como asesino',t:e.w.replace('asesino: ','').replace('víctima','Víctima:'),x:sg(e.d)}));
  by('sobreviviste a la primera').forEach(e=>it.push({l:'primera ronda de asesinatos',t:'Sobreviviste',x:sg(e.d)}));
  L.filter(x=>x.w==='te asesinaron').forEach(e=>it.push({l:'tu noche',t:'Fuiste víctima y quedaste fuera de juego',x:sg(e.d)+' · Desde aquí solo observas.'}));
@@ -696,7 +696,7 @@ const EV=[
 {k:'g3q',tm:'9:30 pm',ti:'Trivia (el director avanza pregunta por pregunta)',ty:'trivia',th:2,ar:21,f:c=>triviaScreen(c)},
 {k:'g3res',tm:'10:00 pm',ti:'Resultados de la trivia',th:5,ar:11,f:c=>({title:'resultados de la trivia',body:['Así van los puntos.'],cards:scoreCards(c)})},
 {k:'retire',tm:'10:05 pm',ti:'Don Aurelio se retira',th:5,ar:18,f:c=>({title:'Don Aurelio se retira',body:['«Ya me cansé, mis queridos. Sigan sin mí.»','«Voy a descansar un rato en mi estudio. Pero en la cena tengo algo que decirle a cada uno de ustedes.»','Chelo lo acompaña al estudio y cierra la puerta tras de sí.']})},
-{k:'coar0',tm:'10:06 pm',ti:'Tú sigues con lo tuyo (coartada)',th:1,ar:13,f:c=>({title:'Mientras tanto, tú...',cards:c.cul?[{l:'lo que dirás si te preguntan',t:ST[c.st].fal},{l:'hora de actuar',t:'eres el asesino',x:(c.me==='valentina'?ST[c.st].truth.split(' Discutieron')[0]+' Es tu momento: vas a hablar seriamente con él, a solas. Ve al estudio.':ST[c.st].truth+' Aurelio se retiró al estudio: es tu momento para estar a solas con él. Ve ahora.'),tone:'k'}]:[{l:'tu coartada',t:CH[c.me].al}]})},
+{k:'coar0',tm:'10:06 pm',ti:'Tú sigues con lo tuyo (coartada)',th:1,ar:13,f:c=>({title:c.cul?'':'Mientras tanto, tú...',cards:c.cul?[{l:'hora de actuar',t:'eres el asesino',x:(c.me==='valentina'?ST[c.st].truth.split(' Discutieron')[0]+' Es tu momento: vas a hablar seriamente con él, a solas. Ve al estudio.':ST[c.st].truth+' Aurelio se retiró al estudio: es tu momento para estar a solas con él. Ve ahora.'),tone:'k'}]:[{l:'tu coartada',t:CH[c.me].al}]})},
 {k:'deed',tm:'10:08 pm',ti:'El asesino va por Aurelio (en el estudio)',th:5,ar:3,f:c=>c.cul?{title:'Mientras tanto, tú...',cards:[{l:'solo tú lo sabes',tone:'k',t:c.me==='valentina'?'Un empujón que sale mal':(c.me==='joaquin'?(c.ce?'Te topas con Chelo':'Una venganza simbólica'):(c.ce?'Te topas con Chelo':'Encuentras a Aurelio solo')),x:(c.me==='joaquin'&&!c.ce)?'Entras al estudio y discuten. Entre la plática ves, en el estudio de Aurelio, un trofeo que era de tu padre. Lo tomas, rodeas a Aurelio y lo golpeas por detrás en la cabeza: cae y ya no se mueve. No montas nada; lo dejas tirado junto al escritorio. Entonces se va la luz y te mueves hacia la sala.':c.me==='valentina'?'Entras al estudio y discuten a gritos. Lo empujas, cae y se golpea la cabeza con el escritorio: ya no respira. Entras en pánico; tomas la navaja del escritorio por si acaso, pero no te atreves a montar nada. Entonces se va la luz y te mueves hacia la sala.':(c.ce?'En el pasillo Chelo te ve. La noqueas, la amarras y la encierras. Entras al estudio, discuten y '+(MEN.includes(c.me)?'lo asfixias antes de que grite':'le cortas el cuello con el cuchillo de cocina que traías escondido')+'. Justo entonces se va la luz: no hay tiempo de acomodar nada ni de montar un suicidio.':'Entras al estudio y discuten. '+(MEN.includes(c.me)?'Lo asfixias. Con la navaja que había sobre el escritorio le cortas el cuello':'Le cortas el cuello con el cuchillo de cocina que traías escondido, lo guardas y tomas la navaja del escritorio')+', se la pones en la mano y lo acomodas en su silla para que parezca un suicidio. Entonces se va la luz y te mueves hacia la sala.')}]}:{title:'la noche avanza',body:['Las conversaciones siguen en la sala, entre risas y brindis.']}},
 {k:'black',tm:'10:10 pm',ti:'Apagón',ty:'black',th:0,ar:0,f:c=>({black:true,text:c.cul?'muévete a la sala':'se fue la luz'})},
 {k:'noise',tm:'10:11 pm',ti:'El ruido (solo si el asesino topó a Chelo)',cond:b=>b.includes('c'),th:4,ar:16,cue:'Tira la charola ahora.',f:c=>({title:'¡se oyó un golpe!',body:['Un ruido seco vino del estudio.']})},
@@ -719,7 +719,7 @@ const EV=[
 {k:'police',tm:'11:25 pm',ti:'Llamada a la policía',cond:b=>!b.includes('x'),th:5,ar:4,f:c=>({title:'se llama a la policía',body:['La nevada cierra el camino: llegará a medianoche.','Hasta entonces, nadie sale de la hacienda.']})},
 {k:'cena',tm:'11:30 pm',cond:b=>!b.includes('x'),ti:'Ambiente tenso (la cena nunca llegó)',th:1,ar:15,f:c=>({title:'el ambiente está tenso',body:['Era la hora de la cena, pero nadie tiene hambre. Cada quien está por su lado, con la mirada baja y la sospecha a flor de piel.','La silla de Don Aurelio sigue vacía.']})},
 {k:'disp1',tm:'11:35 pm',ti:'Se dispersan de nuevo (tarjeta de lo que haces)',ty:'hide',cond:b=>!b.includes('x'),th:1,ar:13,f:c=>{
- const o={title:'Mientras tanto, tú...',cards:c.cul?[{l:'tu coartada',t:coar(c,2)},{l:'hora de actuar',t:'eres el asesino',x:'Te queda tiempo: elige a tus víctimas en la siguiente pantalla.',tone:'k'}]:[{l:'tu coartada',t:coar(c,2)}]};
+ const o={title:c.cul?'':'Mientras tanto, tú...',cards:c.cul?[{l:'hora de actuar',t:'eres el asesino',x:'Te queda tiempo: elige a tus víctimas en la siguiente pantalla.',tone:'k'}]:[{l:'tu coartada',t:coar(c,2)}]};
  if(!ernOk(c))return o;
  o.body=['Conoces cada rincón de esta hacienda, y esta noche algo no está bien.'];
  if(c.mine){o.body.push(c.mine==='hide'?'Te metes en tu escondite. Aquí nadie te va a encontrar.':'Decides ayudar a averiguar qué pasó.');return o}
@@ -960,7 +960,7 @@ function k1Screen(c){
  if(!c.cul)return{title:'la noche sigue',body:['Alguien se mueve en la oscuridad de la hacienda.']};
  const ko=c.ko||[],DT=['','fácil','media','difícil'],dif=x=>x==='chelo'?1:(CHX[x]?CHX[x].dif:2);
  const why=x=>x==='chelo'?(c.ce?'Tienes que terminar lo que empezaste: Chelo está atada y, si se suelta, podría escapar y delatarte.':'Acompañó a Aurelio hasta el estudio y fue la última que lo vio con vida: pudo haber visto algo.'):x===c.w?'Te vio llegar tarde a la sala y puede decirlo frente a todos.':(THR[x]||'Sospecha más de lo que dice.');
- const cards=ko.map(x=>({l:vn(x)+(x==='chelo'&&c.ce?' · ya decidida':' · dificultad '+DT[dif(x)]),t:why(x),tone:'k'}));
+ const cards=ko.map(x=>({l:vn(x)+(x==='chelo'&&c.ce?' · ya decidida':''),t:why(x),tone:'k'}));
  if(c.mine&&c.mine.length===2)return{title:'ya elegiste',body:['Primero: '+vn(c.mine[0])+' (puedes esconderlo).','Después: '+vn(c.mine[1])+'.'],cards};
  const sel=c.ce?['chelo']:[],box=h('div',{style:'width:100%'}),f=foot(true,()=>c.act('kill',sel.slice()),'elegir'),btn=f.querySelector('button'),bs=[];
  const paint=()=>bs.forEach((b,j)=>{const i=sel.indexOf(ko[j]);b.textContent=(i>=0?(i+1)+'º · ':'')+vn(ko[j]);b.classList.toggle('on',i>=0)});
@@ -1032,7 +1032,7 @@ function showEvent(ev,c){
   document.body.append(b);try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch(e){}
   theme(0);app.replaceChildren();return;
  }
- const kids=[h('div',{class:'atag'},h('i'),'nueva alerta'),h('h2',null,o.title)];
+ const kids=[h('div',{class:'atag'},h('i'),'nueva alerta')];if(o.title)kids.push(h('h2',null,o.title));
  (o.body||[]).forEach(p=>kids.push(h('p',{class:'hint big'},p)));
  const gh=c.dead.includes(c.me)&&ev.k!=='killres1'&&ev.k!=='final'&&ev.k!=='recap'&&EVI(ev.k)>EVI('killres1');
  const cards=gh?[]:(o.cards||[]).slice();

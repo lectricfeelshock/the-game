@@ -1312,7 +1312,6 @@ async function advance(delta){
   if(ev.k==='check'){u.chk={o:Object.keys(G.map).filter(x=>CH[x].fam&&x!==cul).sort(()=>Math.random()-.5),t0:Date.now()};u.br='';u.by=''}
   if(ev.k==='g3q')u.qi=0;
   if(ev.turns){u.to=shuf(alive());u.ti=0}
-  if(ev.k==='light')addp(cul,1,'asesino: volviste a la sala sin levantar sospechas');
   if(ev.k==='svres'){
    const vi=EVI('sv'),vs=actsOf('sv',vi).map(z=>z.a.v);
    u.x=vs.length>0&&vs.every(v=>v==='s');

@@ -642,10 +642,16 @@ function recapScreen(c){
   cards.push({l:'trivia',t:q.q,x:a===right?'✓ acertaste: '+q.o[right]+' (+5)':(a===undefined?'No respondiste. Era: '+q.o[right]:'✗ elegiste «'+q.o[a]+'». Era: '+q.o[right])})});
  return{title:'tu recap',body:['Así te fue, '+N(me).split(' ')[0]+'. Aquí ves tus puntos y dónde te equivocaste.'],cards};
 }
+let LBD=false;
+function lobbyDet(c){
+ const pn=h('div',{style:'width:100%;margin-top:10px;display:'+(LBD?'block':'none')},cardEl({l:'tu secreto',t:CH[c.me].sec}));
+ const b=h('button',{class:'ab',onclick:()=>{LBD=!LBD;pn.style.display=LBD?'block':'none';b.textContent=LBD?'Ocultar detalles':'Ver detalles'}},LBD?'Ocultar detalles':'Ver detalles');
+ return h('div',{style:'width:100%'},b,pn);
+}
 const scoreCards=c=>{const p=c.pts||{};return CHIDS.map(x=>[x,p[x]||0]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([x,v],i)=>({l:(i+1)+'° lugar',t:N(x),x:v+' puntos'+(c.nm&&c.nm(x)?' · '+c.nm(x):'')}))};
 const EV=[
 {k:'camino',tm:'7:30 pm',ti:'Vas en camino',th:4,ar:16,f:c=>({title:'vas en camino',body:['La hacienda ya te espera. Don Aurelio abrió el portón.'],cards:[{l:'esta noche eres',t:CH[c.me].n,x:CH[c.me].r+'.'}]})},
-{k:'lobby',tm:'8:00 pm',ti:'Bienvenida y fichas',th:0,ar:0,f:c=>({title:'Nochebuena en Hacienda Escarcha',body:['Parras, Coahuila. 24 de diciembre. Don Aurelio Montalvo reunió a su familia y a su gente de confianza para una noche que nadie va a olvidar.','Afuera nieva sobre los viñedos y las velas tiemblan con cada corriente de aire. Chelo reparte copas; todos sonríen, pero nadie se mira de frente.'],cards:[{l:'tu personaje',t:CH[c.me].n,x:CH[c.me].r+'.'},{l:'tu secreto',t:CH[c.me].sec}]})},
+{k:'lobby',tm:'8:00 pm',ti:'Bienvenida y fichas',th:0,ar:0,f:c=>({title:'Nochebuena en Hacienda Escarcha',body:['Parras, Coahuila. 24 de diciembre. Don Aurelio Montalvo reunió a su familia y a su gente de confianza para una noche que nadie va a olvidar.','Afuera nieva sobre los viñedos y las velas tiemblan con cada corriente de aire. Chelo reparte copas; todos sonríen, pero nadie se mira de frente.'],cards:[{l:'tu personaje',t:CH[c.me].n,x:CH[c.me].r+'.'}],ui:lobbyDet(c)})},
 {k:'g1',tm:'8:30 pm',ti:'Juego 1: la maleta navideña (memoria)',th:1,ar:2,f:c=>({title:'juego 1 · la maleta navideña',body:['Don Aurelio, copa en mano: «Aquí no hay invitados, todos son familia. ¡A jugar!»'],cards:[{l:'reglas',t:'Por turnos: «en mi maleta navideña llevo…»',x:'Repitan todo lo anterior y agreguen un objeto. Son tres vueltas.'}]})},
 {k:'g1res',tm:'8:50 pm',ti:'Maleta: cuenta los errores de cada quien',th:2,ar:7,f:c=>g1Screen(c)},
 {k:'g2',tm:'9:00 pm',ti:'Juego 2: karaoke de la familia',th:2,ar:8,f:c=>({title:'juego 2 · karaoke de la familia',body:['Pilar se sienta al piano. Cada quien canta una de las canciones que eligió.'],cards:[{l:'tu canción',t:c.song||CH[c.me].song,x:'Un minuto en el escenario. Después todos califican.'}]})},
@@ -1105,10 +1111,10 @@ function renderOb(c){
   return frame((s*5)%22,h('p',{class:'hint',style:'margin:0 0 6px;font-size:13px;letter-spacing:.2em;text-transform:uppercase'},'tu relación con los demás · '+(s-ROB+1)+'/'+NREL),h('h2',{style:'font-size:32px;margin-bottom:4px'},relName(k)),h('p',{class:'hint',style:'opacity:.6;margin:0 0 16px'},relRole(k)),h('p',{class:'hint big'},REL[c.me][k]),foot(false,nx));
  }
  if(s===SEC){
-  const rv=(d,n)=>{n.classList.add('rv');n.style.animationDelay=d+'s';return n};
-  const k=[rv(0,h('div',{class:'ccard k'},h('div',{class:'cl'},'tu secreto'),h('div',{class:'ct'},m.sec))),rv(1.8,h('p',{class:'hint big'},m.por)),
-   rv(3.4,c.cul?h('h2',{style:'color:#ff7a59'},c.me==='valentina'?'El 24 hablarás seriamente con Don Aurelio':'El 24 acabarás con Don Aurelio'):h('h2',null,'No tienes muchas ganas de ir a la fiesta'))];
-  const f=rv(5,h('div',{class:'foot'},h('button',{class:'plus',style:'margin:0;border-style:solid',onclick:()=>{OB.step=LST;c.redraw()}},'Conoce a los demás personajes')));
+  const rv=(d,n)=>{n.classList.add('rv');n.style.animationDelay=d+'s';n.style.animationDuration='1.6s';return n};
+  const k=[rv(0,h('div',{class:'ccard k'},h('div',{class:'cl'},'tu secreto'),h('div',{class:'ct'},m.sec))),rv(3.4,h('p',{class:'hint big'},m.por)),
+   rv(7,c.cul?h('h2',{style:'color:#ff7a59'},c.me==='valentina'?'El 24 hablarás seriamente con Don Aurelio':'El 24 acabarás con Don Aurelio'):h('h2',null,'No tienes muchas ganas de ir a la fiesta'))];
+  const f=rv(10.5,h('div',{class:'foot'},h('button',{class:'plus',style:'margin:0;border-style:solid',onclick:()=>{OB.step=LST;c.redraw()}},'Conoce a los demás personajes')));
   return frameX(3,'',...k,f);
  }
  if(s===LST){

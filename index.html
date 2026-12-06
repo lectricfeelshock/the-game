@@ -1422,7 +1422,7 @@ async function startTest(){
  const kc=TST.killer||chars[Math.floor(Math.random()*chars.length)],st=+Object.keys(ST).find(k=>ST[k].cul===kc);
  const inn=chars.filter(x=>x!==kc),w=inn[Math.floor(Math.random()*inn.length)];
  const ce=kc==='valentina'?false:(TST.ce===''?Math.random()<.35:TST.ce==='1');
- await db.doc('game/state').set(newState(st,w,buildTrivia(chars),ce,-1));
+ await db.doc('game/state').set(Object.assign(newState(st,w,buildTrivia(chars),ce,-1),{eh:true,hid:'',er:''}));
  OB.step=0;OB.list=false;OB.fold=false;G.obDone=false;
  G.state=null;G.map={};G.uidChar={};G.names={};G.acts={};G.rolesFor=0;
  uid=TST.live?TST.real.uid:tuid(TST.view);

@@ -632,17 +632,43 @@ const ernOk=c=>c.me==='ernesto'&&!c.cul&&c.eh&&!(c.dead||[]).includes('ernesto')
 const cdTxt=d=>d<=0?'hoy es la fiesta':d===1?'falta 1 día':'faltan '+d+' días';
 
 /* guion de la noche */
+let RCP=false;
+const rcpBtn=on=>h('button',{class:'ab',onclick:()=>{RCP=on;render()}},on?'Ver cómo te fue':'Volver al top 3');
+function recapItems(c){
+ const me=c.me,F=x=>x==='chelo'?'Chelo':N(x).split(' ')[0],sg=d=>(d>0?'+':d<0?'−':'±')+Math.abs(d)+(Math.abs(d)===1?' punto':' puntos');
+ const L=(c.log||[]).filter(x=>x.c===me),by=w=>L.filter(x=>x.w.indexOf(w)===0),it=[],Q=a=>a.length?a.join(', '):'nadie';
+ const acc=ACC.includes(CUL(c.st));
+ if(c.g1){const p=(c.mis||{})[me]||0,w=g1w(me,c.mis,c.wn),pr=[];if(p)pr.push('Perdiste '+p+(p===1?' ronda (':' rondas (')+'−'+3*p+')');if(w)pr.push('Ganaste '+w+(w===1?' ronda (+':' rondas (+')+w+')');it.push({l:'la maleta navideña',t:pr.join(' · ')||'Sin rondas marcadas',x:'Total: '+sg(w-3*p)})}
+ const k=by('karaoke')[0];
+ if(k){const av=(c.ra||{})[me],mine=(c.rtd||{})[me],st=mine?Object.keys(mine).map(x=>F(x)+' '+mine[x]+'★').join(', '):'';it.push({l:'el karaoke',t:(av!==undefined?'Tu promedio: '+av+' ★ · ':'')+k.w.replace('karaoke: ',''),x:sg(k.d)+(st?' · Tú calificaste: '+st:'')})}
+ (c.qs||[]).forEach((q,qi)=>{if(q.to!==me)return;const a=c.tv&&c.tv[qi],right=+dec(q.a);
+  it.push({l:'la trivia',t:q.q,x:a===right?'✓ elegiste «'+q.o[right]+'» · +5 puntos':(a===undefined?'No respondiste. Era: '+q.o[right]:'✗ elegiste «'+q.o[a]+'». Era: '+q.o[right])})});
+ by('asesino: volviste').forEach(e=>it.push({l:'como asesino',t:'Volviste a la sala sin levantar sospechas',x:sg(e.d)}));
+ if(c.cd&&c.cd[me]!==undefined)it.push({l:'el estudio de Aurelio',t:c.cd[me]==='y'?'Decidiste ir a revisar a Don Aurelio':'Decidiste no ir a revisar',x:c.cd[me]==='y'?'Tú descubriste lo que pasó.':''});
+ if(c.cn&&c.cn[me]!==undefined&&by('monedas')[0])it.push({l:'las monedas',t:'Encontraste '+c.cn[me]+(c.cn[me]===1?' moneda':' monedas'),x:by('monedas')[0].w.replace('monedas: ','').replace(/ \(.*/,'')+' · '+sg(by('monedas')[0].d)});
+ else if(c.cn&&c.cn[me]!==undefined)it.push({l:'las monedas',t:'Encontraste '+c.cn[me]+(c.cn[me]===1?' moneda':' monedas'),x:'Fuera del podio · sin puntos'});
+ if(c.svd&&c.svd[me])it.push({l:'la primera duda',t:'Votaste: '+(c.svd[me]==='h'?(acc?'asesinato':'homicidio'):(acc?'infarto o accidente':'suicidio')),x:''});
+ const rd=[['v2res','primera votación',1],['v3res','segunda votación',2],['v4res','votación final',3]];
+ const vrnd=(key,nm,n)=>{const vd=c.vd&&c.vd[key];if(!vd)return;const mine=vd[me],rec=Object.keys(vd).filter(x=>vd[x]===me).map(F),pl=by('votación '+n+':')[0];
+  it.push({l:nm,t:(mine?'Votaste por '+F(mine):'No votaste')+' · Votaron por ti: '+Q(rec),x:pl?pl.w.replace('votación '+n+': ','')[0].toUpperCase()+pl.w.replace('votación '+n+': ','').slice(1)+' · '+sg(pl.d):(key==='v4res'&&c.det===me?'Fuiste el más votado: te detuvieron.':'')})};
+ vrnd(rd[0][0],rd[0][1],rd[0][2]);
+ if(c.hdd)it.push({l:'tu decisión',t:c.hdd==='hide'?'Te escondiste: no quisiste ser víctima':'Decidiste ayudar a averiguar qué pasó',x:c.hdd==='hide'?'−8 puntos':''});
+ by('asesino: tus víctimas').forEach(e=>it.push({l:'como asesino',t:e.w.replace('asesino: ',''),x:sg(e.d)}));
+ if(me===c.v1||me===c.v2||me===c.v3)it.push({l:'tu noche',t:'Fuiste víctima y quedaste fuera de juego',x:'Desde aquí solo observas.'});
+ if(c.lis===me)it.push({l:'el ruido',t:c.ivs?'Oíste un ruido y fuiste a investigar':'Oíste un ruido y no investigaste',x:''});
+ vrnd(rd[1][0],rd[1][1],rd[1][2]);
+ by('asesino: escapaste').forEach(e=>it.push({l:'como asesino',t:'Escapaste de la hacienda',x:sg(e.d)}));
+ by('asesino: tu tercera').forEach(e=>it.push({l:'como asesino',t:e.w.replace('asesino: ',''),x:sg(e.d)}));
+ vrnd(rd[2][0],rd[2][1],rd[2][2]);
+ if(c.det)it.push({l:'la policía',t:c.det===me?'Te detuvieron':'La policía detuvo a '+F(c.det),x:''});
+ const pts=(c.pts||{})[me]||0,rk=CHIDS.slice().sort((a,b)=>((c.pts||{})[b]||0)-((c.pts||{})[a]||0)).indexOf(me)+1;
+ it.push({l:'al final',t:(pts<0?'−':'')+Math.abs(pts)+(Math.abs(pts)===1?' punto':' puntos'),x:'Lugar '+rk+' de '+CHIDS.length});
+ return it;
+}
 function recapScreen(c){
  const me=c.me;
- if(!me||!CH[me])return{title:'recap',body:['Cada quien ve en su celular dónde ganó puntos y dónde se equivocó.'],cards:scoreCards(c)};
- const pts=(c.pts||{})[me]||0,mis=(c.mis||{})[me]||0,cards=[];
- cards.push({l:'tus puntos',t:pts+(pts===1||pts===-1?' punto':' puntos'),x:'Esto sumaste en toda la noche.'});
- cards.push(mis?{l:'la maleta',t:'te equivocaste '+mis+(mis===1?' vez':' veces'),x:'−'+mis+(mis===1?' punto':' puntos')}:{l:'la maleta',t:'cero errores',x:'No perdiste puntos aquí.'});
- const ri=(c.rk||[]).findIndex(x=>x.c===me),av=(c.ra||{})[me],avT=av!==undefined?'tu promedio: '+av+' ★':'';
- cards.push(ri>=0?{l:'el karaoke',t:avT||'quedaste en el lugar '+(ri+1),x:'Lugar '+(ri+1)+' · +'+[3,2,1][ri]+(ri===2?' punto':' puntos')}:{l:'el karaoke',t:avT||'fuera del podio',x:'Fuera del podio · −1 punto'});
- (c.qs||[]).forEach((q,qi)=>{if(q.to!==me)return;const a=c.tv&&c.tv[qi],right=+dec(q.a);
-  cards.push({l:'trivia',t:q.q,x:a===right?'✓ acertaste: '+q.o[right]+' (+5)':(a===undefined?'No respondiste. Era: '+q.o[right]:'✗ elegiste «'+q.o[a]+'». Era: '+q.o[right])})});
- return{title:'tu recap',body:['Así te fue, '+N(me).split(' ')[0]+'. Aquí ves tus puntos y dónde te equivocaste.'],cards};
+ if(!me||!CH[me])return{title:'recap',body:['Cada quien ve en su celular cómo le fue en la noche.'],cards:scoreCards(c)};
+ return{title:'cómo te fue',body:['Así fue tu noche, '+N(me).split(' ')[0]+', en orden. Aquí ves por qué ganaste o perdiste puntos y lo que decidiste.'],cards:recapItems(c)};
 }
 let LBD=false;
 function lobbyDet(c){
@@ -717,7 +743,7 @@ const EV=[
 {k:'ending',tm:'12:40 am',ti:'Final: ¿era el asesino?',cond:b=>!b.includes('x')&&!b.includes('e'),th:0,ar:7,f:c=>{const k=CUL(c.st);
  if(c.det&&c.det===k){const m=/«([^»]*)»/.exec(ST[c.st].conf);return{title:'el asesino era '+N(k),body:['La policía llega y se lleva a '+N(k)+'.','Mientras lo arrastran hacia la puerta, '+N(k)+' confiesa gritando: «'+(m?m[1]:ST[c.st].conf)+'»','Caso cerrado.']}}
  return{title:'final abierto',body:[c.det?N(c.det)+' grita que es inocente y que la policía está cometiendo un error mientras se lo llevan.':'La policía se va sin llevarse a nadie.','No se sabe si '+(c.det?N(c.det).split(' ')[0]:'alguien')+' fue el asesino: la noche termina con una duda.'],cards:c.cul?[{l:'solo tú lo sabes',t:'te saliste con la tuya',x:'Pero no confieses por lo que más quieras.',tone:'k'}]:(c.me===c.det?[{l:'solo tú lo sabes',t:'eres inocente',x:'No confieses que no fuiste el asesino.',tone:'k'}]:[])}}},
-{k:'final',tm:'12:35 am',ti:'Puntajes finales',th:1,ar:0,cue:'Fin de la noche.',f:c=>({title:'¡feliz navidad!',body:['La noche termina. Estos son los puntos de la familia.'],cards:scoreCards(c)})},
+{k:'final',tm:'12:35 am',ti:'Puntajes finales',th:1,ar:0,cue:'Fin de la noche.',f:c=>{const me=c.me&&c.me!=='tv'&&CH[c.me];if(me&&RCP)return Object.assign(recapScreen(c),{ui:rcpBtn(false)});return{title:'¡feliz navidad!',body:['La noche termina. Estos son los puntos de la familia.'],cards:scoreCards(c),ui:me?rcpBtn(true):null}}},
 {k:'recap',tm:'12:45 am',ti:'Recap: tus puntos y en qué te equivocaste',th:2,ar:11,cue:'Tu recap.',f:c=>recapScreen(c)}
 ];
 const EVI=k=>EV.findIndex(e=>e.k===k);
@@ -889,20 +915,25 @@ function argBtn(c,t){
  return wrap;
 }
 let SIMMIS={};
-async function setMis(ch,d){
- if(view==='sim'||view==='ob'||!G.state){SIMMIS[ch]=Math.max(0,(SIMMIS[ch]||0)+d);return renderSim()}
+const g1f=(ch,mis,wn)=>{const p=(mis&&mis[ch])||0,w=wn&&wn[ch]!==undefined?wn[ch]:Math.max(0,3-p);return w-3*p};
+const g1w=(ch,mis,wn)=>wn&&wn[ch]!==undefined?wn[ch]:Math.max(0,3-((mis&&mis[ch])||0));
+async function setG1(ch,f,d){
+ if(view==='sim'||view==='ob'||!G.state){if(f==='m')SIMMIS[ch]=Math.max(0,(SIMMIS[ch]||0)+d);return renderSim()}
  await refreshG();const s=G.state;if(!s)return;
- const mis=Object.assign({},s.mis||{}),pts=Object.assign({},s.pts||{}),old=mis[ch]||0,n=Math.max(0,old+d);
- mis[ch]=n;pts[ch]=(pts[ch]||0)-(n-old);
- try{await db.doc('game/state').set(Object.assign({},s,{mis,pts,v:(s.v||0)+1}))}catch(e){}
+ const mis=Object.assign({},s.mis||{}),wn=Object.assign({},s.wn||{}),pts=Object.assign({},s.pts||{}),g1p=Object.assign({},s.g1p||{});
+ if(f==='m')mis[ch]=Math.max(0,(mis[ch]||0)+d);else wn[ch]=Math.max(0,g1w(ch,mis,wn)+d);
+ CHIDS.forEach(x=>{const nf=g1f(x,mis,wn);pts[x]=(pts[x]||0)+nf-(g1p[x]||0);g1p[x]=nf});
+ try{await db.doc('game/state').set(Object.assign({},s,{mis,wn,pts,g1p,g1:true,v:(s.v||0)+1}))}catch(e){}
  await refreshG();render();
 }
 function g1Screen(c){
- const base={title:'se cuentan los errores',body:['Quien se equivocó en la maleta pierde un punto por cada error.']};
+ const base={title:'se cuentan las rondas',body:['Son tres rondas. Quien pierde una ronda pierde 3 puntos; quien no pierde gana 1.']};
  if(!isAdmin)return base;
- const mis=(G.state&&view!=='sim'&&view!=='ob'?G.state.mis:SIMMIS)||{};
- const box=h('div',{style:'width:100%'},h('div',{class:'hint',style:'margin-bottom:8px'},'Tú eres el director: marca cuántas veces se equivocó cada quien.'));
- CHIDS.forEach(ch=>box.append(h('div',{class:'mrow'},h('span',null,N(ch).split(' ')[0]),h('span',{class:'mb'},h('button',{onclick:()=>setMis(ch,-1)},'−'),h('b',null,String(mis[ch]||0)),h('button',{onclick:()=>setMis(ch,1)},'+')))));
+ const sim=view==='sim'||view==='ob'||!G.state,mis=(sim?SIMMIS:G.state.mis)||{},wn=(sim?{}:G.state.wn)||{};
+ const cnt=(ch,f,v)=>h('span',{class:'mb'},h('button',{onclick:()=>setG1(ch,f,-1)},'−'),h('b',null,String(v)),h('button',{onclick:()=>setG1(ch,f,1)},'+'));
+ const box=h('div',{style:'width:100%'},h('div',{class:'hint',style:'margin-bottom:8px'},'Tú eres el director: cuenta cuántas veces perdió cada quien. Las que ganó se llenan solas (3 menos las que perdió); si quieres, ajústalas.'),
+  h('div',{class:'mrow',style:'opacity:.6;font-size:12px'},h('span',null,'quién'),h('span',null,'perdió · ganó · puntos')));
+ CHIDS.forEach(ch=>{const f=g1f(ch,mis,wn);box.append(h('div',{class:'mrow'},h('span',{style:'min-width:78px'},N(ch).split(' ')[0]),h('span',{style:'display:flex;gap:8px;align-items:center'},cnt(ch,'m',mis[ch]||0),cnt(ch,'w',g1w(ch,mis,wn)),h('b',{style:'min-width:34px;text-align:right'},(f>0?'+':f<0?'−':'')+Math.abs(f)))))});
  return Object.assign(base,{ui:box});
 }
 function turnScreen(c,o){
@@ -1165,7 +1196,7 @@ function chkState(){
  return{cur:null,res:'n',by:''};
 }
 function stateCtx(s){
- return{fl:flagsOf(s),ce:!!s.ce,v1:s.v1||'',nq:!!s.nq,v2:s.v2||'',v3:s.v3||'',lis:s.lis||'',fnd:s.fnd||'',esc:!!s.esc,to:s.to||[],ti:s.ti||0,ko:s.ko||[],top3:s.top3||[],det:s.det||'',mis:s.mis||{},ra:s.ra||{},cim:s.cim||0,ct:s.ct||0,cn:s.cn||{},eh:!!s.eh,hid:s.hid||'',er:s.er||''};
+ return{fl:flagsOf(s),ce:!!s.ce,v1:s.v1||'',nq:!!s.nq,v2:s.v2||'',v3:s.v3||'',lis:s.lis||'',fnd:s.fnd||'',esc:!!s.esc,to:s.to||[],ti:s.ti||0,ko:s.ko||[],top3:s.top3||[],det:s.det||'',mis:s.mis||{},ra:s.ra||{},cim:s.cim||0,ct:s.ct||0,cn:s.cn||{},eh:!!s.eh,hid:s.hid||'',er:s.er||'',log:s.log||[],wn:s.wn||{},g1:!!s.g1,rtd:s.rtd||{},cd:s.cd||{},svd:s.svd||{},vd:s.vd||{},ivs:!!s.ivs,hdd:s.hdd||''};
 }
 function liveCtx(){
  const s=G.state,st=+dec(s.s),me=G.uidChar[uid],dead=s.dead||[],ev=EV[s.i];
@@ -1226,19 +1257,21 @@ async function advance(delta){
   if(delta>0&&ti<tot-1){await put({ti:ti+1});await refreshG();return render()}
   if(delta<0&&ti>0){await put({ti:ti-1});await refreshG();return render()}
  }
+ const logB=(s.log||[]).slice();let logT=false;const lg=(c,d,w)=>{logB.push({c,d,w});logT=true};
  if(delta>0){
-  if(cur.ty==='check'){const k=chkState();u.br=k.res==='y'?'y':'n';u.by=k.by||''}
+  if(cur.ty==='check'){const k=chkState();u.br=k.res==='y'?'y':'n';u.by=k.by||'';const cd={};Object.keys(G.map).forEach(ch=>{const a=G.acts[G.map[ch]]&&G.acts[G.map[ch]].chk;if(a&&a.e===s.i)cd[ch]=a.v});u.cd=cd}
   if(cur.k==='rate'){
    const ri=EVI('rate'),sum={},cnt={},pts=Object.assign({},s.pts||{});
    Object.keys(G.acts).forEach(uu=>{const a=G.acts[uu].rt;if(a&&a.e===ri&&a.v)Object.keys(a.v).forEach(ch=>{sum[ch]=(sum[ch]||0)+a.v[ch];cnt[ch]=(cnt[ch]||0)+1})});
    if(Object.keys(sum).length){sum.pilar=(sum.pilar||0)+5;cnt.pilar=(cnt.pilar||0)+1}
    const rk=Object.keys(sum).map(ch=>({c:ch,avg:Math.round(sum[ch]/cnt[ch]*10)/10})).sort((a,b)=>b.avg-a.avg),bonus=[3,2,1];
-   CHIDS.forEach(ch=>{const i=rk.findIndex(x=>x.c===ch);pts[ch]=(pts[ch]||0)+(i>=0&&i<3?bonus[i]:-1)});
+   CHIDS.forEach(ch=>{const i=rk.findIndex(x=>x.c===ch),d=i>=0&&i<3?bonus[i]:-1;pts[ch]=(pts[ch]||0)+d;lg(ch,d,i>=0&&i<3?'karaoke: '+(i+1)+'.º lugar':'karaoke: fuera del podio')});
+   const rtd={};Object.keys(G.acts).forEach(uu=>{const a=G.acts[uu].rt,ch=G.uidChar[uu];if(ch&&a&&a.e===ri&&a.v)rtd[ch]=a.v});u.rtd=rtd;
    u.rk=rk.slice(0,3);u.ra=Object.fromEntries(rk.map(x=>[x.c,x.avg]));u.pts=pts;
   }
   if(cur.k==='g3q'){
    const pts=Object.assign({},u.pts||s.pts||{});
-   (s.qs||[]).forEach((q,qi)=>{const uu=G.map[q.to],a=uu&&G.acts[uu]&&G.acts[uu].tv;if(a&&a[qi]===+dec(q.a))pts[q.to]=(pts[q.to]||0)+5});
+   (s.qs||[]).forEach((q,qi)=>{const uu=G.map[q.to],a=uu&&G.acts[uu]&&G.acts[uu].tv;if(a&&a[qi]===+dec(q.a)){pts[q.to]=(pts[q.to]||0)+5;lg(q.to,5,'trivia: acertaste')}});
    u.pts=pts;
   }
  }
@@ -1248,22 +1281,23 @@ async function advance(delta){
  if(delta>0){
   const S=()=>Object.assign({},s,u),dead0=()=>(S().dead||[]).slice(),pts=Object.assign({},s.pts||{},u.pts||{});
   const alive=()=>Object.keys(G.map).filter(x=>!dead0().includes(x)&&x!==(S().hid||''));
-  let ptsTouched=false;const addp=(c,d)=>{pts[c]=(pts[c]||0)+d;ptsTouched=true};
+  let ptsTouched=false;const addp=(c,d,w)=>{pts[c]=(pts[c]||0)+d;ptsTouched=true;if(w)lg(c,d,w)};
   const actsOf=(key,idx)=>Object.keys(G.acts).map(x=>({u:x,a:G.acts[x][key]})).filter(z=>z.a&&z.a.e===idx);
   if(ev.k==='g4q'){u.cim=Math.random()<.5?0:1;u.ct=Date.now();u.cn={}}
   if(cur.k==='g4q'){
    const ci=EVI('g4q'),cnt={};
    CHIDS.forEach(ch=>{const uu=G.map[ch],a=uu&&G.acts[uu]&&G.acts[uu].co;cnt[ch]=a&&a.e===ci&&a.v?(a.v.n||0):0});
-   CHIDS.slice().sort((a,b)=>cnt[b]-cnt[a]).filter(x=>cnt[x]>0).slice(0,3).forEach((x,i)=>addp(x,[3,2,1][i]));
+   CHIDS.slice().sort((a,b)=>cnt[b]-cnt[a]).filter(x=>cnt[x]>0).slice(0,3).forEach((x,i)=>addp(x,[3,2,1][i],'monedas: '+(i+1)+'.º lugar ('+cnt[x]+')'));
    u.cn=cnt;
   }
   if(ev.k==='check'){u.chk={o:Object.keys(G.map).filter(x=>CH[x].fam&&x!==cul).sort(()=>Math.random()-.5),t0:Date.now()};u.br='';u.by=''}
   if(ev.k==='g3q')u.qi=0;
   if(ev.turns){u.to=shuf(alive());u.ti=0}
-  if(ev.k==='light')addp(cul,1);
+  if(ev.k==='light')addp(cul,1,'asesino: volviste a la sala sin levantar sospechas');
   if(ev.k==='svres'){
    const vi=EVI('sv'),vs=actsOf('sv',vi).map(z=>z.a.v);
    u.x=vs.length>0&&vs.every(v=>v==='s');
+   const svd={};actsOf('sv',vi).forEach(z=>{const ch=G.uidChar[z.u];if(ch)svd[ch]=z.a.v});u.svd=svd;
   }
   if(ev.k==='v2res'||ev.k==='v3res'||ev.k==='v4res'){
    const vi=EVI(ev.k.replace('res','')),t={},al=alive();
@@ -1271,11 +1305,12 @@ async function advance(delta){
    const rank=shuf(al).filter(x=>t[x]).sort((a,b)=>t[b]-t[a]).slice(0,3);
    u.top3=rank.map(x=>({c:x,n:t[x]}));
    if(ev.k==='v4res')u.det=rank[0]||'';
-   else if(rank.length){rank.forEach((x,i)=>addp(x,-[3,2,1][i]));al.filter(x=>!t[x]).forEach(x=>addp(x,1))}
+   else if(rank.length){const rn=ev.k==='v2res'?1:2;rank.forEach((x,i)=>addp(x,-[3,2,1][i],'votación '+rn+': fuiste el '+(i+1)+'.º más señalado'));al.filter(x=>!t[x]).forEach(x=>addp(x,1,'votación '+rn+': nadie votó por ti'))}
+   const vd=Object.assign({},s.vd||{});const vr={};actsOf('vote',vi).forEach(z=>{const ch=G.uidChar[z.u];if(ch)vr[ch]=z.a.v});vd[ev.k]=vr;u.vd=vd;
   }
   if(ev.k==='kill1'){
    const ea=G.map.ernesto&&G.acts[G.map.ernesto]&&G.acts[G.map.ernesto].hd;
-   if(s.eh&&ea&&ea.e===EVI('disp1')&&ea.v==='hide'&&cul!=='ernesto'&&!dead0().includes('ernesto')&&CHIDS.filter(x=>(pts[x]||0)>(pts.ernesto||0)).length<3){u.hid='ernesto';addp('ernesto',-8)}
+   if(s.eh&&ea&&ea.e===EVI('disp1')&&cul!=='ernesto'&&!dead0().includes('ernesto')&&CHIDS.filter(x=>(pts[x]||0)>(pts.ernesto||0)).length<3){u.hdd=ea.v;if(ea.v==='hide'){u.hid='ernesto';addp('ernesto',-8,'te escondiste por miedo')}}
    const al=alive().filter(x=>x!==cul),w=dec(s.w),ko=['chelo'];
    if(al.includes(w))ko.push(w);
    const rest=shuf(al.filter(x=>!ko.includes(x)));
@@ -1291,19 +1326,21 @@ async function advance(delta){
    u.v1=pick[0]||'';u.v2=pick[1]||'';
    const d=dead0();pick.forEach(x=>{if(x!=='chelo'&&!d.includes(x))d.push(x)});u.dead=d;
    const nq=!!(u.v1&&u.v1!=='chelo'&&fuerza(u.v1,pts)>fuerza(cul,pts));u.nq=nq;
-   addp(cul,pick.length-(nq?1:0));
+   addp(cul,pick.length-(nq?1:0),'asesino: tus víctimas fueron '+pick.map(vn).join(' y '));
   }
   if((ev.k==='reveal'||ev.k==='detain')&&S().hid){u.er=S().hid;u.hid=''}
+  if(ev.k==='body2'){const uu=G.map[S().lis],a=uu&&G.acts[uu]&&G.acts[uu].inv;u.ivs=!!(a&&a.e===EVI('invest'))}
   if(ev.k==='invest'){const al=alive().filter(x=>x!==cul);u.lis=al[Math.floor(Math.random()*al.length)]||''}
   if(ev.k==='disp2'){const al=alive().filter(x=>x!==cul);u.fnd=al[Math.floor(Math.random()*al.length)]||''}
   if(ev.k==='light2'){
    const bi=EVI('black2'),cu=G.map[cul],a=cu&&G.acts[cu]&&G.acts[cu].k2;
    if(a&&a.e===bi){
-    if(a.v==='escape'){u.esc=true;addp(cul,5)}
-    else if(alive().includes(a.v)){const d=dead0();d.push(a.v);u.dead=d;u.v3=a.v;addp(cul,1)}
+    if(a.v==='escape'){u.esc=true;addp(cul,5,'asesino: escapaste de la hacienda')}
+    else if(alive().includes(a.v)){const d=dead0();d.push(a.v);u.dead=d;u.v3=a.v;addp(cul,1,'asesino: tu tercera víctima fue '+vn(a.v))}
    }
   }
   if(ptsTouched)u.pts=pts;
+  if(logT)u.log=logB;
  }
  if(!await put(Object.assign(u,{i:n})))return;
  await refreshG();render();

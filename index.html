@@ -692,7 +692,7 @@ const EV=[
 {k:'g2',tm:'9:00 pm',ti:'Juego 2: karaoke de la familia',th:2,ar:8,f:c=>({title:'juego 2 · karaoke de la familia',body:['Pilar se sienta al piano. Cada quien canta una de las canciones que eligió.'],cards:[{l:'tu canción',t:c.song||CH[c.me].song,x:'Un minuto en el escenario. Después todos califican.'}]})},
 {k:'rate',tm:'9:15 pm',ti:'Calificación del karaoke (1 a 5 estrellas)',ty:'rate',th:3,ar:7,f:c=>rateScreen(c)},
 {k:'rateres',tm:'9:20 pm',ti:'Resultado del karaoke',th:1,ar:6,f:c=>({title:'resultado del karaoke',body:['1.º gana 3 puntos, 2.º gana 2, 3.º gana 1. Los demás pierden uno.'],cards:(c.rk||[]).map((x,i)=>({l:(i+1)+'° lugar',t:N(x.c),x:x.avg+' ★ promedio'}))})},
-{k:'g3',tm:'9:25 pm',ti:'Juego 3: trivia',th:3,ar:7,f:c=>({title:'juego 3 · trivia',body:['Una pregunta para cada quien, en su turno. Tres opciones, y cada acierto vale 5 puntos.']})},
+{k:'g3',tm:'9:25 pm',ti:'Juego 3: trivia',th:3,ar:7,f:c=>({title:'juego 3 · trivia',body:['Cinco preguntas para cada quien, por turnos. Tres opciones, y cada acierto vale 5 puntos.']})},
 {k:'g3q',tm:'9:30 pm',ti:'Trivia (el director avanza pregunta por pregunta)',ty:'trivia',th:2,ar:21,f:c=>triviaScreen(c)},
 {k:'g3res',tm:'10:00 pm',ti:'Resultados de la trivia',th:5,ar:11,f:c=>({title:'resultados de la trivia',body:['Así van los puntos.'],cards:scoreCards(c)})},
 {k:'retire',tm:'10:05 pm',ti:'Don Aurelio se retira',th:5,ar:18,f:c=>({title:'Don Aurelio se retira',body:['«Ya me cansé, mis queridos. Sigan sin mí.»','«Voy a descansar un rato en mi estudio. Pero en la cena tengo algo que decirle a cada uno de ustedes.»','Chelo lo acompaña al estudio y cierra la puerta tras de sí.']})},

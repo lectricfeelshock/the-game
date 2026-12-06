@@ -1015,7 +1015,7 @@ function showEvent(ev,c){
  }
  const kids=[h('div',{class:'atag'},h('i'),'nueva alerta'),h('h2',null,o.title)];
  (o.body||[]).forEach(p=>kids.push(h('p',{class:'hint big'},p)));
- const gh=c.dead.includes(c.me)&&ev.k!=='killres1'&&EVI(ev.k)>EVI('killres1');
+ const gh=c.dead.includes(c.me)&&ev.k!=='killres1'&&ev.k!=='final'&&ev.k!=='recap'&&EVI(ev.k)>EVI('killres1');
  const cards=gh?[]:(o.cards||[]).slice();
  if(gh)cards.push({l:'fantasma',t:'ya no votas, pero sigues en la historia'});
  cards.forEach(x=>kids.push(cardEl(x)));

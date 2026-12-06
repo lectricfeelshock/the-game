@@ -655,7 +655,7 @@ function recapItems(c){
  const vrnd=(key,nm,n)=>{const vd=c.vd&&c.vd[key];if(!vd)return;const mine=vd[me],rec=Object.keys(vd).filter(x=>vd[x]===me).map(F),pl=by('votación '+n+':')[0];
   it.push({l:nm,t:(mine?'Votaste por '+F(mine):'No votaste')+' · Votaron por ti: '+Q(rec),x:pl?pl.w.replace('votación '+n+': ','')[0].toUpperCase()+pl.w.replace('votación '+n+': ','').slice(1)+' · '+sg(pl.d):(key==='v4res'&&c.det===me?'Fuiste el más votado: te detuvieron.':'')})};
  vrnd(rd[0][0],rd[0][1],rd[0][2]);
- if(c.hdd&&me==='ernesto')it.push({l:'tu decisión',t:c.hdd==='hide'?'Te escondiste: no quisiste ser víctima':'Decidiste ayudar a averiguar qué pasó',x:c.hdd==='hide'?'−8 puntos':''});
+ if(c.hdd&&me==='ernesto')it.push({l:'tu decisión',t:c.hdd==='hide'?'Te escondiste: no quisiste ser víctima':'Decidiste ayudar a averiguar qué pasó',x:c.hdd==='hide'?'−5 puntos':''});
  by('asesino: víctima').forEach(e=>it.push({l:'como asesino',t:e.w.replace('asesino: ','').replace('víctima','Víctima:'),x:sg(e.d)}));
  by('sobreviviste a la primera').forEach(e=>it.push({l:'primera ronda de asesinatos',t:'Sobreviviste',x:sg(e.d)}));
  L.filter(x=>x.w==='te asesinaron').forEach(e=>it.push({l:'tu noche',t:'Fuiste víctima y quedaste fuera de juego',x:sg(e.d)+' · Desde aquí solo observas.'}));
@@ -1328,7 +1328,7 @@ async function advance(delta){
   }
   if(ev.k==='kill1'){
    const ea=G.map.ernesto&&G.acts[G.map.ernesto]&&G.acts[G.map.ernesto].hd;
-   if(s.eh&&ea&&ea.e===EVI('disp1')&&cul!=='ernesto'&&!dead0().includes('ernesto')&&CHIDS.filter(x=>(pts[x]||0)>(pts.ernesto||0)).length<3){u.hdd=ea.v;if(ea.v==='hide'){u.hid='ernesto';addp('ernesto',-8,'te escondiste por miedo')}}
+   if(s.eh&&ea&&ea.e===EVI('disp1')&&cul!=='ernesto'&&!dead0().includes('ernesto')&&CHIDS.filter(x=>(pts[x]||0)>(pts.ernesto||0)).length<3){u.hdd=ea.v;if(ea.v==='hide'){u.hid='ernesto';addp('ernesto',-5,'te escondiste por miedo')}}
    const al=alive().filter(x=>x!==cul),w=dec(s.w),ko=['chelo'];
    if(al.includes(w))ko.push(w);
    const rest=shuf(al.filter(x=>!ko.includes(x)));
@@ -1388,7 +1388,7 @@ async function startGame(){
  const qs=buildTrivia(assign.map(x=>x[1]));
  await clearGame();
  for(const [u,ch] of assign)await db.doc('roles/'+u).set({c:enc(ch)});
- await db.doc('game/state').set(Object.assign(newState(st,w,qs,Math.random()<.35&&CUL(st)!=='valentina',-1),{eh:Math.random()<.3,hid:'',er:''}));
+ await db.doc('game/state').set(Object.assign(newState(st,w,qs,Math.random()<.35&&CUL(st)!=='valentina',-1),{eh:Math.random()<.15,hid:'',er:''}));
  return true;
 }
 let gTimer=null,gSig='',holdKey='',holdT=0;

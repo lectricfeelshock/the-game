@@ -1528,8 +1528,7 @@ async function botFill(s,ev){
  const sus=(ch,cands)=>{ /* el bot sospecha según sus pistas: dorado sobre el asesino pesa mucho, plateado en un inocente lo despista */
   if(ch===cul)return pick(cands);
   const H=HEC[ch]||{},w=cands.map(x=>{let v=1;const hh=H[x]||[];
-   if(x===cul){if(hh[1]&&!(ch==='sofia'&&x==='joaquin'&&s.ce))v+=5;if(hh[0])v+=1.5}
-   else{if(hh[0])v+=2}
+   if(hh[0])v+=2;if(x===cul&&hh[1]&&!(ch==='sofia'&&x==='joaquin'&&s.ce))v+=5
    return v}),t=w.reduce((q,y)=>q+y,0);let r=Math.random()*t;
   for(let k=0;k<cands.length;k++){r-=w[k];if(r<=0)return cands[k]}return cands[cands.length-1]};
  if(ev.ty==='vote'){for(const ch of al){if(skip(ch))continue;const uu=U(ch);if(hasAct(uu,'vote',i))continue;await tAct(uu,'vote',sus(ch,al.filter(x=>x!==ch)),i)}}

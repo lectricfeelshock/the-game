@@ -1525,7 +1525,14 @@ async function botFill(s,ev){
  if(ev.k==='g4q'){const set=COINS[(s.cim||0)%2];for(const ch of CHIDS){if(skip(ch))continue;const uu=U(ch);if(hasAct(uu,'co',i))continue;await tAct(uu,'co',{n:Math.floor(Math.random()*(set.c.length+1)),ids:[]},i)}}
  if(ev.k==='disp1'&&!skip('ernesto')&&G.map.ernesto)await tAct(U('ernesto'),'hd',Math.random()<.5?'hide':'help',i);
  if(ev.ty==='sv'){for(const ch of al){if(skip(ch))continue;const uu=U(ch);if(hasAct(uu,'sv',i))continue;await tAct(uu,'sv',TST.sui?'s':(Math.random()<.75?'h':'s'),i)}}
- if(ev.ty==='vote'){for(const ch of al){if(skip(ch))continue;const uu=U(ch);if(hasAct(uu,'vote',i))continue;await tAct(uu,'vote',pick(al.filter(x=>x!==ch)),i)}}
+ const sus=(ch,cands)=>{ /* el bot sospecha según sus pistas: dorado sobre el asesino pesa mucho, plateado en un inocente lo despista */
+  if(ch===cul)return pick(cands);
+  const H=HEC[ch]||{},w=cands.map(x=>{let v=1;const hh=H[x]||[];
+   if(x===cul){if(hh[1]&&!(ch==='sofia'&&x==='joaquin'&&s.ce))v+=5;if(hh[0])v+=1.5}
+   else{if(hh[0])v+=2}
+   return v}),t=w.reduce((q,y)=>q+y,0);let r=Math.random()*t;
+  for(let k=0;k<cands.length;k++){r-=w[k];if(r<=0)return cands[k]}return cands[cands.length-1]};
+ if(ev.ty==='vote'){for(const ch of al){if(skip(ch))continue;const uu=U(ch);if(hasAct(uu,'vote',i))continue;await tAct(uu,'vote',sus(ch,al.filter(x=>x!==ch)),i)}}
  if(ev.ty==='kill'&&!skip(cul)){const uu=U(cul);if(!hasAct(uu,'kill',i)){await tAct(uu,'kill',shuf((s.ko||[]).slice()).slice(0,2),i)}}
  if(ev.ty==='inv'){const uu=s.lis&&U(s.lis);if(uu&&!skip(s.lis)&&!hasAct(uu,'inv',i))await tAct(uu,'inv',1,i)}
  if(ev.ty==='k2'&&!skip(cul)){const uu=U(cul);if(!hasAct(uu,'k2',i))await tAct(uu,'k2',Math.random()<.5?'escape':pick(al.filter(x=>x!==cul)),i)}

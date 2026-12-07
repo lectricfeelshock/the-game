@@ -590,7 +590,7 @@ const CHX={
  joaquin:{al2:'Sirves otra copa en el comedor, evitando las miradas, y le cuentas un chiste malo a un cuadro porque nadie más te hace caso.',al3:'Revisas el teléfono en un rincón: te escriben los de siempre, los que te cobran. Contestas con mentiras cada vez peores.',dif:2,loc:'la bodega de vinos',arg:['Le debe una fortuna a gente peligrosa y todos lo saben.','Discutió con Aurelio a puerta cerrada la semana pasada.']},
  mauricio:{al2:'Sigues con llamadas del hospital en el pasillo del ala oeste, con el teléfono pegado a la oreja. Si alguien pasa, finges que dictas una receta.',al3:'Caminas de un lado a otro repitiéndote que firmaste lo que firmaste por algo, que ya no hay vuelta atrás.',dif:3,loc:'el pasillo del ala oeste',arg:['Firmó un acta médica que prefiere olvidar.','Lleva años esperando heredar el negocio.']},
  renata:{al2:'Te quedas en la biblioteca con la libreta abierta sin escribir una palabra. Subrayas la misma palabra una y otra vez: «culpable».',al3:'Hablas sola frente a las fotos de tu madre; se te olvida dónde estás y, cuando alguien te toca el hombro, das un brinco.',dif:3,loc:'la biblioteca',arg:['Culpa a Aurelio de la muerte de su madre Elena.','Anda investigando a la familia para publicarlo.']},
- ernesto:{al2:'Hojeas escrituras viejas en el despacho, subrayando fechas con lápiz y murmurando artículos de ley como quien reza.',al3:'Te sirves un whisky y repasas de memoria el pleito por la hacienda, discutiendo en voz baja con un Aurelio imaginario.',dif:2,loc:'el despacho viejo',arg:['Se peleó con Aurelio por la propiedad de la hacienda.','Encubrió legalmente un asunto de su hermano.']},
+ ernesto:{al2:'Lees los papeles de la hacienda en el despacho, con los lentes en la punta de la nariz; cada vez que se oyen pasos los escondes en el saco.',al3:'Sigues leyendo tus papeles junto al bar con un whisky en la mano; si alguien se acerca, los guardas de golpe.',dif:2,loc:'el despacho viejo',arg:['Se peleó con Aurelio por la propiedad de la hacienda.','Encubrió legalmente un asunto de su hermano.']},
  sofia:{al2:'Examinas un jarrón antiguo en la galería, dándole vueltas, calculando en silencio cuánto vale de verdad.',al3:'Miras por la ventana la nevada, pensando en lo que Aurelio llegó a averiguar de ti. Te aprietas las manos frías sin darte cuenta.',dif:2,loc:'la galería de antigüedades',arg:['Fue infiel una vez y Aurelio la investigó.','Sabe lo que vale cada objeto de la casa, y lo que se podría vender.']},
  valentina:{al2:'Estás en la terraza con Tomás, que fuma a tu lado mirando la nieve; escribes en el celular, borrando y reescribiendo el mensaje con el que le vas a pedir a tu abuelo su bendición.',al3:'Te enrollas en la chamarra de Tomás en la terraza y finges que no te importa nada, aunque te tiemblan las manos.',dif:1,loc:'la terraza',arg:['Es consentida y odia que le digan que no.','Discutió con su abuelo esa misma tarde.']},
  tomas:{al2:'Sales con Valentina a la terraza: ella escribe en el celular y tú fumas mirando la nieve, calculando sin darte cuenta cuántos pasos hay hasta el portón.',al3:'Sigues en la terraza con Valentina, tapándola con tu chamarra; tus ojos recorren cada salida de la hacienda y te quedas quieto cada vez que se oye un ruido.',dif:3,loc:'el patio trasero',arg:['Tiene pinta de rufián y nadie sabe de dónde salió.','No se asusta con nada, como si ya lo supiera.']}
@@ -601,7 +601,7 @@ const bonded=(k,v)=>(LIKE[k]||[]).includes(v);
 const SOLO={tomas:{al2:'Fumas en el patio mirando la nieve y calculas, sin darte cuenta, cuántos pasos hay hasta el portón.',al3:'Recorres el patio como si conocieras cada salida de la hacienda; te detienes cada vez que se oye un ruido.'},valentina:{al2:'Escribes en el celular, escondida en la terraza, borrando y reescribiendo el mensaje con el que le vas a pedir a tu abuelo su bendición.',al3:'Te enrollas en una cobija en la terraza y finges que no te importa nada, aunque te tiemblan las manos.'}};
 /* si Valentina o Tomás van en el top 3 de puntos, el grupo los deja separados: así el asesino puede encontrarlos solos */
 const sepVT=pts=>['valentina','tomas'].some(x=>CHIDS.filter(y=>((pts||{})[y]||0)>((pts||{})[x]||0)).length<3);
-const coar=(c,n)=>{const k='al'+n,kil=c.st?CUL(c.st):'';if(c.me==='joaquin'&&n===2&&c.jbt==='bottle')return 'Fuiste a buscar un mejor trago.';if((c.me==='tomas'||c.me==='valentina')&&(kil==='tomas'||kil==='valentina'||sepVT(c.pts)))return SOLO[c.me][k];return (CHX[c.me]||{})[k]};
+const coar=(c,n)=>{const k='al'+n,kil=c.st?CUL(c.st):'';if(c.me==='ernesto'&&n===2&&c.hdd==='help')return 'Estás en el cuarto de seguridad checando las cámaras. Notas que alguien las apagó.';if(c.me==='joaquin'&&n===2&&c.jbt==='bottle')return 'Fuiste a buscar un mejor trago.';if((c.me==='tomas'||c.me==='valentina')&&(kil==='tomas'||kil==='valentina'||sepVT(c.pts)))return SOLO[c.me][k];return (CHX[c.me]||{})[k]};
 /* dónde halla el cuerpo escondido cada quien: justo donde estaba según su coartada */
 const FINDP={pilar:'detrás del piano',joaquin:'tras la cortina del rincón donde contestabas mensajes',mauricio:'en un cuarto del pasillo por el que caminabas, con la puerta entreabierta',renata:'detrás de la cortina, a un paso de las fotos de tu madre',ernesto:'detrás del bar, junto a tu whisky',sofia:'tras la cortina de la ventana donde mirabas la nevada',valentina:'detrás de las macetas de la terraza',tomas:'junto a la leña, en un rincón de la terraza'};
 const LOCof=x=>x==='chelo'?'la cocina':(CHX[x]?CHX[x].loc:'la hacienda');
@@ -736,8 +736,9 @@ const EV=[
   o.ui=h('div',{style:'width:100%'},h('button',{class:'opt',onclick:()=>c.act('jb','sober')},'hay que estar sobrios'),h('button',{class:'opt',onclick:()=>c.act('jb','bottle')},'vamos por la botella secreta'));
   return o}
  if(!ernOk(c))return o;
+ o.cards=[];
  o.body=['Conoces cada rincón de esta hacienda, y esta noche algo no está bien.'];
- if(c.mine){o.body.push(c.mine==='hide'?'Te metes en tu escondite. Aquí nadie te va a encontrar.':'Decides ayudar a averiguar qué pasó.');return o}
+ if(c.mine){o.body.push(c.mine==='hide'?'Te metes en tu escondite. Aquí nadie te va a encontrar.':'Decides ayudar a averiguar qué pasó.');if(c.mine==='help')o.cards=[{l:'tu coartada',t:coar(Object.assign({},c,{hdd:'help'}),2)}];return o}
  o.ui=h('div',{style:'width:100%'},h('button',{class:'opt',onclick:()=>c.act('hd','help')},'ayudar a buscar qué pasó'),h('button',{class:'opt',onclick:()=>c.act('hd','hide')},'esconderme: a mí no me metan'));
  return o}},
 {k:'kill1',tm:'11:37 pm',ti:'El asesino elige a dos víctimas',ty:'kill',cond:b=>!b.includes('x'),th:0,ar:6,f:c=>k1Screen(c)},
@@ -1042,6 +1043,10 @@ function argBtn(c,t){
   const card=[kil,'h2','Recordaste que cuando volvió la luz '+N(kil).split(' ')[0]+' no estaba con los demás: llegó a la sala después que todos.'];
   const k=out.findIndex(o=>o[0]===kil);
   if(k>=0)out[k]=card;else out.unshift(card);
+ }
+ if(t===3&&c.me==='ernesto'&&!c.cul&&c.hdd==='help'){ /* checó las cámaras: solo Aurelio, Joaquín, Mauricio y él tienen acceso */
+  const cs=['joaquin','mauricio'].filter(x=>(c.alive||[]).includes(x));
+  if(cs.length){const x=cs[(sd>>>5)%cs.length];place([x,'h2','Las cámaras del cuarto de seguridad estaban apagadas, y solo tienen acceso Aurelio, Joaquín, Mauricio y tú. Si no fuiste tú, pudo ser '+N(x).split(' ')[0]+'.'])}
  }
  if(t===2&&c.me==='joaquin'&&!c.cul&&c.jbt==='bottle'){ /* el trago le pegó: un solo argumento negro, 70% al azar y 30% el asesino */
   const oth=(c.alive||[]).filter(x=>x!==c.me&&CH[x]);
@@ -1721,7 +1726,7 @@ async function startGame(){
  const qs=buildTrivia(assign.map(x=>x[1]));
  await clearGame();
  for(const [u,ch] of assign)await db.doc('roles/'+u).set({c:enc(ch)});
- await db.doc('game/state').set(Object.assign(newState(st,w,qs,Math.random()<.35&&CUL(st)!=='valentina',-1),{eh:Math.random()<.08,jb:Math.random()<.3,hid:'',er:''}));
+ await db.doc('game/state').set(Object.assign(newState(st,w,qs,Math.random()<.35&&CUL(st)!=='valentina',-1),{eh:Math.random()<.4,jb:Math.random()<.3,hid:'',er:''}));
  return true;
 }
 let gTimer=null,gSig='',holdKey='',holdT=0;

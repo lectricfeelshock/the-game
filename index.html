@@ -1516,12 +1516,13 @@ async function advance(delta){
    const vd=Object.assign({},s.vd||{});const vr={};actsOf('vote',vi).forEach(z=>{const ch=G.uidChar[z.u];if(ch)vr[ch]=z.a.v});vd[ev.k]=vr;u.vd=vd;
   }
   if(ev.k==='kill1'){
-   const vtOk=sepVT(pts)||cul==='valentina'||cul==='tomas';
+   const t3=CHIDS.filter(x=>CHIDS.filter(y=>(pts[y]||0)>(pts[x]||0)).length<3);
    const ea=G.map.ernesto&&G.acts[G.map.ernesto]&&G.acts[G.map.ernesto].hd;
    if(s.eh&&ea&&ea.e===EVI('disp1')&&cul!=='ernesto'&&!dead0().includes('ernesto')&&CHIDS.filter(x=>(pts[x]||0)>(pts.ernesto||0)).length<3){u.hdd=ea.v;if(ea.v==='hide'){u.hid='ernesto';addp('ernesto',-5,'te escondiste por miedo')}else addp('ernesto',2,'ayudaste a buscar qué pasó')}
    const al=alive().filter(x=>x!==cul),w=dec(s.w),ko=['chelo'];
    if(al.includes(w))ko.push(w);
-   const rest=shuf(al.filter(x=>!ko.includes(x)&&(vtOk||(x!=='valentina'&&x!=='tomas'))));
+   let rest=shuf(al.filter(x=>!ko.includes(x)&&t3.includes(x)));
+   if(!rest.length)rest=shuf(al.filter(x=>!ko.includes(x))).sort((a,b)=>(pts[b]||0)-(pts[a]||0));
    if(rest.length)ko.push(rest[0]);
    u.ko=ko;
   }

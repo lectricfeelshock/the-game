@@ -664,8 +664,8 @@ const MEN=['joaquin','mauricio','ernesto','tomas'];
 const FZ={valentina:2,pilar:6,joaquin:5,ernesto:5,sofia:5,mauricio:8,renata:8,tomas:8};
 const fuerza=(x,p)=>(FZ[x]||5)+((p&&p[x])||0)/2;
 const ACC=['valentina','joaquin'];
-const MTH=k=>MEN.includes(k)?'lo asfixiaron':'lo acuchillaron';
-const scnTxt=(st,ce)=>{const k=CUL(st);if(ce)return MEN.includes(k)?'Don Aurelio está en el suelo del estudio, con el rostro morado y marcas en el cuello: se ve que lo asfixiaron.':'Don Aurelio yace en el estudio con el cuello cortado: se ve que lo acuchillaron.';if(ACC.includes(k))return 'Don Aurelio yace tirado junto al escritorio, sin pulso. Una silla caída, nada más fuera de lugar: podría ser un infarto, o una caída.';if(ce)return MEN.includes(k)?'Don Aurelio está en el suelo del estudio, con el rostro morado y marcas en el cuello: alguien lo asfixió.':'Don Aurelio yace en el estudio con el cuello cortado de lado a lado: alguien lo mató a sangre fría.';return SCN.sui};
+const MTH=(k,ms)=>MEN.includes(k)&&!ms?'lo asfixiaron':'lo acuchillaron';
+const scnTxt=(st,ce,ms)=>{const k=CUL(st);if(ms&&!ce)return 'Don Aurelio yace en el estudio con el cuello cortado: se ve que lo acuchillaron. El cuchillo sigue ahí, limpio de huellas.';if(ce)return MEN.includes(k)?'Don Aurelio está en el suelo del estudio, con el rostro morado y marcas en el cuello: se ve que lo asfixiaron.':'Don Aurelio yace en el estudio con el cuello cortado: se ve que lo acuchillaron.';if(ACC.includes(k))return 'Don Aurelio yace tirado junto al escritorio, sin pulso. Una silla caída, nada más fuera de lugar: podría ser un infarto, o una caída.';if(ce)return MEN.includes(k)?'Don Aurelio está en el suelo del estudio, con el rostro morado y marcas en el cuello: alguien lo asfixió.':'Don Aurelio yace en el estudio con el cuello cortado de lado a lado: alguien lo mató a sangre fría.';return SCN.sui};
 const SCN={sui:'Don Aurelio está sentado en su escritorio, con el cuello cortado y una navaja en la mano. La ventana está cerrada por dentro y todo está en su lugar. Todo indica que se quitó la vida.',hom:'El estudio está revuelto: hay papeles en el suelo, una lámpara caída y el reloj de pared detenido. Don Aurelio tiene un golpe en la cabeza y los ojos abiertos.'};
 const flagsOf=s=>(s.br||'')+(s.ce?'c':'')+(s.x?'x':'')+(s.esc?'e':'');
 const CUL=s=>ST[s].cul;
@@ -679,6 +679,8 @@ function recapItems(c){
  const me=c.me,F=x=>x==='chelo'?'Chelo':N(x).split(' ')[0],sg=d=>(d>0?'+':d<0?'−':'±')+Math.abs(d)+(Math.abs(d)===1?' punto':' puntos');
  const L=(c.log||[]).filter(x=>x.c===me),by=w=>L.filter(x=>x.w.indexOf(w)===0),it=[],Q=a=>a.length?a.join(', '):'nadie';
  const acc=ACC.includes(CUL(c.st));
+ by('ventana').forEach(e=>it.push({l:'la ventana',t:e.w.replace('ventana: ','').replace(/^./,m=>m.toUpperCase()),x:sg(e.d)}));
+ by('voto ').forEach(e=>it.push({l:'tu voto',t:e.w.replace(/^voto \d: /,'').replace(/^./,m=>m.toUpperCase()),x:sg(e.d)}));
  by('sondeo').forEach(e=>it.push({l:'antes de la fiesta',t:e.w.replace('sondeo: ',''),x:sg(e.d)}));
  by('decisión previa').forEach(e=>it.push({l:'antes de la fiesta',t:'Decidiste: '+e.w.replace('decisión previa: ','').toLowerCase(),x:sg(e.d)}));
  if(c.g1){const p=(c.mis||{})[me]||0,w=g1w(me,c.mis,c.wn),pr=[];if(p)pr.push('Perdiste '+p+(p===1?' ronda (':' rondas (')+'−'+3*p+')');if(w)pr.push('Ganaste '+w+(w===1?' ronda (+':' rondas (+')+w+')');it.push({l:'la maleta navideña',t:pr.join(' · ')||'Sin rondas marcadas',x:'Total: '+sg(w-3*p)})}
@@ -735,23 +737,23 @@ const EV=[
 {k:'g2',tm:'9:00 pm',ti:'Juego 2: karaoke de la familia',th:2,ar:8,f:c=>({title:'juego 2 · karaoke de la familia',body:['Pilar se sienta al piano. Cada quien canta una de las canciones que eligió.'],cards:[{l:'tu canción',t:c.song||CH[c.me].song,x:'Un minuto en el escenario. Después todos califican.'}]})},
 {k:'rate',tm:'9:15 pm',ti:'Calificación del karaoke (1 a 5 estrellas)',ty:'rate',th:3,ar:7,f:c=>rateScreen(c)},
 {k:'rateres',tm:'9:20 pm',ti:'Resultado del karaoke',th:1,ar:6,f:c=>({title:'resultado del karaoke',body:['1.º gana 3 puntos, 2.º gana 2, 3.º gana 1. Los demás pierden uno.'],cards:(c.rk||[]).map((x,i)=>({l:(i+1)+'° lugar',t:N(x.c),x:x.avg+' ★ promedio'}))})},
-{k:'g3',tm:'9:25 pm',ti:'Juego 3: trivia',th:3,ar:7,f:c=>({title:'juego 3 · trivia',body:['Cinco preguntas para cada quien, por turnos, con tres opciones. Las dos primeras son fáciles (2 puntos), las dos siguientes normales (4) y la última es muy difícil (8).']})},
+{k:'g3',tm:'9:25 pm',ti:'Juego 3: trivia',th:3,ar:7,f:c=>({title:'juego 3 · trivia',body:['Cinco preguntas para cada quien, por turnos, con tres opciones. Van de menos a más difíciles, y no sabrás cuánto vale cada una.']})},
 {k:'g3q',tm:'9:30 pm',ti:'Trivia (el director avanza pregunta por pregunta)',ty:'trivia',th:2,ar:21,f:c=>triviaScreen(c)},
 {k:'g3res',tm:'10:00 pm',ti:'Resultados de la trivia',th:5,ar:11,f:c=>({title:'resultados de la trivia',body:['Así van los puntos.'],cards:scoreCards(c)})},
 {k:'retire',tm:'10:05 pm',ti:'Don Aurelio se retira',th:5,ar:18,f:c=>({title:'Don Aurelio se retira',body:['«Ya me cansé, mis queridos. Sigan sin mí.»','«Voy a descansar un rato en mi estudio. Pero en la cena tengo algo que decirle a cada uno de ustedes.»','Chelo lo acompaña al estudio y cierra la puerta tras de sí.']})},
 {k:'coar0',tm:'10:06 pm',ti:'Tú sigues con lo tuyo (coartada)',th:1,ar:13,f:c=>({title:c.cul?'':'Mientras tanto, tú...',cards:c.cul?[{l:'hora de actuar',t:'eres el asesino',x:(c.me==='valentina'?ST[c.st].truth.split(' Discutieron')[0]+' Es tu momento: vas a hablar seriamente con él, a solas. Ve al estudio.':ST[c.st].truth+' Aurelio se retiró al estudio: es tu momento para estar a solas con él. Ve ahora.'),tone:'k'}]:[{l:'tu coartada',t:CH[c.me].al}]})},
-{k:'deed',tm:'10:08 pm',ti:'El asesino va por Aurelio (en el estudio)',th:5,ar:3,f:c=>c.cul?{title:'Mientras tanto, tú...',cards:[{l:'solo tú lo sabes',tone:'k',t:c.me==='valentina'?'Un empujón que sale mal':(c.me==='joaquin'?(c.ce?'Te topas con Chelo':'Una venganza simbólica'):(c.ce?'Te topas con Chelo':'Encuentras a Aurelio solo')),x:(c.me==='joaquin'&&!c.ce)?'Entras al estudio y discuten. Entre la plática ves, en el estudio de Aurelio, un trofeo que era de tu padre. Lo tomas, rodeas a Aurelio y lo golpeas por detrás en la cabeza: cae y ya no se mueve. No montas nada; lo dejas tirado junto al escritorio. Entonces se va la luz y te mueves hacia la sala.':c.me==='valentina'?'Entras al estudio y discuten a gritos. Lo empujas, cae y se golpea la cabeza con el escritorio: ya no respira. Entras en pánico; tomas la navaja del escritorio por si acaso, pero no te atreves a montar nada. Entonces se va la luz y te mueves hacia la sala.':(c.ce?'En el pasillo Chelo te ve. La noqueas, la amarras y la encierras. Entras al estudio, discuten y '+(MEN.includes(c.me)?'lo asfixias antes de que grite':'le cortas el cuello con el cuchillo de cocina que traías escondido')+'. Justo entonces se va la luz: no hay tiempo de acomodar nada ni de montar un suicidio.':'Entras al estudio y discuten. '+(MEN.includes(c.me)?'Lo asfixias. Con la navaja que había sobre el escritorio le cortas el cuello':'Le cortas el cuello con el cuchillo de cocina que traías escondido, lo guardas y tomas la navaja del escritorio')+', se la pones en la mano y lo acomodas en su silla para que parezca un suicidio. Entonces se va la luz y te mueves hacia la sala.')}]}:{title:'la noche avanza',body:['Las conversaciones siguen en la sala, entre risas y brindis.']}},
+{k:'deed',tm:'10:08 pm',ti:'El asesino va por Aurelio (en el estudio)',th:5,ar:3,f:c=>c.cul?{title:'Mientras tanto, tú...',cards:[{l:'solo tú lo sabes',tone:'k',t:c.me==='valentina'?'Un empujón que sale mal':(c.me==='joaquin'?(c.ce?'Te topas con Chelo':'Una venganza simbólica'):(c.ce?'Te topas con Chelo':'Encuentras a Aurelio solo')),x:(c.me==='joaquin'&&!c.ce)?'Entras al estudio y discuten. Entre la plática ves, en el estudio de Aurelio, un trofeo que era de tu padre. Lo tomas, rodeas a Aurelio y lo golpeas por detrás en la cabeza: cae y ya no se mueve. No montas nada; lo dejas tirado junto al escritorio. Entonces se va la luz y te mueves hacia la sala.':c.me==='valentina'?'Entras al estudio y discuten a gritos. Lo empujas, cae y se golpea la cabeza con el escritorio: ya no respira. Entras en pánico; tomas la navaja del escritorio por si acaso, pero no te atreves a montar nada. Entonces se va la luz y te mueves hacia la sala.':(c.ce?'En el pasillo Chelo te ve. La noqueas, la amarras y la encierras. Entras al estudio, discuten y '+(MEN.includes(c.me)?'lo asfixias antes de que grite':'le cortas el cuello con el cuchillo de cocina que traías escondido')+'. Justo entonces se va la luz: no hay tiempo de acomodar nada ni de montar un suicidio.':(c.ms?'Entras al estudio con guantes puestos y discuten. Lo apuñalas con el cuchillo de cocina que traías escondido y lo dejas ahí, sin montar nada: con los guantes no quedan huellas. Entonces se va la luz y te mueves hacia la sala.':'Entras al estudio y discuten. '+(MEN.includes(c.me)?'Lo asfixias. Con la navaja que había sobre el escritorio le cortas el cuello':'Le cortas el cuello con el cuchillo de cocina que traías escondido, lo guardas y tomas la navaja del escritorio')+', se la pones en la mano y lo acomodas en su silla para que parezca un suicidio. Entonces se va la luz y te mueves hacia la sala.'))}]}:{title:'la noche avanza',body:['Las conversaciones siguen en la sala, entre risas y brindis.']}},
 {k:'black',tm:'10:10 pm',ti:'Apagón',ty:'black',th:0,ar:0,f:c=>({black:true,text:c.cul?'muévete a la sala':'se fue la luz'})},
 {k:'noise',tm:'10:11 pm',ti:'El ruido (solo si el asesino topó a Chelo)',cond:b=>b.includes('c'),th:4,ar:16,cue:'Tira la charola ahora.',f:c=>({title:'¡se oyó un golpe!',body:['Un ruido seco vino del estudio.']})},
 {k:'light',tm:'10:12 pm',ti:'Vuelve la luz',th:1,ar:1,f:c=>({title:'vuelve la luz',body:['La familia se reúne en la sala. Faltan Don Aurelio y Chelo.'],cards:c.cul?[{l:'solo tú lo sabes',t:'llegas unos segundos tarde',x:N(c.w)+' lo nota. Cuidado con lo que dices.',tone:'k'}]:[]})},
 {k:'check',tm:'10:13 pm',ti:'¿Qué habrá pasado? ¿Alguien revisa?',ty:'check',th:5,ar:17,f:c=>chkScreen(c)},
-{k:'found',tm:'10:15 pm',ti:'Se descubre el cuerpo (si alguien revisó)',cond:b=>b.includes('y'),th:4,ar:9,f:c=>({title:'Don Aurelio está muerto',body:[N(c.by)+' entra al estudio y grita.'].concat((ACC.includes(CUL(c.st))&&!c.ce)?['Está tirado junto al escritorio, sin pulso. Parece que pudo ser un infarto.']:(c.ce?['Es evidente que lo asesinaron: se ve que '+MTH(CUL(c.st))+'.','Chelo no aparece por ningún lado.']:['Parece que se quitó la vida.','Chelo llega corriendo detrás y asegura que no sabe qué pasó: solo salió un momento a la cocina.'])),cards:c.me===c.by?[{l:'lo que ves en el estudio',t:'cuéntalo en voz alta, con tus palabras',x:scnTxt(c.st,c.ce)}]:[]})},
+{k:'found',tm:'10:15 pm',ti:'Se descubre el cuerpo (si alguien revisó)',cond:b=>b.includes('y'),th:4,ar:9,f:c=>({title:'Don Aurelio está muerto',body:[N(c.by)+' entra al estudio y grita.'].concat((ACC.includes(CUL(c.st))&&!c.ce)?['Está tirado junto al escritorio, sin pulso. Parece que pudo ser un infarto.']:((c.ce||c.ms)?['Es evidente que lo asesinaron: se ve que '+MTH(CUL(c.st),c.ms)+'.','Chelo no aparece por ningún lado.']:['Parece que se quitó la vida.','Chelo llega corriendo detrás y asegura que no sabe qué pasó: solo salió un momento a la cocina.'])),cards:c.me===c.by?[{l:'lo que ves en el estudio',t:'cuéntalo en voz alta, con tus palabras',x:scnTxt(c.st,c.ce,c.ms)}]:[]})},
 {k:'nobody',tm:'10:15 pm',ti:'Nadie revisó',cond:b=>b.includes('n'),th:5,ar:4,f:c=>({title:'nadie va a revisar',body:['El tiempo pasa, pero Don Aurelio no vuelve.','«Que siga el juego», dice alguien.']})},
 {k:'g4',tm:'10:20 pm',ti:'Juego 4: busca las monedas (solo si nadie revisó)',cond:b=>b.includes('n'),th:2,ar:21,f:c=>({title:'juego 4 · busca las monedas',body:['Hay monedas de oro escondidas en una imagen del estudio de Don Aurelio.','Tienen un minuto y medio. Toquen cada moneda que encuentren.'],cards:[{l:'cómo se juega',t:'Pellizca con dos dedos para hacer zoom.',x:'Gira tu celular para ver la imagen completa.'},{l:'puntos',t:'Gana quien encuentre más monedas',x:'1.º +3 · 2.º +2 · 3.º +1'}]})},
 {k:'g4q',tm:'10:22 pm',ti:'Monedas: 1 min 30 s (empieza al avanzar)',ty:'coin',cond:b=>b.includes('n'),th:2,ar:21,f:c=>coinScreen(c)},
 {k:'g4res',tm:'10:25 pm',ti:'Resultado de las monedas',cond:b=>b.includes('n'),th:5,ar:11,f:c=>coinRes(c)},
 {k:'late',tm:'10:35 pm',ti:'Chelo grita y avisa (si nadie revisó)',cond:b=>b.includes('n'),th:4,ar:20,f:c=>({title:'Chelo aparece gritando',body:c.ce?['Chelo, con las muñecas marcadas por las cuerdas, logra liberarse.','«¡Mataron a Don Aurelio!»']:['«¡Don Aurelio ha muerto!»']})},
-{k:'scene',tm:'10:40 pm',ti:'Todos van al estudio',th:2,ar:10,f:c=>({title:'todos van al estudio',body:[(ACC.includes(CUL(c.st))&&!c.ce)?'Parece un infarto, pero algo no cuadra: todos dudan.':(c.ce?'Es evidente que fue un asesinato: se ve que '+MTH(CUL(c.st))+'.':'Aunque parece un suicidio, todos dudan.')],cards:c.me==='tomas'&&!c.cul?[{l:'tu reacción',t:'quieres verte duro, pero te quiebras',x:'Intentas mantener la cara de rudo, pero ver a Aurelio así te deja en shock. Es tu primera Nochebuena aquí y nunca habías estado tan cerca de algo así.'}]:[]})},
+{k:'scene',tm:'10:40 pm',ti:'Todos van al estudio',th:2,ar:10,f:c=>({title:'todos van al estudio',body:[(ACC.includes(CUL(c.st))&&!c.ce)?'Parece un infarto, pero algo no cuadra: todos dudan.':((c.ce||c.ms)?'Es evidente que fue un asesinato: se ve que '+MTH(CUL(c.st),c.ms)+'.':'Aunque parece un suicidio, todos dudan.')],cards:c.me==='tomas'&&!c.cul?[{l:'tu reacción',t:'quieres verte duro, pero te quiebras',x:'Intentas mantener la cara de rudo, pero ver a Aurelio así te deja en shock. Es tu primera Nochebuena aquí y nunca habías estado tan cerca de algo así.'}]:[]})},
 {k:'turns1',tm:'10:45 pm',ti:'Debate: cada quien cuenta su coartada (por turnos)',ty:'turn',turns:1,th:3,ar:12,f:c=>turnScreen(c,{title:'el debate',my:'Cuenta qué hacías y con quién estabas cuando pasó todo.',other:'Escucha su coartada.',cards:[c.cul?{l:'tu coartada',t:ST[c.st].fal}:{l:'tu coartada',t:PUB1[c.me]||(CH[c.me]||{}).al}]})},
 {k:'sv',tm:'10:55 pm',ti:'Votación: ¿homicidio o suicidio?',ty:'sv',cond:b=>!b.includes('c'),th:3,ar:19,f:c=>svScreen(c)},
 {k:'svres',tm:'11:00 pm',ti:'Resultado: ¿asesinato o no?',cond:b=>!b.includes('c'),th:4,ar:12,f:c=>({title:'resultado de la votación',body:[c.fl.includes('x')?'Todos votaron que no hubo asesinato.':'La mayoría piensa que fue un asesinato.']})},
@@ -767,6 +769,11 @@ const EV=[
   o.body=['La noche está muy tensa. ¿Ameritará un buen trago?'];o.cards=[];
   if(c.mine){o.body.push(c.mine==='bottle'?'Te escabulles por la botella secreta.':'Mejor mantener la cabeza fría.');if(c.mine!=='bottle')o.cards=[{l:'tu coartada',t:coar(c,2)}];return o}
   o.ui=h('div',{style:'width:100%'},h('button',{class:'opt',onclick:()=>c.act('jb','sober')},'hay que estar sobrios'),h('button',{class:'opt',onclick:()=>c.act('jb','bottle')},'vamos por la botella secreta'));
+  return o}
+ if(c.me==='tomas'&&!c.cul&&c.tw&&!(c.dead||[]).includes('tomas')){
+  o.body=['Estabas investigando los alrededores de la casa y notaste una ventana a medio abrir. ¿Qué habrá dentro?'];o.cards=[];
+  if(c.mine){o.body.push(c.mine==='in'?'Te cuelas por la ventana, con cuidado de no hacer ruido.':'Mejor vuelves con los otros antes de que noten tu ausencia.');if(c.mine==='back')o.cards=[{l:'tu coartada',t:coar(c,2)}];return o}
+  o.ui=h('div',{style:'width:100%'},h('button',{class:'opt',onclick:()=>c.act('tw','in')},'entrar'),h('button',{class:'opt',onclick:()=>c.act('tw','back')},'mejor volver con los otros'));
   return o}
  if(!ernOk(c))return o;
  o.cards=[];
@@ -922,6 +929,147 @@ const THARD=[
 ['¿Qué tratado puso fin a la Primera Guerra Mundial con Alemania en 1919?','El Tratado de Versalles','El Tratado de Tordesillas','La Paz de Westfalia'],
 ['¿Cuál es el punto más profundo de los océanos?','La fosa de las Marianas','La fosa de Puerto Rico','La fosa de Java']
 ];
+/* trivia por tema (lo que puso la familia): 2 fáciles, 2 normales, 1 difícil de cada uno */
+const TTOP={
+'La Pantera Rosa':[
+['¿De qué color es la Pantera Rosa?','Rosa','Azul','Gris'],
+['¿La Pantera Rosa habla en sus caricaturas?','No, es muda','Sí, con voz grave','Solo canta'],
+['¿Quién compuso el famoso tema de «La Pantera Rosa»?','Henry Mancini','John Williams','Ennio Morricone'],
+['¿Con qué película de 1963 apareció por primera vez la Pantera Rosa?','«La pantera rosa»','«Los cazafantasmas»','«Mary Poppins»'],
+['¿Cómo se llama el inspector torpe de las películas de la Pantera Rosa?','Clouseau','Gadget','Columbo']],
+'Los Picapiedra':[
+['¿Cómo se llama la familia prehistórica de Piedradura?','Los Picapiedra','Los Supersónicos','Los Locos Addams'],
+['¿Cuál es el grito característico de Pedro Picapiedra?','«¡Yaba daba du!»','«¡Eureka!»','«¡Cowabunga!»'],
+['¿Cómo se llama el vecino y mejor amigo de Pedro?','Pablo Mármol','Pedro Piedra','Pablo Picapiedra'],
+['¿Cómo se llama la esposa de Pedro Picapiedra?','Vilma','Betty','Wilma Mármol'],
+['¿Cómo se llama la hija de Pedro y Vilma?','Pebbles (Pebbles Picapiedra)','Bam-Bam','Dino']],
+'Hora de aventura':[
+['¿Cómo se llama el protagonista humano de «Hora de aventura»?','Finn','Jake','Marcelino'],
+['¿Qué animal es Jake?','Un perro','Un gato','Un conejo'],
+['¿Cómo se llama el villano de hielo?','El Rey Helado','El Lich','Gunter'],
+['¿Cómo se llama la consola parlante que vive con Finn y Jake?','BMO','Neptr','R2'],
+['¿Cómo se llama la reina vampira que es amiga de Finn y Jake?','Marceline','Bonnibel','Lumpy']],
+'Coraje, el perro cobarde':[
+['¿Qué animal es Coraje?','Un perro','Un gato','Un conejo'],
+['¿Cómo se llama la dueña amable de Coraje?','Muriel','Eustaquio','Ana'],
+['¿Cómo se llama el dueño gruñón de la casa?','Eustaquio','Muriel','Pedro'],
+['¿Cómo se llama el pueblo donde viven?','Ninguna parte (Nowhere)','Pueblo Paleta','Springfield'],
+['¿De qué color es Coraje?','Rosa','Café','Blanco']],
+'Billy y Mandy':[
+['¿Quién acompaña a Billy y Mandy como su «esclavo»?','La Parca','Drácula','El Diablo'],
+['¿Cómo se llama el niño tonto de la serie?','Billy','Mandy','Irwin'],
+['¿Quién es Mandy en la serie?','Una niña fría y mandona','Una bruja','La hermana de Billy'],
+['¿Cuál es el color de la capa de la Parca?','Negra','Roja','Blanca'],
+['¿De qué canal es «Las sombrías aventuras de Billy y Mandy»?','Cartoon Network','Nickelodeon','Disney Channel']],
+'Demon Slayer':[
+['¿Cómo se llama el protagonista?','Tanjiro Kamado','Naruto Uzumaki','Son Goku'],
+['¿Qué lleva Nezuko en la boca?','Un bambú','Una máscara','Una flor'],
+['¿Qué es Nezuko, la hermana de Tanjiro?','Una demonio','Una espadachina','Una bruja'],
+['¿Cómo se llama el villano principal, el rey de los demonios?','Muzan Kibutsuji','Sasuke','Frieza'],
+['¿Qué estudio animó «Demon Slayer»?','Ufotable','MAPPA','Toei Animation']],
+'The Legend of Zelda':[
+['¿Cómo se llama el héroe de la saga?','Link','Zelda','Mario'],
+['¿Qué empresa creó el juego?','Nintendo','Sega','Sony'],
+['¿Cómo se llama el villano principal?','Ganon','Bowser','Sephiroth'],
+['¿Cómo se llama la yegua de Link?','Epona','Pegaso','Rocinante'],
+['¿En qué año salió el primer «The Legend of Zelda»?','1986','1990','1983']],
+'Clash Royale':[
+['¿Qué empresa creó «Clash Royale»?','Supercell','Zynga','King'],
+['¿Cómo se llama el recurso que se gasta para jugar cartas?','Elixir','Maná','Energía'],
+['¿Qué se destruye para ganar una partida?','Las torres del rival','El castillo del rey','Los cofres'],
+['¿Cuántas torres tiene cada jugador (rey y princesas)?','Tres','Dos','Cinco'],
+['¿En qué año salió a nivel mundial?','2016','2013','2019']],
+'Bomberman':[
+['¿Con qué elimina a sus enemigos Bomberman?','Con bombas','Con espadas','Con magia'],
+['¿De qué color suele ser Bomberman (el clásico)?','Blanco','Verde','Negro'],
+['¿De qué país es la saga original?','Japón','Estados Unidos','Corea'],
+['¿Qué compañía japonesa creó el primer «Bomberman»?','Hudson Soft','Capcom','Konami'],
+['¿En qué año salió el primer «Bomberman»?','1983','1995','1975']],
+'Call of Duty: Modern Warfare III':[
+['¿De qué género es «Call of Duty»?','Disparos en primera persona','Carreras','Deportes'],
+['¿De qué es la serie «Call of Duty»?','De guerra','De fantasía','De cocina'],
+['¿En qué año salió «Modern Warfare III» (el reciente)?','2023','2019','2016'],
+['¿Qué compañía publica «Call of Duty»?','Activision','Ubisoft','EA'],
+['¿Qué estudio desarrolló «Modern Warfare III» (2023)?','Sledgehammer Games','Infinity Ward','Treyarch']],
+'The Bear':[
+['¿Qué negocio maneja el protagonista?','Un restaurante','Una barbería','Un taller mecánico'],
+['¿En qué ciudad se ubica la serie?','Chicago','Nueva York','Los Ángeles'],
+['¿Cómo se llama el protagonista, el chef?','Carmy','Sydney','Richie'],
+['¿Cuál es el trabajo previo de Carmy, que viene de restaurantes de lujo?','Chef de alta cocina','Abogado','Bombero'],
+['¿Qué se vendía en el restaurante original?','Sándwiches de carne italiana (Italian beef)','Hot dogs de cerdo','Pizzas de masa gruesa']],
+'Breaking Bad':[
+['¿Qué enseña Walter White al inicio de la serie?','Química','Historia','Matemáticas'],
+['¿Cuál es el seudónimo de Walter White?','Heisenberg','Einstein','Oppenheimer'],
+['¿De qué color es el producto que cocina?','Azul','Verde','Rojo'],
+['¿Cómo se llama su socio y exalumno?','Jesse Pinkman','Saul Goodman','Hank Schrader'],
+['¿En qué ciudad se desarrolla la serie?','Albuquerque','Phoenix','Tucson']],
+'Yellowstone':[
+['¿En qué estado de Estados Unidos está el rancho?','Montana','Texas','Colorado'],
+['¿Qué tipo de lugar es «Yellowstone» en la serie?','Un rancho de ganado','Un hotel','Una escuela'],
+['¿Quién interpreta a John Dutton?','Kevin Costner','Sam Elliott','Tommy Lee Jones'],
+['¿Cómo se llama el vaquero leal que trabaja para John Dutton?','Rip','Kayce','Jamie'],
+['¿Quién es el creador de la serie?','Taylor Sheridan','Vince Gilligan','David Chase']],
+'Outlander':[
+['¿Cómo se llama la protagonista?','Claire','Brianna','Jenny'],
+['¿Cómo se llama el highlander que es su gran amor?','Jamie Fraser','Frank Randall','Murtagh'],
+['¿Qué le pasa a Claire con las piedras?','Viaja en el tiempo','Se vuelve invisible','Lee mentes'],
+['¿A qué país viaja Claire en el tiempo?','Escocia','Irlanda','Francia'],
+['¿Quién escribió las novelas?','Diana Gabaldon','J. K. Rowling','Suzanne Collins']],
+'Merlí':[
+['¿En qué ciudad está ambientada?','Barcelona','Madrid','Valencia'],
+['¿Qué materia enseña Merlí?','Filosofía','Historia','Matemáticas'],
+['¿Dónde enseña Merlí?','En una preparatoria (instituto)','En una universidad','En una cárcel'],
+['¿Cómo se les llama a sus alumnos, por la escuela filosófica de Aristóteles?','Peripatéticos','Estoicos','Cínicos'],
+['¿Cómo se llama su hijo, también alumno?','Bruno','Pol','Iván']],
+'Rocky':[
+['¿Quién interpreta a Rocky Balboa?','Sylvester Stallone','Arnold Schwarzenegger','Bruce Willis'],
+['¿En qué deporte compite Rocky?','Boxeo','Lucha libre','Karate'],
+['¿En qué ciudad corre Rocky y sube las escaleras del museo?','Filadelfia','Nueva York','Boston'],
+['¿Cómo se llama el campeón al que reta en la primera película?','Apollo Creed','Clubber Lang','Ivan Drago'],
+['¿En qué año se estrenó la primera «Rocky»?','1976','1982','1969']],
+'Spider-Man':[
+['¿Cómo se llama Spider-Man en su vida normal?','Peter Parker','Bruce Wayne','Clark Kent'],
+['¿Quién interpreta a Peter Parker en «The Amazing Spider-Man» (2012)?','Andrew Garfield','Tobey Maguire','Tom Holland'],
+['¿Cómo se llama el tío de Peter Parker?','Ben','Frank','Richard'],
+['¿Cómo se llama el villano de «The Amazing Spider-Man» (2012), un científico que se vuelve reptil?','El Lagarto','Doctor Octopus','El Duende Verde'],
+['¿Quiénes crearon a Spider-Man?','Stan Lee y Steve Ditko','Stan Lee y Jack Kirby','Bob Kane y Bill Finger']],
+'Joker':[
+['¿Quién interpreta a Arthur Fleck en «Joker» (2019)?','Joaquin Phoenix','Heath Ledger','Jared Leto'],
+['¿Cómo se llama la ciudad de «Joker»?','Gotham','Metrópolis','Central City'],
+['¿A qué se dedica Arthur Fleck al inicio?','A ser payaso','A ser policía','A ser chef'],
+['¿Quién compuso la música de «Joker» (2019)?','Hildur Guðnadóttir','Hans Zimmer','Ludwig Göransson'],
+['¿Quién dirigió «Joker» (2019)?','Todd Phillips','Martin Scorsese','Christopher Nolan']],
+'Hércules (Disney)':[
+['¿Quién es el padre de Hércules en la película?','Zeus','Hades','Poseidón'],
+['¿Cómo se llama el villano, dios del inframundo?','Hades','Zeus','Ares'],
+['¿Cómo se llama el caballo alado?','Pegaso','Bucéfalo','Epona'],
+['¿Cómo se llama la heroína?','Megara','Atenea','Penélope'],
+['¿Cómo se llama el entrenador de héroes de Hércules (un sátiro)?','Philoctetes (Fil)','Quirón','Hermes']],
+'Los juegos del hambre':[
+['¿Cómo se llama la protagonista?','Katniss Everdeen','Bella Swan','Tris Prior'],
+['¿Qué actriz interpreta a Katniss?','Jennifer Lawrence','Emma Stone','Kristen Stewart'],
+['¿De qué distrito viene Katniss?','Distrito 12','Distrito 1','Distrito 4'],
+['¿Cómo se llama el mentor de Katniss?','Haymitch Abernathy','Cinna','Peeta Mellark'],
+['¿Quién escribió las novelas?','Suzanne Collins','J. K. Rowling','Veronica Roth']],
+'Cuestión de tiempo':[
+['¿Qué poder tiene la familia del protagonista?','Viajar en el tiempo','Leer la mente','Volverse invisible'],
+['¿Cómo se llama el protagonista?','Tim','Nick','Harry'],
+['¿De qué país es la película?','Reino Unido','Estados Unidos','Australia'],
+['¿Cómo se llama la mujer que conoce y de la que se enamora?','Mary','Emma','Sofía'],
+['¿Quién dirigió «Cuestión de tiempo»?','Richard Curtis','Christopher Nolan','Nora Ephron']],
+'Barbie y juguetes':[
+['¿Cómo se llama el novio de Barbie?','Ken','Max','Tom'],
+['¿De qué país es la empresa de juguetes LEGO?','Dinamarca','Suecia','Alemania'],
+['¿Qué empresa fabrica los muñecos G.I. Joe?','Hasbro','Mattel','Playmobil'],
+['¿Qué empresa creó a Barbie?','Mattel','Hasbro','MGA'],
+['¿En qué año salió la primera muñeca Barbie?','1959','1969','1949']],
+'Simplemente Alicia':[
+['¿De qué país es la serie «Simplemente Alicia»?','Colombia','México','España'],
+['¿Cuántos matrimonios mantiene Alicia a la vez?','Dos','Uno','Tres'],
+['¿Es una serie de comedia o de terror?','Comedia','Terror','Documental'],
+['¿Quién protagoniza la serie?','Verónica Orozco','Fernanda Castillo','Sofía Vergara'],
+['¿En qué idioma está la serie?','Español','Portugués','Inglés']]
+};
 /* trivia hecha con lo que puso la familia: películas, series, caricaturas, videojuegos y juguetes */
 const TFAM_E=[
 ['¿Cómo se llama el protagonista humano de «Hora de aventura»?','Finn','Jake','Marcelino'],
@@ -992,9 +1140,10 @@ const TFAM_H=[
 ['¿Qué se vendía en el restaurante original de «The Bear»?','Sándwiches de carne italiana (Italian beef)','Hot dogs de cerdo','Pizzas de masa gruesa']
 ];
 function buildTrivia(chars){
- const sh=a=>a.slice().sort(()=>Math.random()-.5),pools=[sh(TFAM_E).concat(sh(TBANK)),sh(TFAM_N).concat(sh(TNORM)),sh(TFAM_H).concat(sh(THARD))],ix=[0,0,0],order=sh(chars),out=[];
- const R=[[0,2],[0,2],[1,4],[1,4],[2,8]];
- R.forEach(([lv,p])=>sh(order).forEach(ch=>{const bk=pools[lv],t=bk[ix[lv]++%bk.length],o=sh([t[1],t[2],t[3]]);out.push({q:t[0],o,a:enc(String(o.indexOf(t[1]))),to:ch,p})}));
+ const sh=a=>a.slice().sort(()=>Math.random()-.5),tops=sh(Object.keys(TTOP)),order=sh(chars),out=[],tp={};
+ order.forEach((ch,i)=>tp[ch]=tops[i%tops.length]);
+ const R=[[0,2],[1,2],[2,4],[3,4],[4,8]];
+ R.forEach(([ix,p])=>sh(order).forEach(ch=>{const t=TTOP[tp[ch]][ix],o=sh([t[1],t[2],t[3]]);out.push({q:t[0],o,a:enc(String(o.indexOf(t[1]))),to:ch,p,tp:tp[ch]})}));
  return out;
 }
 const hashS=s=>String(s).split('').reduce((a,c)=>a+c.charCodeAt(0),0);
@@ -1064,6 +1213,7 @@ function argBtn(c,t){
   const vivos=x=>(c.alive||[]).includes(x);
   if(c.me==='mauricio'&&MEN.includes(kil)&&(kil!=='joaquin'||c.ce)&&vivos('joaquin'))
    place(['joaquin','h2','Al ver a Aurelio te fijaste en las marcas del cuello: son de unas manos grandes que lo apretaron. Lo hizo un hombre. Y Joaquín es de los que no te cuadran.']);
+  if(c.me==='renata'&&c.ms&&kil==='mauricio'&&vivos('mauricio'))place(['mauricio','h2','Al ver el cuchillo notaste que está limpio, sin una sola huella: quien lo usó llevaba guantes. Alguien frío y calculador. Y desconfías de Mauricio.']);
   if(c.me==='renata'&&['pilar','sofia'].includes(kil)){
    const op=['pilar','sofia'].filter(vivos).sort((a,b)=>(p[a]||0)-(p[b]||0));
    if(op.length)place([op[0],'h2','Al ver el cuchillo notaste las manchas en la empuñadura: son de una mano pequeña, de mujer. Y desconfías de '+N(op[0]).split(' ')[0]+'.']);
@@ -1177,7 +1327,7 @@ function triviaScreen(c){
  if(q.to!==c.me)return{title:'espera tu turno',body:['Pregunta para: '+who,'Mírala en la pantalla.']};
  const done=c.tv&&c.tv[qi]!==undefined,box=h('div',{style:'width:100%'});
  q.o.forEach((t,i)=>{const b=h('button',{class:'opt'+(done&&c.tv[qi]===i?' on':'')},t);if(done)b.disabled=true;b.onclick=()=>c.act('tv',{q:qi,v:i});box.append(b)});
- return{title:'Pregunta para ti',body:[(q.p===8?'muy difícil · vale 8 puntos':q.p===4?'normal · vale 4 puntos':q.p===2?'fácil · vale 2 puntos':''),q.q,done?'respuesta enviada':''].filter(Boolean),ui:box};
+ return{title:'Pregunta para ti',body:[q.q,done?'respuesta enviada':''].filter(Boolean),ui:box};
 }
 
 /* pantalla de un evento (igual en vivo y en simulador) */
@@ -1392,7 +1542,7 @@ pilar:{ch:'Sabes que sí, Chelo. Voy a ensayar el vals que me pidió.',al:[
  {d:11,k:'s1',x:'Chelo te llama: Aurelio quiere que toques un vals nuevo el 24 y dice que hay cosas que debe decirte.',f:'Chelo',m:'Aurelio quiere que toques un vals nuevo el 24. Dice que hay cosas que debe decirte.'},
  {d:14,k:'d1',x:'Te llega un mensaje de un desconocido y asegura que tiene información que te puede interesar.',f:'Desconocido',m:'Tengo información que te puede interesar.',o:[['Contestarle',2,'¿Qué información? ¿De qué se trata exactamente?'],['No contestarle',0,'']]},
  {d:17,k:'p',x:'Fuiste por las partituras del nuevo vals y, sin querer, escuchaste a Aurelio por teléfono: «Yo sé quién es realmente, y si viene seguro se lleva algo de mis pertenencias». Pensaste en Sofía: siempre ha tenido envidia de lo que hay en la hacienda, y la habías visto meter algo pequeño de la vitrina en su bolso.'},
- {d:20,k:'d2',x:'Renata te escribe: quiere entrevistarte para un texto sobre la hacienda.',f:'Renata',m:'Quiero entrevistarte para un texto sobre la hacienda.',o:[['Decirle que prefieres hablar en persona',1,'Prefiero hablarlo en persona, Renata. Nos vemos en la hacienda.'],['Cambiar de tema',0,'Oye, por cierto, ¿ya sabes qué te vas a poner para la cena?'],['No responder',-1,'']]},
+ {d:20,k:'d2',x:'Renata te escribe: quiere entrevistarte para un texto sobre la hacienda.',f:'Renata',m:'Quiero entrevistarte para un texto sobre la hacienda.',o:[['Aceptar, pero temprano',1,'Está bien, Renata. Pero que sea temprano.'],['Rechazar la entrevista',0,'Prefiero no dar entrevistas, Renata. Gracias por pensar en mí.'],['Aceptar, pero en la noche, en tu casa',-1,'Mejor en la noche, en mi casa. Ahí hablamos con calma.']]},
  {d:23,k:'s2',x:'Chelo te prepara el té de siempre. Te repites que mañana no te irás sin respuestas.'}]},
 joaquin:{ch:'Obvio Chelo, ya estoy preparando lo mejor de mis vinos para la familia.',al:[
  {d:11,k:'s1',x:'Aurelio te manda decir que traigas tu mejor vino: hay cuentas que arreglar entre ustedes.',f:'Aurelio',m:'Trae tu mejor vino. Hay cuentas que arreglar entre nosotros.'},
@@ -1409,7 +1559,7 @@ ernesto:{ch:'Pues ya que. No te creas Chelo, ahí nos vemos, hay mucho que plati
 };
 /* reacciones el 23 dic: [de quién, decisión, líneas por opción (+ la de "no respondió" al final), índice si fue automática] */
 const REACT={
- renata:[['mauricio','d2',['','',''],2],['pilar','d2',['','',''],2]],
+ renata:[['mauricio','d2',['','',''],2],['pilar','d2',['','',''],1]],
  tomas:[['valentina','d1',['','',''],1,{2:'Además, te enteraste de que Valentina le escribió a su abuelo'}],['valentina','d2',['Saliste a contestar una llamada y Valentina no te preguntó nada','Saliste a contestar una llamada. Al volver, Valentina te preguntó con calma quién era y le dijiste, molesto, que no era nadie importante','Saliste a contestar una llamada. Al volver, notaste que Valentina había revisado tu celular'],0,'enc']],
  valentina:[],
  mauricio:[['ernesto','d2',['','','',''],3]],
@@ -1419,8 +1569,8 @@ const REACT={
 const M22=[
  {to:'mauricio',w:'mauricio',o:{2:'Renata te miró más de lo que habló. Terminaste hablando de Elena y te pusiste sentimental, más de lo que querías. Te fuiste con la sensación de que ella notó algo.'}},
  {to:'renata',w:'mauricio',o:{2:'Le habías escrito a Mauricio para verlo a solas antes de la cena, y aceptó. Habló de Elena y se puso sentimental. Te dio la sensación de que se siente culpable, como arrepentido de algo.'}},
- {to:'pilar',w:'pilar',o:{0:'Renata te hizo preguntas sobre la hacienda y sobre Aurelio. Contestaste a medias: no querías que se notara que aún hay cosas que él no te ha dicho.'}},
- {to:'renata',w:'pilar',o:{0:'Le habías escrito a Pilar para entrevistarla, y quedaron en hablar en la hacienda. Pilar contestó con cuidado, como quien elige cada palabra. Te quedas pensando por qué Aurelio la trata distinto que a los demás.'}},
+ {to:'pilar',w:'pilar',o:{0:'Renata te hizo preguntas sobre la hacienda y sobre Aurelio. Contestaste a medias: casi no le contaste nada.',2:'Renata fue a tu casa en la noche. Platicaron un buen rato y, al irse, te quedaste con la sensación de haber hablado de más.'}},
+ {to:'renata',w:'pilar',o:{0:'Pilar aceptó la entrevista temprano. Contestó con cuidado, casi sin contarte nada. Te quedas pensando por qué Aurelio la trata distinto que a los demás.',2:'Pilar aceptó verte en su casa en la noche. Platicaron y, sin que se diera cuenta, dejaste un micrófono escondido para escucharla.'}},
  {to:'joaquin',w:'joaquin',o:{0:'Ernesto te invitó a comer y aceptaste. Hablaron de vino y de la cosecha, aunque él insistió en saber cómo andas con Aurelio. Esquivaste las preguntas y pagaste tú.',2:'Ernesto te invitó a comer y aceptaste. Le hablaste de lo mal que están las cosas entre Aurelio y tú. Ernesto escuchó con mucho interés y casi no habló.'}},
  {to:'ernesto',w:'joaquin',o:{0:'Le habías escrito a Joaquín para sondearlo y aceptó. Te habló de vino casi una hora y esquivó cada pregunta sobre Aurelio. Te quedaste sin saber en qué pasos anda.',2:'Le habías escrito a Joaquín para sondearlo y aceptó. Te habló de lo mal que están las cosas entre Aurelio y él. Alguien así podría ser un buen socio para quedarte con la hacienda.'}}
 ];
@@ -1572,7 +1722,7 @@ function chkState(){
  return{cur:null,res:'n',by:''};
 }
 function stateCtx(s){
- return{fl:flagsOf(s),ce:!!s.ce,v1:s.v1||'',nq:!!s.nq,v2:s.v2||'',v3:s.v3||'',lis:s.lis||'',fnd:s.fnd||'',esc:!!s.esc,to:s.to||[],ti:s.ti||0,ko:s.ko||[],top3:s.top3||[],det:s.det||'',mis:s.mis||{},ra:s.ra||{},cim:s.cim||0,ct:s.ct||0,cn:s.cn||{},eh:!!s.eh,jb:!!s.jb,jbt:s.jbt||'',jbm:!!s.jbm,hid:s.hid||'',er:s.er||'',log:s.log||[],wn:s.wn||{},g1:!!s.g1,rtd:s.rtd||{},cd:s.cd||{},svd:s.svd||{},vd:s.vd||{},ivs:!!s.ivs,hdd:s.hdd||''};
+ return{fl:flagsOf(s),ce:!!s.ce,ms:!!s.ms,tw:!!s.tw,twr:s.twr||'',v1:s.v1||'',nq:!!s.nq,v2:s.v2||'',v3:s.v3||'',lis:s.lis||'',fnd:s.fnd||'',esc:!!s.esc,to:s.to||[],ti:s.ti||0,ko:s.ko||[],top3:s.top3||[],det:s.det||'',mis:s.mis||{},ra:s.ra||{},cim:s.cim||0,ct:s.ct||0,cn:s.cn||{},eh:!!s.eh,jb:!!s.jb,jbt:s.jbt||'',jbm:!!s.jbm,hid:s.hid||'',er:s.er||'',log:s.log||[],wn:s.wn||{},g1:!!s.g1,rtd:s.rtd||{},cd:s.cd||{},svd:s.svd||{},vd:s.vd||{},ivs:!!s.ivs,hdd:s.hdd||''};
 }
 function liveCtx(){
  const s=G.state,st=+dec(s.s),me=G.uidChar[uid],dead=s.dead||[],ev=EV[s.i];
@@ -1582,7 +1732,7 @@ function liveCtx(){
  return Object.assign(stateCtx(s),{live:true,st,me,cul:me===CUL(st),w:dec(s.w),i:s.i,dead,br:s.br||'',by:s.by||'',kv:s.kv||'',top:s.top||null,rk:s.rk||[],pts:s.pts||{},qs:s.qs||[],qi:s.qi||0,tv:my.tv||{},
   nm:ch=>G.names[ch]||'',song:pickSong(P.ans&&P.ans.karaoke,(s.started||0)+hashS(uid)),
   chk:ty==='check'?chkState():null,alive:Object.keys(G.map).filter(x=>!dead.includes(x)&&x!==(s.hid||'')),
-  mine:ty==='hide'?(me==='joaquin'?mineAct('jb'):mineAct('hd')):ty==='kill'?mineAct('kill'):ty==='vote'?mineAct('vote'):ty==='rate'?mineAct('rt'):ty==='sv'?mineAct('sv'):ty==='inv'?mineAct('inv'):ty==='k2'?mineAct('k2'):ty==='coin'?mineAct('co'):'',
+  mine:ty==='hide'?(me==='joaquin'?mineAct('jb'):me==='tomas'?mineAct('tw'):mineAct('hd')):ty==='kill'?mineAct('kill'):ty==='vote'?mineAct('vote'):ty==='rate'?mineAct('rt'):ty==='sv'?mineAct('sv'):ty==='inv'?mineAct('inv'):ty==='k2'?mineAct('k2'):ty==='coin'?mineAct('co'):'',
   act:async(k,v)=>{const cur=Object.assign({},G.acts[uid]||{});
    if(k==='tv'){cur.tv=Object.assign({},cur.tv||{});cur.tv[v.q]=v.v}else cur[k]={e:s.i,v,t:Date.now()};
    G.acts[uid]=cur;try{await db.doc('acts/'+uid).set(cur)}catch(e){} if(k!=='done'&&k!=='k2')render()}});
@@ -1620,7 +1770,7 @@ function rPre(){
 }
 const shuf=a=>a.slice().sort(()=>Math.random()-.5);
 /* sondeos: si el otro suelta la sopa (opción −1), quien lo sondeaba gana 1 punto */
-const SONDEO=[{f:'renata',t:'mauricio',k:'d2',o:2,w:'Mauricio se puso sentimental hablando de Elena y te dio la sensación de que se siente culpable'},{f:'ernesto',t:'joaquin',k:'d2',o:2,w:'Joaquín te habló de su relación con Aurelio'},{f:'mauricio',t:'ernesto',k:'d2',o:2,w:'Ernesto te confirmó que sí sacará el tema de la hacienda'}];
+const SONDEO=[{f:'renata',t:'pilar',k:'d2',o:2,w:'dejaste un micrófono en casa de Pilar y te enteraste de más'},{f:'renata',t:'mauricio',k:'d2',o:2,w:'Mauricio se puso sentimental hablando de Elena y te dio la sensación de que se siente culpable'},{f:'ernesto',t:'joaquin',k:'d2',o:2,w:'Joaquín te habló de su relación con Aurelio'},{f:'mauricio',t:'ernesto',k:'d2',o:2,w:'Ernesto te confirmó que sí sacará el tema de la hacienda'}];
 async function prePtsApply(s){
  let rs;try{rs=await listDocs('pre')}catch(e){return{pre:true}}
  const pts=Object.assign({},s.pts||{}),log=(s.log||[]).slice();
@@ -1656,7 +1806,8 @@ async function advance(delta){
   }
   if(cur.k==='g3q'){
    const pts=Object.assign({},u.pts||s.pts||{});
-   (s.qs||[]).forEach((q,qi)=>{const uu=G.map[q.to],a=uu&&G.acts[uu]&&G.acts[uu].tv;if(a&&a[qi]===+dec(q.a)){pts[q.to]=(pts[q.to]||0)+(q.p||5);lg(q.to,q.p||5,'trivia: acertaste')}});
+   const alv=(s.alive||CHIDS).filter(x=>x!=='aurelio'&&x!=='chelo'),srt=alv.map(x=>pts[x]||0).sort((x,y)=>x-y),lowV=(pts.valentina||0)<=(srt[1]===undefined?0:srt[1]);
+   (s.qs||[]).forEach((q,qi)=>{const uu=G.map[q.to],a=uu&&G.acts[uu]&&G.acts[uu].tv;if(a&&a[qi]===+dec(q.a)){const dbl=q.to==='valentina'&&lowV,v=(q.p||5)*(dbl?2:1);pts[q.to]=(pts[q.to]||0)+v;lg(q.to,v,dbl?'trivia: acertaste (Don Aurelio duplicó el premio)':'trivia: acertaste')}});
    u.pts=pts;
   }
  }
@@ -1691,10 +1842,20 @@ async function advance(delta){
    if(ev.k==='v4res')u.det=rank[0]||'';
    else if(rank.length){const rn=ev.k==='v2res'?1:2;rank.forEach((x,i)=>addp(x,-[3,2,1][i],'votación '+rn+': fuiste el '+(i+1)+'.º más señalado'));al.filter(x=>!t[x]).forEach(x=>addp(x,1,'votación '+rn+': nadie votó por ti'))}
    const vd=Object.assign({},s.vd||{});const vr={};actsOf('vote',vi).forEach(z=>{const ch=G.uidChar[z.u];if(ch)vr[ch]=z.a.v});vd[ev.k]=vr;u.vd=vd;
+   {const rn=ev.k==='v2res'?1:ev.k==='v3res'?2:3,top=al.slice().sort((x,y)=>(pts[y]||0)-(pts[x]||0))[0];
+    Object.keys(vr).forEach(ch=>{const v=vr[ch];if(!al.includes(v)&&v!==cul)return;
+     if(ch!==cul&&v===cul)addp(ch,1,'voto '+rn+': votaste por el asesino');
+     else if(ch!==cul&&bonded(ch,v))addp(ch,-1,'voto '+rn+': votaste por un ser querido inocente');
+     if(ch===cul&&v&&v===top&&v!==cul)addp(ch,1,'voto '+rn+': señalaste al líder')})}
   }
   if(ev.k==='kill1'){
    const ja=G.map.joaquin&&G.acts[G.map.joaquin]&&G.acts[G.map.joaquin].jb;
    if(s.jb&&cul!=='joaquin'&&!dead0().includes('joaquin')&&ja&&ja.e===EVI('disp1')&&ja.v==='bottle')u.jbt='bottle';
+   {const ta=G.map.tomas&&G.acts[G.map.tomas]&&G.acts[G.map.tomas].tw;
+    if(s.tw&&cul!=='tomas'&&!dead0().includes('tomas')&&ta&&ta.e===EVI('disp1')){
+     if(ta.v==='back')addp('tomas',3,'ventana: volviste con los otros');
+     else{addp('tomas',-1,'ventana: te colaste');const r=Math.random();
+      if(r<.5){const o=Math.random(),it=o<.5?[2,'una cartera con billetes']:o<.8?[4,'un reloj de oro antiguo']:[6,'una joya de la familia'];u.twr=it[1];addp('tomas',it[0],'ventana: te llevaste '+it[1])}else u.twr='nada'}}}
    const t3=CHIDS.filter(x=>CHIDS.filter(y=>(pts[y]||0)>(pts[x]||0)).length<3);
    const ea=G.map.ernesto&&G.acts[G.map.ernesto]&&G.acts[G.map.ernesto].hd;
    if(s.eh&&ea&&ea.e===EVI('disp1')&&cul!=='ernesto'&&!dead0().includes('ernesto')&&CHIDS.filter(x=>(pts[x]||0)>(pts.ernesto||0)).length<3){u.hdd=ea.v;if(ea.v==='hide'){u.hid='ernesto';addp('ernesto',-5,'te escondiste por miedo')}else addp('ernesto',2,'ayudaste a buscar qué pasó')}
@@ -1760,11 +1921,12 @@ async function startGame(){
  const assign=ros.slice().sort(()=>Math.random()-.5).slice(0,8).map((r,i)=>[r.id,chars[i]]);
  const have=assign.map(x=>x[1]),stories=Object.keys(ST).map(Number).filter(s=>have.includes(CUL(s)));
  if(!stories.length){alert('Con tan pocos jugadores no se puede armar la historia.');return false}
- const st=stories[Math.floor(Math.random()*stories.length)],inn=have.filter(x=>x!==CUL(st)),w=inn[Math.floor(Math.random()*inn.length)];
+ const st=stories[Math.floor(Math.random()*stories.length)],inn=have.filter(x=>x!==CUL(st)),w=CUL(st)==='valentina'?'':inn[Math.floor(Math.random()*inn.length)];
  const qs=buildTrivia(assign.map(x=>x[1]));
  await clearGame();
  for(const [u,ch] of assign)await db.doc('roles/'+u).set({c:enc(ch)});
- await db.doc('game/state').set(Object.assign(newState(st,w,qs,Math.random()<.35&&CUL(st)!=='valentina',-1),{eh:Math.random()<.4,jb:Math.random()<.3,ct:Math.random()<.5,hid:'',er:''}));
+ const ce0=Math.random()<.35&&CUL(st)!=='valentina';
+ await db.doc('game/state').set(Object.assign(newState(st,w,qs,ce0,-1),{eh:Math.random()<.4,jb:Math.random()<.3,ct:Math.random()<.5,tw:Math.random()<.3,hid:'',er:'',ms:CUL(st)==='mauricio'&&!ce0&&Math.random()<.4}));
  return true;
 }
 let gTimer=null,gSig='',holdKey='',holdT=0;
@@ -1868,9 +2030,9 @@ async function startTest(){
  for(const ch of chars){if(TST.live&&ch===TST.view)continue;await db.doc('roster/'+tuid(ch)).set({nombre:FAKE[ch],done:true});await db.doc('roles/'+tuid(ch)).set({c:enc(ch)})}
  if(TST.live){await db.doc('roster/'+TST.real.uid).set({nombre:FAKE[TST.view],done:true});await db.doc('roles/'+TST.real.uid).set({c:enc(TST.view)})}
  const kc=TST.killer||chars[Math.floor(Math.random()*chars.length)],st=+Object.keys(ST).find(k=>ST[k].cul===kc);
- const inn=chars.filter(x=>x!==kc),w=inn[Math.floor(Math.random()*inn.length)];
+ const inn=chars.filter(x=>x!==kc),w=kc==='valentina'?'':inn[Math.floor(Math.random()*inn.length)];
  const ce=kc==='valentina'?false:(TST.ce===''?Math.random()<.35:TST.ce==='1');
- await db.doc('game/state').set(Object.assign(newState(st,w,buildTrivia(chars),ce,-1),{eh:true,jb:true,ct:true,hid:'',er:''}));
+ await db.doc('game/state').set(Object.assign(newState(st,w,buildTrivia(chars),ce,-1),{eh:true,jb:true,ct:true,tw:true,hid:'',er:'',ms:kc==='mauricio'&&!ce&&Math.random()<.5}));
  G.pre={};G.preOk=0;try{localStorage.removeItem('tgfake')}catch(e){}window._tgf0=0;HM.sub='';HM.op='';
  for(const ch of chars){if(ch===TST.view)continue;const a={};(PRE[ch]?PRE[ch].al:[]).forEach(x=>{if(x.o)a[x.k]={o:Math.floor(Math.random()*x.o.length),t:dAt(x.d,13)}});const dd={a,ob:dAt(11,12),sn:{}};if(Math.random()<.8)dd.ch=dAt(11,14);G.pre[tuid(ch)]=dd;await db.doc('pre/'+tuid(ch)).set(dd)}
  OB.step=0;OB.list=false;OB.fold=false;G.obDone=false;
@@ -1902,6 +2064,7 @@ async function botFill(s,ev){
  if(ev.k==='g3q'){const ans={};for(const ch of CHIDS){if(skip(ch))continue;const uu=U(ch);(s.qs||[]).forEach((q,qi)=>{if(q.to===ch){const ok=Math.random()<.6;const right=+dec(q.a);const v=ok?right:(right+1)%q.o.length;ans[qi]=[uu,v]}})}
    for(const qi of Object.keys(ans)){await tAct(ans[qi][0],'tv',{q:+qi,v:ans[qi][1]},i)}}
  if(ev.k==='g4q'){const set=COINS[(s.cim||0)%COINS.length];for(const ch of CHIDS){if(skip(ch))continue;const uu=U(ch);if(hasAct(uu,'co',i))continue;await tAct(uu,'co',{n:Math.floor(Math.random()*(set.c.length+1)),ids:[]},i)}}
+ if(ev.k==='disp1'&&!skip('tomas')&&G.map.tomas)await tAct(U('tomas'),'tw',Math.random()<.5?'in':'back',i);
  if(ev.k==='disp1'&&!skip('joaquin')&&G.map.joaquin)await tAct(U('joaquin'),'jb',(TST.smart?Math.random()<.85:Math.random()<.5)?'bottle':'sober',i);
  if(ev.k==='disp1'&&!skip('ernesto')&&G.map.ernesto)await tAct(U('ernesto'),'hd',Math.random()<.5?'hide':'help',i);
  if(ev.ty==='sv'){for(const ch of al){if(skip(ch))continue;const uu=U(ch);if(hasAct(uu,'sv',i))continue;await tAct(uu,'sv',TST.sui?'s':(Math.random()<.75?'h':'s'),i)}}
@@ -1933,7 +2096,7 @@ async function advX(d){
 function tstTruth(){
  const s=G.state;if(!s)return null;
  const cul=CUL(+dec(s.s));
- return [['asesino',N(cul)],['topó a Chelo',s.ce?'sí':'no'],['testigo',N(dec(s.w))],['víctimas',[s.v1,s.v2,s.v3].filter(Boolean).map(vn).join(', ')||'—'],['oyó el ruido',s.lis?N(s.lis):'—'],['halló el otro cuerpo',s.fnd?N(s.fnd):'—'],['escapó',s.esc?'sí':'no'],['puntos',CHIDS.map(x=>N(x).split(' ')[0]+' '+((s.pts||{})[x]||0)).join(' · ')]];
+ return [['asesino',N(cul)],['topó a Chelo',s.ce?'sí':'no'],['testigo',dec(s.w)?N(dec(s.w)):'nadie (es silenciosa y ágil)'],['víctimas',[s.v1,s.v2,s.v3].filter(Boolean).map(vn).join(', ')||'—'],['oyó el ruido',s.lis?N(s.lis):'—'],['halló el otro cuerpo',s.fnd?N(s.fnd):'—'],['escapó',s.esc?'sí':'no'],['puntos',CHIDS.map(x=>N(x).split(' ')[0]+' '+((s.pts||{})[x]||0)).join(' · ')]];
 }
 function tstBar(){
  document.querySelectorAll('.tstbar').forEach(x=>x.remove());

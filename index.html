@@ -423,6 +423,8 @@ function bgmUpd(){
  if(on){if(BGM.paused){const p=BGM.play();if(p&&p.catch)p.catch(()=>{})}}else if(!BGM.paused)BGM.pause();
 }
 document.addEventListener('pointerdown',()=>{if(bgmWant&&BGM&&BGM.paused){const p=BGM.play();if(p&&p.catch)p.catch(()=>{})}},true);
+document.addEventListener('visibilitychange',()=>{if(!BGM)return;if(document.hidden){if(!BGM.paused)BGM.pause()}else if(bgmWant&&BGM.paused){const p=BGM.play();if(p&&p.catch)p.catch(()=>{})}});
+window.addEventListener('pagehide',()=>{if(BGM&&!BGM.paused)BGM.pause()});
 function render(){const r=render0();try{bgmUpd()}catch(e){}return r}
 function render0(){
  if(!window._ps){window._ps=1;setTimeout(()=>{try{pushSub()}catch(e){}},2500)}

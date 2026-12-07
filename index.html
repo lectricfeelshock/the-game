@@ -595,7 +595,9 @@ const vn=x=>x==='chelo'?'Chelo':N(x);
 const LIKE={mauricio:['sofia','valentina','renata','chelo'],sofia:['mauricio','valentina','chelo'],valentina:['mauricio','sofia','tomas','chelo'],tomas:['valentina'],renata:['mauricio','chelo'],pilar:['chelo'],joaquin:['chelo'],ernesto:[]};
 const bonded=(k,v)=>(LIKE[k]||[]).includes(v);
 const SOLO={tomas:{al2:'Fumas en el patio mirando la nieve y calculas, sin darte cuenta, cuántos pasos hay hasta el portón.',al3:'Recorres el patio como si conocieras cada salida de la hacienda; te detienes cada vez que se oye un ruido.'},valentina:{al2:'Escribes en el celular, escondida en la terraza, borrando y reescribiendo el mensaje con el que le vas a pedir a tu abuelo su bendición.',al3:'Te enrollas en una cobija en la terraza y finges que no te importa nada, aunque te tiemblan las manos.'}};
-const coar=(c,n)=>{const k='al'+n,kil=c.st?CUL(c.st):'';if((c.me==='tomas'||c.me==='valentina')&&(kil==='tomas'||kil==='valentina'))return SOLO[c.me][k];return (CHX[c.me]||{})[k]};
+/* si Valentina o Tomás van en el top 3 de puntos, el grupo los deja separados: así el asesino puede encontrarlos solos */
+const sepVT=pts=>['valentina','tomas'].some(x=>CHIDS.filter(y=>((pts||{})[y]||0)>((pts||{})[x]||0)).length<3);
+const coar=(c,n)=>{const k='al'+n,kil=c.st?CUL(c.st):'';if((c.me==='tomas'||c.me==='valentina')&&(kil==='tomas'||kil==='valentina'||sepVT(c.pts)))return SOLO[c.me][k];return (CHX[c.me]||{})[k]};
 const LOCof=x=>x==='chelo'?'la cocina':(CHX[x]?CHX[x].loc:'la hacienda');
 
 ST[4]={t:'El acta de Elena',cul:'mauricio',w:'renata',truth:'Firmaste el acta médica que dejó sin tratamiento a Elena porque Aurelio te lo pidió, y desde entonces te chantajea con ella. Temes que en la cena se la entregue a Renata y te desherede: perderías tu carrera, tu familia y la herencia que esperaste toda la vida.',conf:'Mauricio Montalvo lo admite: «Firmé lo que él me pidió y llevo cinco años pagándolo. Esta noche iba a entregarle el acta a mi hermana. No iba a dejar que me quitara todo.»',fal:'Dices que saliste al patio a hacer una llamada importante para tu periódico y que la nieve te hizo perder la noción del tiempo. Cuentas con detalle cómo se te congelaban los dedos.'};
@@ -1514,11 +1516,12 @@ async function advance(delta){
    const vd=Object.assign({},s.vd||{});const vr={};actsOf('vote',vi).forEach(z=>{const ch=G.uidChar[z.u];if(ch)vr[ch]=z.a.v});vd[ev.k]=vr;u.vd=vd;
   }
   if(ev.k==='kill1'){
+   const vtOk=sepVT(pts)||cul==='valentina'||cul==='tomas';
    const ea=G.map.ernesto&&G.acts[G.map.ernesto]&&G.acts[G.map.ernesto].hd;
    if(s.eh&&ea&&ea.e===EVI('disp1')&&cul!=='ernesto'&&!dead0().includes('ernesto')&&CHIDS.filter(x=>(pts[x]||0)>(pts.ernesto||0)).length<3){u.hdd=ea.v;if(ea.v==='hide'){u.hid='ernesto';addp('ernesto',-5,'te escondiste por miedo')}else addp('ernesto',2,'ayudaste a buscar qué pasó')}
    const al=alive().filter(x=>x!==cul),w=dec(s.w),ko=['chelo'];
    if(al.includes(w))ko.push(w);
-   const rest=shuf(al.filter(x=>!ko.includes(x)));
+   const rest=shuf(al.filter(x=>!ko.includes(x)&&(vtOk||(x!=='valentina'&&x!=='tomas'))));
    if(rest.length)ko.push(rest[0]);
    u.ko=ko;
   }

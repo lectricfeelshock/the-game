@@ -1225,7 +1225,8 @@ function evOut(ev,c){
 const CW=1600,CHH=900,CTIME=90;
 const COINS=[
  {src:'img/monedas1.webp',c:[[.1266,.623],[.2708,.588],[.0397,.660],[.2116,.924],[.465,.328],[.749,.287],[.868,.551],[.861,.841]]},
- {src:'img/monedas2.webp',c:[[.1705,.2725],[.0592,.4463],[.1859,.5015],[.5505,.3906],[.451,.4229],[.7193,.291],[.849,.436],[.9033,.4448],[.490,.5176],[.165,.5874],[.1395,.712],[.3476,.700],[.6535,.8833],[.8449,.604],[.9457,.5806],[.971,.589]]}
+ {src:'img/monedas2.webp',c:[[.1705,.2725],[.0592,.4463],[.1859,.5015],[.5505,.3906],[.451,.4229],[.7193,.291],[.849,.436],[.9033,.4448],[.490,.5176],[.165,.5874],[.1395,.712],[.3476,.700],[.6535,.8833],[.8449,.604],[.9457,.5806],[.971,.589]]},
+ {src:'img/monedas3.webp',c:[[0.0641,0.1533],[0.2111,0.2822],[0.2467,0.4199],[0.4189,0.1045],[0.4189,0.1777],[0.6107,0.2285],[0.7248,0.4102],[0.8476,0.4307],[0.1036,0.5176],[0.1184,0.5146],[0.2368,0.6172],[0.1656,0.8125],[0.4386,0.5547],[0.5022,0.5547],[0.4753,0.6934],[0.4518,0.7139],[0.8964,0.5527],[0.8646,0.6904],[0.9611,0.8076],[.0258,.6963]]}
 ];
 const coinRem=ct=>Math.max(0,Math.min(CTIME,CTIME-(Date.now()-ct)/1000));
 const fmtT=r=>{r=Math.ceil(r);return Math.floor(r/60)+':'+String(r%60).padStart(2,'0')};
@@ -1234,7 +1235,7 @@ function coinClose(){if(CN.ov){CN.ov.remove();CN.ov=null}clearInterval(CN.tm);CN
 function coinOpen(c){
  const key=c.i+':'+c.ct;if(CN.key===key&&CN.ov&&document.body.contains(CN.ov))return;
  coinClose();CN.key=key;CN.ct=c.ct||Date.now();CN.end=false;CN.cool=0;
- const set=COINS[(c.cim||0)%2],act=c.act;
+ const set=COINS[(c.cim||0)%COINS.length],act=c.act;
  CN.found=c.mine&&Array.isArray(c.mine.ids)?c.mine.ids.slice():[];
  const stage=h('div',{class:'cv-st',style:'width:'+CW+'px;height:'+CHH+'px'},h('img',{src:set.src,draggable:'false',alt:''}));
  const wrap=h('div',{class:'cv-w'},stage),tEl=h('b',{class:'cv-t'},fmtT(coinRem(CN.ct))),nEl=h('span',{class:'cv-n'}),bar=h('i',{class:'cv-bar'});
@@ -1293,7 +1294,7 @@ function coinScreen(c){
  return{title:'busca las monedas',body:['Toca cada moneda de oro que encuentres en la imagen.']};
 }
 function coinRes(c){
- const set=COINS[(c.cim||0)%2],cnt=c.cn||{};
+ const set=COINS[(c.cim||0)%COINS.length],cnt=c.cn||{};
  const rk=CHIDS.filter(x=>cnt[x]>0).sort((a,b)=>cnt[b]-cnt[a]).slice(0,3);
  const cards=rk.map((x,i)=>({l:(i+1)+'° lugar',t:N(x),x:cnt[x]+(cnt[x]===1?' moneda':' monedas')+' · +'+[3,2,1][i]+(i===2?' punto':' puntos')}));
  if(!cards.length)cards.push({l:'resultado',t:'nadie encontró monedas',x:'Estaban bien escondidas.'});
@@ -1667,7 +1668,7 @@ async function advance(delta){
   const alive=()=>Object.keys(G.map).filter(x=>!dead0().includes(x)&&x!==(S().hid||''));
   let ptsTouched=false;const addp=(c,d,w)=>{pts[c]=(pts[c]||0)+d;ptsTouched=true;if(w)lg(c,d,w)};
   const actsOf=(key,idx)=>Object.keys(G.acts).map(x=>({u:x,a:G.acts[x][key]})).filter(z=>z.a&&z.a.e===idx);
-  if(ev.k==='g4q'){u.cim=Math.random()<.5?0:1;u.ct=Date.now();u.cn={}}
+  if(ev.k==='g4q'){u.cim=Math.floor(Math.random()*COINS.length);u.ct=Date.now();u.cn={}}
   if(cur.k==='g4q'){
    const ci=EVI('g4q'),cnt={};
    CHIDS.forEach(ch=>{const uu=G.map[ch],a=uu&&G.acts[uu]&&G.acts[uu].co;cnt[ch]=a&&a.e===ci&&a.v?(a.v.n||0):0});
@@ -1900,7 +1901,7 @@ async function botFill(s,ev){
  if(ev.ty==='rate'){for(const ch of CHIDS){if(skip(ch))continue;const uu=U(ch);if(hasAct(uu,'rt',i))continue;const v={};CHIDS.filter(x=>x!==ch).forEach(x=>v[x]=1+Math.floor(Math.random()*5));await tAct(uu,'rt',v,i)}}
  if(ev.k==='g3q'){const ans={};for(const ch of CHIDS){if(skip(ch))continue;const uu=U(ch);(s.qs||[]).forEach((q,qi)=>{if(q.to===ch){const ok=Math.random()<.6;const right=+dec(q.a);const v=ok?right:(right+1)%q.o.length;ans[qi]=[uu,v]}})}
    for(const qi of Object.keys(ans)){await tAct(ans[qi][0],'tv',{q:+qi,v:ans[qi][1]},i)}}
- if(ev.k==='g4q'){const set=COINS[(s.cim||0)%2];for(const ch of CHIDS){if(skip(ch))continue;const uu=U(ch);if(hasAct(uu,'co',i))continue;await tAct(uu,'co',{n:Math.floor(Math.random()*(set.c.length+1)),ids:[]},i)}}
+ if(ev.k==='g4q'){const set=COINS[(s.cim||0)%COINS.length];for(const ch of CHIDS){if(skip(ch))continue;const uu=U(ch);if(hasAct(uu,'co',i))continue;await tAct(uu,'co',{n:Math.floor(Math.random()*(set.c.length+1)),ids:[]},i)}}
  if(ev.k==='disp1'&&!skip('joaquin')&&G.map.joaquin)await tAct(U('joaquin'),'jb',(TST.smart?Math.random()<.85:Math.random()<.5)?'bottle':'sober',i);
  if(ev.k==='disp1'&&!skip('ernesto')&&G.map.ernesto)await tAct(U('ernesto'),'hd',Math.random()<.5?'hide':'help',i);
  if(ev.ty==='sv'){for(const ch of al){if(skip(ch))continue;const uu=U(ch);if(hasAct(uu,'sv',i))continue;await tAct(uu,'sv',TST.sui?'s':(Math.random()<.75?'h':'s'),i)}}
@@ -1990,7 +1991,7 @@ function renderTV0(){
  const wrap=h('div',{class:'tv'+(black?' tvblack':'')});
  if(black){wrap.append(h('div',{class:'tvt'},title))}
  else if(s&&ev&&ev.ty==='coin'){
-  const set=COINS[(s.cim||0)%2],ct=(s.ct&&!TVP.on)?s.ct:(TVP.ct||(TVP.ct=Date.now()));
+  const set=COINS[(s.cim||0)%COINS.length],ct=(s.ct&&!TVP.on)?s.ct:(TVP.ct||(TVP.ct=Date.now()));
   const tt=h('div',{class:'tvct'},fmtT(coinRem(ct)));
   wrap.append(h('div',{class:'tvcoin'},h('div',{class:'tvci'},h('img',{src:set.src}),tt)));
   TVC.tm=setInterval(()=>{const r=coinRem(ct);tt.textContent=r<=0?'¡tiempo!':fmtT(r)},250);
@@ -1999,7 +2000,7 @@ function renderTV0(){
   const art=h('div',{class:'tvart'});artBuild(ar,art);
   const txt=h('div',{class:'tvtxt'},h('h2',null,title),body.map(p=>h('p',null,p)),ui||'',h('div',{class:'tvcards'},cards.map(cardEl)));
   const cd=!s?cdEl():null;if(cd)txt.append(cd);
-  if(ev&&ev.k==='g4res'){const set=COINS[(s.cim||0)%2],im=h('div',{class:'tvci',style:'height:auto;width:50vw;flex:none'},h('img',{src:set.src}));
+  if(ev&&ev.k==='g4res'){const set=COINS[(s.cim||0)%COINS.length],im=h('div',{class:'tvci',style:'height:auto;width:50vw;flex:none'},h('img',{src:set.src}));
    set.c.forEach(p=>im.append(h('div',{class:'cv-m miss',style:'left:'+p[0]*100+'%;top:'+p[1]*100+'%;width:3vw;height:3vw;margin:-1.5vw 0 0 -1.5vw;border-width:.3vw'})));
    wrap.append(im,txt)}
   else wrap.append(art,txt);

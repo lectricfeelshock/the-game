@@ -1396,7 +1396,7 @@ joaquin:{ch:'Obvio Chelo, ya estoy preparando lo mejor de mis vinos para la fami
  {d:11,k:'s1',x:'Aurelio te manda decir que traigas tu mejor vino: hay cuentas que arreglar entre ustedes.',f:'Aurelio',m:'Trae tu mejor vino. Hay cuentas que arreglar entre nosotros.'},
  {d:14,k:'d1',x:'Alguien de los que te prestaron dinero te escribe: «Falta poco».',f:'Prestamista',m:'Falta poco.',o:[['Pedirle una semana',1,'Dame una semana más, de verdad, y te respondo como se debe.'],['Ignorarlo',0,''],['Pagar un abono con dinero de la vinícola',-1,'Te mando un abono hoy mismo. Quedamos en paz, ¿no?']]},
  {d:17,k:'p',x:'En la vinícola te enteras de que Ernesto fue a ver a Aurelio sin avisar esta semana.'},
- {d:20,k:'d2',x:'Mauricio te invita a comer. Está raro.',f:'Mauricio',m:'¿Comemos esta semana? Quiero platicar contigo.',o:[['Aceptar y hablar solo de vino',1,'Con gusto, Mauricio. Llevo una botella buena y platicamos de vino.'],['Cancelar',0,'Ando hasta el cuello de trabajo, mejor otro día, Mauricio.'],['Aceptar y preguntarle por los libros',-1,'Va. Y de paso me cuentas cómo van los libros de la hacienda.']]},
+ {d:20,k:'d2',x:'Ernesto te invita a comer. Quiere platicar contigo de la hacienda.',f:'Ernesto',m:'¿Comemos esta semana? Quiero platicar contigo de la hacienda y saber cómo andas con Aurelio.',o:[['Aceptar y hablar solo de vino',1,'Con gusto, Ernesto. Llevo una botella buena y platicamos de vino.'],['Cancelar',0,'Ando hasta el cuello de trabajo, mejor otro día, Ernesto.'],['Aceptar y hablarle de los libros de la vinícola',-1,'Va. Y de paso te cuento cómo van los libros de la vinícola.']]},
  {d:23,k:'s2',x:'Eliges el vino que llevarás. Mañana verás a Aurelio y ensayas qué decirle para que no se te note el temblor.'}]},
 ernesto:{ch:'Pues ya que. No te creas Chelo, ahí nos vemos, hay mucho que platicar.',al:[
  {d:11,k:'s1',x:'Revisas los papeles de la hacienda por enésima vez. Entre ellos está el que Aurelio te hizo firmar sobre Elena.'},
@@ -1410,7 +1410,8 @@ const REACT={
  renata:[['mauricio','d2',['','',''],2],['pilar','d2',['','',''],2]],
  tomas:[['valentina','d1',['','',''],1,{2:'Además, te enteraste de que Valentina le escribió a su abuelo'}],['valentina','d2',['Saliste a contestar una llamada y Valentina no te preguntó nada','Saliste a contestar una llamada. Al volver, Valentina te preguntó con calma quién era y le dijiste, molesto, que no era nadie importante','Saliste a contestar una llamada. Al volver, notaste que Valentina había revisado tu celular'],0,'enc']],
  valentina:[],
- mauricio:[['joaquin','d2',['','','',''],3],['ernesto','d2',['','','',''],3]]
+ mauricio:[['ernesto','d2',['','','',''],3]],
+ ernesto:[['joaquin','d2',['','',''],1]]
 };
 /* 22 dic: cómo salió la cita, solo si de verdad quedaron en verse (respuesta explícita) */
 const M22=[
@@ -1418,8 +1419,8 @@ const M22=[
  {to:'renata',w:'mauricio',o:{0:'Le habías escrito a Mauricio para verlo a solas antes de la cena, y aceptó. Llegó puntual y muy amable, pero cada vez que sacabas el tema de Elena cambiaba de conversación. Te quedaste con la grabadora en la bolsa y más dudas que antes.'}},
  {to:'pilar',w:'pilar',o:{0:'Renata te hizo preguntas sobre la hacienda y sobre Aurelio. Contestaste a medias: no querías que se notara que aún hay cosas que él no te ha dicho.'}},
  {to:'renata',w:'pilar',o:{0:'Le habías escrito a Pilar para entrevistarla, y quedaron en hablar en la hacienda. Pilar contestó con cuidado, como quien elige cada palabra. Te quedas pensando por qué Aurelio la trata distinto que a los demás.'}},
- {to:'joaquin',w:'joaquin',o:{0:'Comiste con Mauricio. Hablaron de vino, de la cosecha y poco más. Él estaba distraído, mirando el celular. Pagaste tú.',2:'Le preguntaste a Mauricio por los libros de la hacienda y se puso tenso. Cambió de tema y terminó la comida rápido.'}},
- {to:'mauricio',w:'joaquin',o:{0:'Joaquín te habló de vino casi una hora. Parecía contento de evitar otros temas, y tú también.',2:'Joaquín preguntó por los libros de la hacienda, y no es algo que suela preguntar. Te guardas la duda.'}}
+ {to:'joaquin',w:'joaquin',o:{0:'Ernesto te invitó a comer y aceptaste. Hablaron de vino y de la cosecha, aunque él insistió en saber cómo andas con Aurelio. Esquivaste las preguntas y pagaste tú.',2:'Ernesto te invitó a comer y aceptaste. Le hablaste de los libros de la vinícola y se quedó callado, calculando algo. Cambió de tema y terminó la comida rápido.'}},
+ {to:'ernesto',w:'joaquin',o:{0:'Le habías escrito a Joaquín para sondearlo y aceptó. Te habló de vino casi una hora y esquivó cada pregunta sobre Aurelio. Te quedaste sin saber en qué pasos anda.',2:'Le habías escrito a Joaquín para sondearlo y aceptó. Sin que preguntaras, te habló de los libros de la vinícola. Alguien con esa urgencia podría ser un buen socio para quedarte con la hacienda.'}}
 ];
 const preY=()=>new Date(PN()).getFullYear();
 const dAt=(d,hh,mm,ss)=>new Date(preY(),11,d,hh===undefined?12:hh,mm||0,ss||0).getTime();

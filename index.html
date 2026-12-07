@@ -144,6 +144,7 @@ h1{cursor:default}
 .prow{display:flex;align-items:center;gap:8px;padding:4px 0}.prow span{flex:1}.prow b{min-width:24px;text-align:center}
 .prow button{width:34px;height:30px;border:2px solid #1a1626;background:none;border-radius:10px;font-size:18px;cursor:pointer}
 .tiles{display:flex;gap:10px;width:100%;justify-content:center;align-items:stretch}
+.tiles.two{flex-wrap:wrap;max-width:270px;margin:0 auto}.tiles.two .tile{flex:0 0 calc(50% - 5px);max-width:none;position:relative}.bdg{position:absolute;top:-8px;right:-4px;min-width:24px;height:24px;border-radius:12px;background:#e5322d;color:#fff;font:700 13px/24px "DM Sans";text-align:center}.thr{display:flex;flex-direction:column;width:100%}.bub{text-align:left;max-width:82%;padding:10px 14px;border-radius:18px;margin:5px 0;font:500 17px/1.35 "DM Sans"}.bub.in{align-self:flex-start;background:rgba(255,255,255,.16);border-bottom-left-radius:4px}.bub.out{align-self:flex-end;background:var(--fg);color:var(--bg);border-bottom-right-radius:4px}.bub small{display:block;opacity:.6;font-size:11px;margin-top:3px}.bnote{align-self:center;opacity:.6;font:500 13px "DM Sans";margin:4px 0}.thrdec{width:100%;margin-top:6px}.trow{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:left;background:none;border:2px solid var(--fg);color:var(--fg);border-radius:18px 8px 16px 10px;padding:12px 16px;margin-bottom:10px;font:500 15px "DM Sans";cursor:pointer}.trow b{font-size:18px}.trow span{opacity:.75;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile{flex:1;max-width:120px;background:none;border:3px solid var(--fg);color:var(--fg);border-radius:26px 12px 24px 14px;padding:14px 4px;display:flex;flex-direction:column;align-items:center;gap:8px;font:700 13px/1.2 "DM Sans";cursor:pointer}
 .tile:nth-child(even){border-radius:14px 26px 12px 24px}
 .rv{animation:up .8s ease both}
@@ -641,6 +642,7 @@ function recapItems(c){
  const me=c.me,F=x=>x==='chelo'?'Chelo':N(x).split(' ')[0],sg=d=>(d>0?'+':d<0?'−':'±')+Math.abs(d)+(Math.abs(d)===1?' punto':' puntos');
  const L=(c.log||[]).filter(x=>x.c===me),by=w=>L.filter(x=>x.w.indexOf(w)===0),it=[],Q=a=>a.length?a.join(', '):'nadie';
  const acc=ACC.includes(CUL(c.st));
+ by('decisión previa').forEach(e=>it.push({l:'antes de la fiesta',t:'Decidiste: '+e.w.replace('decisión previa: ','').toLowerCase(),x:sg(e.d)}));
  if(c.g1){const p=(c.mis||{})[me]||0,w=g1w(me,c.mis,c.wn),pr=[];if(p)pr.push('Perdiste '+p+(p===1?' ronda (':' rondas (')+'−'+3*p+')');if(w)pr.push('Ganaste '+w+(w===1?' ronda (+':' rondas (+')+w+')');it.push({l:'la maleta navideña',t:pr.join(' · ')||'Sin rondas marcadas',x:'Total: '+sg(w-3*p)})}
  const k=by('karaoke')[0];
  if(k){const av=(c.ra||{})[me],mine=(c.rtd||{})[me],st=mine?Object.keys(mine).map(x=>F(x)+' '+mine[x]+'★').join(', '):'';it.push({l:'el karaoke',t:(av!==undefined?'Tu promedio: '+av+' ★ · ':'')+k.w.replace('karaoke: ',''),x:sg(k.d)+(st?' · Tú calificaste: '+st:'')})}
@@ -1176,23 +1178,194 @@ function renderOb(c){
  }
 }
 const ICON={
+ msg:'<svg viewBox="0 0 80 80" width="64" height="64" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><path d="M10 16h60v38H36L20 68V54H10z"/></svg>',
  env:'<svg viewBox="0 0 80 80" width="64" height="64" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><rect x="8" y="18" width="64" height="46" rx="4"/><path d="M8 22l32 24 32-24"/></svg>',
  me:'<svg viewBox="0 0 80 80" width="64" height="64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><circle cx="40" cy="28" r="14"/><path d="M12 70c4-18 14-24 28-24s24 6 28 24"/></svg>',
  fam:'<svg viewBox="0 0 80 80" width="64" height="64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><rect x="8" y="14" width="64" height="48" rx="4"/><circle cx="28" cy="34" r="6"/><circle cx="52" cy="34" r="6"/><path d="M18 56c2-8 6-10 10-10s8 2 10 10M42 56c2-8 6-10 10-10s8 2 10 10"/></svg>'
 };
+/* ---- alertas previas (11–23 dic): mensajes, decisiones ocultas, reacciones ---- */
+function PN(){try{const f=isAdmin&&localStorage.getItem('tgfake');if(f){const t=Date.parse(f);if(t){if(!window._tgf0)window._tgf0=Date.now();return t+(Date.now()-window._tgf0)}}}catch(e){}return Date.now()}
+try{const q=new URLSearchParams(location.search).get('t');if(q!==null){q?localStorage.setItem('tgfake',q):localStorage.removeItem('tgfake')}}catch(e){}
+const CHELO_MSG='Soy Chelo. Don Aurelio quiere saber quién viene a la cena del 24. ¿Confirmas que vienes?';
+const PRE={
+mauricio:{ch:'Confirmado, Chelo. Voy a tratar de salir temprano del hospital.',al:[
+ {d:11,k:'s1',x:'Tu padre te manda un mensaje corto: «El 24 hablamos del futuro de la hacienda». Reconoces el tono: es el mismo que usó cuando te pidió firmar el acta de Elena.',f:'Don Aurelio',m:'El 24 hablamos del futuro de la hacienda.'},
+ {d:14,k:'d1',x:'En el hospital, una enfermera te pide autorizar un tratamiento caro para una paciente sin recursos. Es lo que habrías querido para tu madre.',o:[['Autorizarlo',2],['Pedir que otro lo revise',0],['Decir que no hay presupuesto',-1]]},
+ {d:17,k:'p',x:'Valentina te pregunta, como al pasar, cuánto cuesta rentar un depa lejos. No quiere explicar por qué.'},
+ {d:20,k:'d2',x:'Renata te escribe: quiere verte a solas antes de la cena.',f:'Renata',m:'Quiero verte a solas antes de la cena.',o:[['Quedar con ella',1,'Claro, Renata. Dime dónde y a qué hora y ahí estoy. Mejor antes de la cena.'],['Contestarle seco',0,'Ok.'],['No responder',-1,'']]},
+ {d:23,k:'s2',x:'Haces las maletas. Mañana, la hacienda. Te prometes que esta vez no vas a bajar la cabeza ante tu padre.'}]},
+sofia:{ch:'Confirmada. Dile a Aurelio que Mauricio y yo llegamos juntos.',al:[
+ {d:11,k:'s1',x:'Un comprador te escribe por una pieza de la vitrina de la hacienda. Es la tercera de este año. Respondes con cuidado, sin dejar rastro.',f:'Comprador',m:'Me interesa otra pieza de la vitrina de la hacienda.'},
+ {d:14,k:'d1',x:'El comprador ofrece más si entregas antes de Navidad.',f:'Comprador',m:'Pago más si me la entregas antes de Navidad.',o:[['Rechazarlo',2,'Te agradezco, pero prefiero esperar. Después de las fiestas lo platicamos con calma.'],['Aceptar pero cambiar la fecha',0,'Me interesa. Pero te la entrego después del 26, no antes.'],['Aceptar',-1,'De acuerdo. Te la llevo antes de Navidad, con discreción.']]},
+ {d:17,k:'p',x:'Mauricio y Aurelio discutieron por dinero. Mauricio no suele alzar la voz.'},
+ {d:20,k:'d2',x:'Mauricio te dice que te nota rara y te pregunta si pasa algo.',f:'Mauricio',m:'Te noto rara. ¿Pasa algo?',o:[['Decirle que solo estás cansada',1,'Nada, mi amor, solo cansada. Ha sido un mes larguísimo.'],['Cambiar de tema',0,'Oye, ¿ya empacaste? No se te olvide el traje gris.'],['Inventar una historia larga',-1,'Uy, es que primero me llamó una clienta, luego se enojó otra, y encima lo de la vitrina… es largo, mejor te cuento después.']]},
+ {d:23,k:'s2',x:'Revisas la vitrina de tu casa antes de salir. Mañana verás las de la hacienda con otros ojos: sabes lo que falta en ellas.'}]},
+valentina:{ch:'Sí, Chelo. Voy a ir acompañada, ¡por fin conocerás a Tomás!',al:[
+ {d:11,k:'s1',x:'Con Tomás repasas por quinta vez tu plan: un depa lejos, trabajo, empezar de cero. Falta el dinero y la bendición de tu abuelo.'},
+ {d:14,k:'d1',x:'Tomás te manda mensaje para proponer pedirle dinero a tu abuelo ya, por mensaje, sin decirle nada a tu papá.',f:'Tomás',m:'¿Y si le pedimos el dinero a tu abuelo ya, por mensaje? Tu papá no tiene por qué enterarse.',o:[['Decir que prefieres pedirlo en persona en la cena',2,'Mejor se lo pedimos en la cena, cara a cara. Confía en mí, ¿sí?'],['No contestar nada',0,''],['Escribirle a tu abuelo ahora',-1,'Ok, le escribo ahorita.']]},
+ {d:17,k:'p',x:'En casa de tu mamá Sofía ves que reacomoda la vitrina para tapar un hueco, y se queda mirando si alguien lo nota.'},
+ {d:20,k:'d2',x:'Tomás recibe una llamada y se va a contestar lejos de ti.',o:[['No preguntar',1],['Preguntarle sin presión',0],['Revisarle el celular',-1]]},
+ {d:23,k:'s2',x:'Practicas frente al espejo la frase que le dirás a tu abuelo. Te tiembla la voz y la repites otra vez.'}]},
+tomas:{ch:'Si me dejan entrar, ahí estaré.',al:[
+ {d:11,k:'s1',x:'Un número desconocido te llama dos veces. Reconoces el prefijo: es de la ciudad donde dejaste todo atrás.',f:'Número desconocido',m:'Llamada perdida (2)'},
+ {d:14,k:'d1',x:'Un número desconocido, del prefijo de la ciudad donde dejaste todo, te manda un mensaje: «Sé quién eres, Tomás. Hablemos antes del 24.»',f:'Número desconocido',m:'Sé quién eres, Tomás. Hablemos antes del 24.',o:[['Bloquear el número',1,'','Bloqueaste el número.'],['No contestar',0,''],['Contestarle',-1,'¿Quién eres y qué quieres de mí?']]},
+ {d:17,k:'p',x:'Valentina te cuenta que su tío abuelo Ernesto siempre trae un papel bajo el brazo y habla de la hacienda como si fuera suya.'},
+ {d:20,k:'d2',x:'Valentina te escribe: «Mi abuelo se fija en todo. ¿Me prometes que el 24 te vas a portar bien?»',f:'Valentina',m:'Mi abuelo se fija en todo. ¿Me prometes que el 24 te vas a portar bien?',o:[['Prometerle y practicar tus saludos',1,'Te lo prometo. Hasta ya estoy practicando cómo saludar a tu abuelo.'],['Bromear',0,'Tranquila, yo solo muerdo a quien se lo busca.'],['Decir que no te importa lo que piensen',-1,'Que piensen lo que quieran. A mí me da igual.']]},
+ {d:23,k:'s2',x:'Te pones la camisa que menos parece de rufián. Recuerdas el mensaje de Aurelio: «Joven, me hablaron de ti. Compórtate y ven a cenar».'}]},
+renata:{ch:'Confirmo, Chelo. ¿Papá va a estar de buen humor?',al:[
+ {d:11,k:'s1',x:'Frente a la foto de Elena, tu madre, con el vestido verde, repasas las pruebas que juntaste. Todavía no decides qué harás con ellas.'},
+ {d:14,k:'d1',x:'Una fuente te ofrece más documentos a cambio de publicar algo antes del 24.',f:'Fuente',m:'Tengo más documentos. Son tuyos si publicas algo antes del 24.',o:[['Decir que esperas a ver a la familia',1,'Todavía no. Antes de publicar quiero ver a mi familia a la cara.'],['Pedir una copia y no responder',0,'Mándame una copia de los documentos y lo pienso.'],['Aceptar publicar',-1,'Va. Publico antes del 24.']]},
+ {d:17,k:'p',x:'Chelo te envía un mensaje: Aurelio dijo que iba a investigar a Tomás, que no pudo evitarlo, quiere lo mejor para Valentina.',f:'Chelo',m:'Aurelio dijo que iba a investigar a Tomás, que no pude evitarlo, que quiere lo mejor para Valentina.'},
+ {d:20,k:'d2',x:'Tu editor te pide un texto sobre la hacienda para enero.',f:'Editor',m:'¿Puedes mandarme un texto sobre la hacienda para enero?',o:[['Entregar algo sin mencionar a tu familia',1,'Va, te mando algo sobre la hacienda. Eso sí, sin meter a mi familia.'],['Pedir más tiempo',0,'¿Me das hasta mediados de enero? Estas fechas se me complican.'],['Escribirlo con todo lo que sabes',-1,'Te lo escribo completo, con todo lo que he juntado.']]},
+ {d:23,k:'s2',x:'La invitación dice «sin libreta ni grabadora». Dudas, y al final metes la grabadora en la bolsa.'}]},
+pilar:{ch:'Sabes que sí, Chelo. Voy a ensayar el vals que me pidió.',al:[
+ {d:11,k:'s1',x:'Chelo te llama: Aurelio quiere que toques un vals nuevo el 24 y dice que hay cosas que debe decirte.',f:'Chelo',m:'Aurelio quiere que toques un vals nuevo el 24. Dice que hay cosas que debe decirte.'},
+ {d:14,k:'d1',x:'Te llega un mensaje de un desconocido y asegura que tiene información que te puede interesar.',f:'Desconocido',m:'Tengo información que te puede interesar.',o:[['Contestarle',2,'¿Qué información? ¿De qué se trata exactamente?'],['No contestarle',0,'']]},
+ {d:17,k:'p',x:'Ensayando en el salón, ves que Sofía se guarda algo pequeño de la vitrina en el bolso.'},
+ {d:20,k:'d2',x:'Renata te escribe: quiere entrevistarte para un texto sobre la hacienda.',f:'Renata',m:'Quiero entrevistarte para un texto sobre la hacienda.',o:[['Decirle que prefieres hablar en persona',1,'Prefiero hablarlo en persona, Renata. Nos vemos en la hacienda.'],['Cambiar de tema',0,'Oye, por cierto, ¿ya sabes qué te vas a poner para la cena?'],['No responder',-1,'']]},
+ {d:23,k:'s2',x:'Chelo te prepara el té de siempre. Te repites que esta noche no te vas sin respuestas.'}]},
+joaquin:{ch:'Obvio Chelo, ya estoy preparando lo mejor de mis vinos para la familia.',al:[
+ {d:11,k:'s1',x:'Aurelio te manda decir que traigas tu mejor vino: hay cuentas que arreglar entre ustedes.',f:'Aurelio',m:'Trae tu mejor vino. Hay cuentas que arreglar entre nosotros.'},
+ {d:14,k:'d1',x:'Alguien de los que te prestaron dinero te escribe: «Falta poco».',f:'Prestamista',m:'Falta poco.',o:[['Pedirle una semana',1,'Dame una semana más, de verdad, y te respondo como se debe.'],['Ignorarlo',0,''],['Pagar un abono con dinero de la vinícola',-1,'Te mando un abono hoy mismo. Quedamos en paz, ¿no?']]},
+ {d:17,k:'p',x:'En la vinícola te enteras de que Ernesto fue a ver a Aurelio sin avisar esta semana.'},
+ {d:20,k:'d2',x:'Mauricio te invita a comer. Está raro.',f:'Mauricio',m:'¿Comemos esta semana? Quiero platicar contigo.',o:[['Aceptar y hablar solo de vino',1,'Con gusto, Mauricio. Llevo una botella buena y platicamos de vino.'],['Cancelar',0,'Ando hasta el cuello de trabajo, mejor otro día, Mauricio.'],['Aceptar y preguntarle por los libros',-1,'Va. Y de paso me cuentas cómo van los libros de la hacienda.']]},
+ {d:23,k:'s2',x:'Eliges el vino que llevarás. Mañana verás a Aurelio y ensayas qué decirle para que no se te note el temblor.'}]},
+ernesto:{ch:'Pues ya que. No te creas Chelo, ahí nos vemos, hay mucho que platicar.',al:[
+ {d:11,k:'s1',x:'Revisas los papeles de la hacienda por enésima vez. Entre ellos está el que Aurelio te hizo firmar sobre Elena.'},
+ {d:14,k:'d1',x:'Un colega abogado te ofrece ayuda para impugnar el testamento.',f:'Colega abogado',m:'Puedo ayudarte a impugnar el testamento. ¿Lo hablamos?',o:[['Rechazar la ayuda',2,'Gracias, colega, pero por ahora no.'],['Escuchar la propuesta',0,'A ver, cuéntame qué propones.'],['Pedirle que empiece ya',-1,'Empieza ya con el trámite, no hay tiempo que perder.']]},
+ {d:17,k:'p',x:'Joaquín te cruza en la vinícola y finge no verte. Trae cara de no haber dormido.'},
+ {d:20,k:'d2',x:'Mauricio te pregunta si irás a la cena con tus papeles.',f:'Mauricio',m:'¿Irás a la cena con tus papeles?',o:[['Decirle que vas sin papeles',2,'Voy sin papeles, Mauricio. Solo a cenar con la familia.'],['Decirle que lo piensas',0,'Lo estoy pensando, ya te digo.'],['Decirle que irás con todo',-1,'Voy con todo. Ya verás.']]},
+ {d:23,k:'s2',x:'Recorres la hacienda de memoria: cada pasillo y cada rincón. Si algo pasa esta noche, sabrás dónde estar.'}]}
+};
+/* reacciones el 23 dic: [de quién, decisión, líneas por opción (+ la de "no respondió" al final), índice si fue automática] */
+const REACT={
+ renata:[['mauricio','d2',['Mauricio aceptó verte antes de la cena','Mauricio contestó con una sola palabra','Mauricio no respondió'],2],['pilar','d2',['Pilar prefiere hablar en persona','Pilar cambió de tema','Pilar no respondió'],2]],
+ tomas:[['valentina','d1',['Valentina prefiere pedirlo en persona','Valentina no contestó','Valentina le escribió a su abuelo'],1],['valentina','d2',['Valentina no preguntó nada','Valentina te preguntó con calma','Notas que Valentina revisó tu celular'],0]],
+ valentina:[['tomas','d2',['Tomás te prometió portarse bien','Tomás lo tomó a broma','Tomás dijo que no le importa lo que piensen','Tomás no respondió'],3]],
+ mauricio:[['joaquin','d2',['Joaquín aceptó comer contigo','Joaquín canceló','Joaquín te preguntó por los libros','Joaquín no respondió'],3],['ernesto','d2',['Ernesto irá sin papeles','Ernesto lo está pensando','Ernesto irá con todos sus papeles','Ernesto no respondió'],3]]
+};
+/* 22 dic: cómo salió la cita, solo si de verdad quedaron en verse (respuesta explícita) */
+const M22=[
+ {to:'mauricio',w:'mauricio',o:{0:'Renata te miró más de lo que habló. Hablaron de Elena y de la cena, y ninguno dijo lo que de verdad pensaba. Te fuiste con la sensación de que ella sabe más de lo que dijo.'}},
+ {to:'renata',w:'mauricio',o:{0:'Mauricio llegó puntual y muy amable, pero cada vez que sacabas el tema de Elena cambiaba de conversación. Te quedaste con la grabadora en la bolsa y más dudas que antes.'}},
+ {to:'pilar',w:'pilar',o:{0:'Renata te hizo preguntas sobre la hacienda y sobre Aurelio. Contestaste a medias: no querías que se notara que aún hay cosas que él no te ha dicho.'}},
+ {to:'renata',w:'pilar',o:{0:'Pilar contestó con cuidado, como quien elige cada palabra. Te quedas pensando por qué Aurelio la trata distinto que a los demás.'}},
+ {to:'joaquin',w:'joaquin',o:{0:'Comiste con Mauricio. Hablaron de vino, de la cosecha y poco más. Él estaba distraído, mirando el celular. Pagaste tú.',2:'Le preguntaste a Mauricio por los libros de la hacienda y se puso tenso. Cambió de tema y terminó la comida rápido.'}},
+ {to:'mauricio',w:'joaquin',o:{0:'Joaquín te habló de vino casi una hora. Parecía contento de evitar otros temas, y tú también.',2:'Joaquín preguntó por los libros de la hacienda, y no es algo que suela preguntar. Te guardas la duda.'}}
+];
+const preY=()=>new Date(PN()).getFullYear();
+const dAt=(d,hh,mm,ss)=>new Date(preY(),11,d,hh===undefined?12:hh,mm||0,ss||0).getTime();
+const preDoc=ch=>(ch&&G.map&&G.map[ch]&&G.pre[G.map[ch]])||{};
+const preDfl=o=>{const i=o.findIndex(x=>x[1]===0);return i<0?0:i};
+const preDl=al=>dAt(al.d+1,23,59,59);
+function preRes(ch,al){const d=preDoc(ch),a=d.a&&d.a[al.k];if(a&&a.o!==undefined)return{o:a.o,auto:false,t:a.t||0};if(PN()>preDl(al))return{o:preDfl(al.o),auto:true,t:preDl(al)};return null}
+const preEx=(ch,k)=>{const a=preDoc(ch).a,x=a&&a[k];return x&&x.o!==undefined?x.o:-1};
+function preRx(me){return(REACT[me]||[]).map(r=>{const al=PRE[r[0]].al.find(x=>x.k===r[1]),x=preRes(r[0],al);return r[2][x&&!x.auto?x.o:r[3]]})}
+function preM22(me){return M22.filter(m=>m.to===me).map(m=>m.o[preEx(m.w,'d2')]).filter(Boolean)}
+function preList(me){
+ const P0=PRE[me];if(!P0)return[];const now=PN(),out=P0.al.map(a=>Object.assign({id:'a'+a.d,t0:dAt(a.d)},a));
+ const r22=now>=dAt(22)?preM22(me):[];
+ if(r22.length)out.push({id:'a22',d:22,k:'x22',t0:dAt(22),x:r22[0],xs:r22.slice(1),ex:1});
+ const a23=out.find(a=>a.d===23);if(a23&&now>=a23.t0)a23.rx=preRx(me);
+ return out.sort((a,b)=>a.d-b.d);
+}
+function preSn(me){return(preDoc(me).sn)||{}}
+function preNext(me){const sn=preSn(me),now=PN();return preList(me).find(a=>a.t0<=now&&!sn[a.id])||null}
+let preQ=Promise.resolve();
+function preSaveFn(fn){
+ const me=uid;G.pre[me]=fn(Object.assign({},G.pre[me]||{}));
+ preQ=preQ.then(async()=>{try{const fr=dataOf(await db.doc('pre/'+me).get())||{};const m=preMerge(fn(Object.assign({},fr)),G.pre[me]);G.pre[me]=m;await db.doc('pre/'+me).set(m)}catch(e){}});
+ return preQ;
+}
+const preSee=id=>preSaveFn(d=>{const s=Object.assign({},d.sn||{});if(!s[id])s[id]=PN();return Object.assign(d,{sn:s})});
+function preChoose(al,i){const t=PN();return preSaveFn(d=>{const a=Object.assign({},d.a||{});if(!a[al.k]||a[al.k].o===undefined)a[al.k]={o:i,t};return Object.assign(d,{a})})}
+const preChelo=()=>preSaveFn(d=>d.ch?d:Object.assign(d,{ch:PN()}));
+const preMerge=(x,y)=>{const o=Object.assign({},x||{},y||{});o.sn=Object.assign({},(x&&x.sn)||{},(y&&y.sn)||{});o.a=Object.assign({},(x&&x.a)||{},(y&&y.a)||{});return o};
+async function preLoad(force){
+ if(!db||G.preBusy||(!force&&G.preOk&&Date.now()-G.preT<30000))return;
+ G.preBusy=1;
+ try{const rs=await listDocs('pre'),m={};rs.forEach(r=>{m[r.id]=r.d||{}});const mine=G.pre[uid];G.pre=m;if(mine&&uid)G.pre[uid]=preMerge(m[uid],mine);G.preOk=1;G.preT=Date.now();
+  const sig=JSON.stringify(m);if(sig!==G.preSig){G.preSig=sig;if(view==='game'&&G.state&&G.state.i<0&&!G.preQuiet)render()}}catch(e){}
+ G.preBusy=0;
+}
+/* hilos de Mensajes */
+function preThreads(me){
+ const P0=PRE[me];if(!P0)return{};const d=preDoc(me),sn=d.sn||{},now=PN(),T={},add=(f,it)=>{(T[f]=T[f]||[]).push(it)};
+ if(d.ob&&now>=d.ob+3e5){
+  const ta=d.ob+3e5,tauto=Math.max(dAt(11),ta+36e5);
+  add('Chelo',{t:ta,in:CHELO_MSG,un:!sn.ch,chelo:1,pend:!d.ch&&now<tauto});
+  if(d.ch)add('Chelo',{t:d.ch,out:P0.ch});else if(now>=tauto)add('Chelo',{t:tauto,out:P0.ch,auto:1});
+ }
+ preList(me).forEach(al=>{
+  if(!al.f||al.t0>now)return;
+  add(al.f,{t:al.t0,in:al.m,un:!sn[al.id],al});
+  if(al.o){const r=preRes(me,al);if(r){const o=al.o[r.o];if(o[2])add(al.f,{t:r.t||al.t0+1,out:o[2],auto:r.auto,al});else add(al.f,{t:r.t||al.t0+1,note:o[3]||(r.auto?'':'Visto'),al})}else add(al.f,{t:al.t0+1,dec:al})}
+ });
+ Object.keys(T).forEach(k=>T[k].sort((a,b)=>a.t-b.t));return T;
+}
+const preUnread=me=>{const T=preThreads(me);return Object.keys(T).filter(k=>T[k].some(x=>x.un)).length};
+const prePending=me=>{const sn=preSn(me),now=PN();return preList(me).filter(a=>a.o&&a.t0<=now&&sn[a.id]&&preRes(me,a)===null)};
+/* pantallas */
+function preAlertScr(c,al){
+ const me=c.me,res=al.o?preRes(me,al):null,kids=[h('div',{class:'atag'},h('i'),al.k==='p'?'recuerdo':al.f?'mensaje':'nueva alerta')];
+ if(al.f)kids.push(h('p',{class:'hint',style:'margin:0 0 8px;font-size:13px;letter-spacing:.14em;text-transform:uppercase'},'de '+al.f));
+ kids.push(h('p',{class:'hint big'},al.x));(al.xs||[]).forEach(t=>kids.push(h('p',{class:'hint big'},t)));
+ if(al.rx&&al.rx.length){kids.push(h('p',{class:'hint',style:'margin:16px 0 6px;font-size:13px;letter-spacing:.14em;text-transform:uppercase'},'lo que te enteraste'));al.rx.forEach(t=>kids.push(h('p',{class:'hint big'},t+'.')))}
+ if(al.k==='p')kids.push(h('p',{class:'hint'},'Lo guardas como un recuerdo para la noche.'));
+ if(al.o){
+  if(res){const o=al.o[res.o];kids.push(h('div',{class:'ccard'},h('div',{class:'cl'},res.auto?'se decidió solo':'tu respuesta'),h('div',{class:'ct',style:'font-size:20px'},res.auto?(o[2]?'«'+o[2]+'» (respuesta automática)':'No respondiste a tiempo.'):(o[2]?'«'+o[2]+'»':o[0]))))}
+  else{
+   kids.push(h('p',{class:'hint',style:'margin:16px 0 10px'},'Tienes hasta '+(PN()<dAt(al.d+1,0)?'mañana':'hoy')+' a las 11:59 pm para decidir.'));
+   const box=h('div',{style:'width:100%'});
+   al.o.forEach((o,i)=>{const b=h('button',{class:'opt'},o[0]);b.onclick=()=>{b.disabled=true;preChoose(al,i);preSee(al.id);HM.sub='al';c.redraw()};box.append(b)});
+   kids.push(box);
+  }
+ }
+ const dis=al.o&&!res;
+ kids.push(foot(false,()=>{preSee(al.id);HM.sub='';c.redraw()},dis?'decidir después':''));
+ return frameX(5,'',...kids);
+}
+function preBubbles(c,list){
+ return list.map(x=>{
+  if(x.dec){const box=h('div',{class:'thrdec'});x.dec.o.forEach((o,i)=>{const b=h('button',{class:'opt'},o[0]);b.onclick=()=>{b.disabled=true;preChoose(x.dec,i);c.redraw()};box.append(b)});return h('div',null,h('p',{class:'hint',style:'margin:10px 0 6px;font-size:13px'},'Responde antes de las 11:59 pm de '+(PN()<dAt(x.dec.d+1,0)?'mañana':'hoy')),box)}
+  if(x.note!==undefined)return x.note?h('div',{class:'bnote'},x.note):null;
+  return h('div',{class:'bub '+(x.in!==undefined?'in':'out')},x.in!==undefined?x.in:x.out,x.auto?h('small',null,'respuesta automática'):null);
+ });
+}
+function preMsgList(c){
+ const T=preThreads(c.me),ks=Object.keys(T).sort((a,b)=>T[b][T[b].length-1].t-T[a][T[a].length-1].t);
+ const rows=ks.map(k=>{const l=T[k],last=l.filter(x=>!x.dec&&!x.note).pop(),un=l.some(x=>x.un)||l.some(x=>x.dec);const b=h('button',{class:'trow'},h('b',null,k+(un?' ●':'')),h('span',null,last?(last.out!==undefined?'Tú: '+last.out:last.in):''));b.onclick=()=>{HM.sub='thr';HM.f=k;if(T[k].some(x=>x.chelo&&x.un))preSaveFn(d=>{const s=Object.assign({},d.sn||{});s.ch=s.ch||PN();return Object.assign(d,{sn:s})});c.redraw()};return b});
+ return rows.length?rows:[h('p',{class:'hint'},'Todavía no tienes mensajes.')];
+}
+function preThread(c,k){
+ const l=(preThreads(c.me)[k]||[]),els=preBubbles(c,l);
+ const chelo=l.find(x=>x.chelo),P0=PRE[c.me];
+ if(chelo&&chelo.pend){const b=h('button',{class:'opt'},P0.ch);b.onclick=()=>{b.disabled=true;preChelo();c.redraw()};els.push(h('div',{class:'thrdec'},b))}
+ return h('div',{class:'thr'},...els);
+}
 function rHome(c){
- const back=h('div',{class:'foot'},h('button',{class:'plus',onclick:()=>{HM.sub='';c.redraw()}},'← volver'));
+ const back=h('div',{class:'foot'},h('button',{class:'plus',onclick:()=>{HM.sub=HM.sub==='thr'?'msg':'';c.redraw()}},'← volver'));
+ if(G.preOk){
+  if(!preDoc(c.me).ob&&!G.obSet){G.obSet=1;preSaveFn(d=>d.ob?d:Object.assign(d,{ob:PN()}))}
+  if(HM.sub===''){const nx=preNext(c.me);if(nx){HM.sub='al';HM.al=nx.id}}
+ }
+ preLoad();
+ if(HM.sub==='al'){const al=preList(c.me).find(a=>a.id===HM.al);if(al)return preAlertScr(c,al);HM.sub=''}
+ if(HM.sub==='msg')return frameX(1,'',h('h2',{style:'font-size:26px;margin-bottom:12px'},'mensajes'),...preMsgList(c),back);
+ if(HM.sub==='thr')return frameX(1,'',h('h2',{style:'font-size:26px;margin-bottom:8px'},HM.f),preThread(c,HM.f),back);
  if(HM.sub==='inv')return frameX(4,'',invPaper(c),back);
  if(HM.sub==='me')return frameX(5,'',h('h2',null,'quién soy'),meCard(c),h('div',{class:'ccard k'},h('div',{class:'cl'},'tu secreto'),h('div',{class:'ct'},CH[c.me].sec)),back);
  if(HM.sub==='fam')return frameX(1,'',h('h2',{style:'font-size:26px;margin-bottom:12px'},'la familia'),...relRows(c),back);
  const tile=(k,t,sub)=>{const b=h('button',{class:'tile',onclick:()=>{HM.sub=sub;c.redraw()}});b.innerHTML=ICON[k]+'<span>'+t+'</span>';return b};
- return frameX(2,'',cdEl(c.days)||'',h('h1',{style:'font-size:46px;margin:6px 0 24px'},'the',h('br'),'game'),h('div',{class:'tiles'},tile('env','Invitación de Don Aurelio','inv'),tile('me','Quién soy','me'),tile('fam','La familia','fam')));
+
+ const pd=G.preOk?prePending(c.me):[],un=G.preOk?preUnread(c.me):0;
+ return frameX(2,'',cdEl(c.days)||'',h('h1',{style:'font-size:46px;margin:6px 0 24px'},'the',h('br'),'game'),h('div',{class:'tiles two'},tile('env','Invitación de Don Aurelio','inv'),tile('me','Quién soy','me'),tile('fam','La familia','fam'),(()=>{const b=tile('msg','Mensajes','msg');if(un)b.append(h('span',{class:'bdg'},String(un)));return b})()),pd.length?h('button',{class:'plus',onclick:()=>{HM.sub='al';HM.al=pd[0].id;c.redraw()}},'Tienes una decisión pendiente'):'');
 }
 const cdEl=d=>{d=d===undefined?daysLeft():d;if(d<0||d>14)return null;return h('div',{class:'cd'},cdTxt(d))};
-function daysLeft(){const n=new Date(),a=new Date(n.getFullYear(),n.getMonth(),n.getDate()),t=new Date(n.getFullYear(),11,24);return Math.round((t-a)/864e5)}
+function daysLeft(){const n=new Date(PN()),a=new Date(n.getFullYear(),n.getMonth(),n.getDate()),t=new Date(n.getFullYear(),11,24);return Math.round((t-a)/864e5)}
 
 /* ---- estado en vivo ---- */
-const G={state:null,map:{},uidChar:{},names:{},acts:{},rolesFor:0,obDone:false};
+const G={state:null,map:{},uidChar:{},names:{},acts:{},rolesFor:0,obDone:false,pre:{},preOk:0};
 async function refreshG(full){
  try{
   const s=dataOf(await db.doc('game/state').get());
@@ -1263,10 +1436,17 @@ function rPre(){
  drawOb(c);dirBar();
 }
 const shuf=a=>a.slice().sort(()=>Math.random()-.5);
+async function prePtsApply(s){
+ let rs;try{rs=await listDocs('pre')}catch(e){return{pre:true}}
+ const pts=Object.assign({},s.pts||{}),log=(s.log||[]).slice();
+ rs.forEach(r=>{const ch=G.uidChar[r.id];if(!ch||!PRE[ch])return;const a=(r.d&&r.d.a)||{};PRE[ch].al.forEach(al=>{if(!al.o)return;const x=a[al.k];if(!x||x.o===undefined)return;const o=al.o[x.o];if(!o)return;pts[ch]=(pts[ch]||0)+o[1];log.push({c:ch,d:o[1],w:'decisión previa: '+o[0]})})});
+ return{pre:true,pts,log};
+}
 async function advance(delta){
  await refreshG(true);const s=G.state;if(!s)return;
  const cur=EV[s.i]||{},cul=CUL(+dec(s.s)),u={};
  const put=async o=>{try{await db.doc('game/state').set(Object.assign({},s,o,{v:(s.v||0)+1}));return true}catch(e){alert('no se pudo avanzar');return false}};
+ if(delta>0&&!s.pre){const pr=await prePtsApply(s);if(pr&&await put(pr)){await refreshG(true);return advance(delta)}}
  if(cur.k==='g3q'){
   const qi=s.qi||0,tot=(s.qs||[]).length;
   if(delta>0&&qi<tot-1){await put({qi:qi+1});await refreshG();return render()}
@@ -1376,6 +1556,7 @@ async function clearGame(){
  try{await db.doc('game/state').delete()}catch(e){}
  try{(await listDocs('roles')).forEach(async r=>{try{await db.doc('roles/'+r.id).delete()}catch(e){}})}catch(e){}
  try{(await listDocs('acts')).forEach(async r=>{try{await db.doc('acts/'+r.id).delete()}catch(e){}})}catch(e){}
+ try{(await listDocs('pre')).forEach(async r=>{try{await db.doc('pre/'+r.id).delete()}catch(e){}})}catch(e){}
 }
 const newState=(st,w,qs,ce,i)=>({s:enc(String(st)),w:enc(w),i:i,v:1,br:'',by:'',kv:'',dead:[],top:null,chk:null,qs,qi:0,pts:{},rk:[],ce:!!ce,x:false,esc:false,v1:'',v2:'',v3:'',lis:'',fnd:'',to:[],ti:0,ko:[],top3:[],det:'',mis:{},started:Date.now()});
 async function startGame(){
@@ -1407,6 +1588,7 @@ async function gameTick(){
  const had=!!(G.state&&G.uidChar[uid]);
  await refreshG();
  const has=!!(G.state&&G.uidChar[uid]),ev=has&&EV[G.state.i];
+ if(has&&G.state.i<0)preLoad();
  const sig=JSON.stringify([has,G.state&&G.state.v,G.state&&G.state.i,ev&&ev.ty==='check'?chkState():'']);
  if(sig!==gSig){gSig=sig;if(has||had)render()}
  if(isAdmin&&has&&ev&&ev.ty==='check'){

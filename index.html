@@ -413,7 +413,18 @@ function snowUpd(){let e=document.getElementById('snowadm');const on=isAdmin&&![
  document.body.append(e)}
 let bellBack=false;
 const bellAt=()=>new Date(new Date(PN()).getFullYear(),11,7,10,0,0).getTime();
-function render(){
+let BGM=null,bgmWant=false;
+function bgmUpd(){
+ const ev=G.state&&G.state.i>=0?EV[G.state.i]:null,fin=ev&&(ev.k==='final'||ev.k==='recap');
+ const inGame=!!(G.state&&G.state.i>=0);
+ const on=!!(fin||(!inGame&&view!=='admin'&&view!=='sim'&&view!=='ob'&&!TST.on&&PN()<dAt(10,0,0)));
+ bgmWant=on;
+ if(!BGM){if(!on)return;BGM=new Audio('music.mp3');BGM.loop=true;BGM.volume=.5;BGM.preload='auto'}
+ if(on){if(BGM.paused){const p=BGM.play();if(p&&p.catch)p.catch(()=>{})}}else if(!BGM.paused)BGM.pause();
+}
+document.addEventListener('pointerdown',()=>{if(bgmWant&&BGM&&BGM.paused){const p=BGM.play();if(p&&p.catch)p.catch(()=>{})}},true);
+function render(){const r=render0();try{bgmUpd()}catch(e){}return r}
+function render0(){
  if(!window._ps){window._ps=1;setTimeout(()=>{try{pushSub()}catch(e){}},2500)}
  storyMode=false;setTimeout(snowUpd,0);
  {const ce=G.state&&G.state.i>=0?EV[G.state.i]:null;if(!(ce&&ce.ty==='coin'&&view==='game'))coinClose()}
@@ -1941,7 +1952,7 @@ function tvCount(s,ev){
  Object.keys(G.acts).forEach(u=>{const a=G.acts[u];if(ev.ty==='trivia'){if(a.tv&&a.tv[s.qi||0]!==undefined)n++}else{const k=ev.ty==='rate'?'rt':ev.ty==='sv'?'sv':'vote';if(a[k]&&a[k].e===s.i)n++}});
  return[n,tot];
 }
-function renderTV(){
+function renderTV(){try{bgmUpd()}catch(e){}
  const realSt=G.state;if(TVP.on)G.state=Object.assign({},tvBase(),{i:TVP.i});
  try{renderTV0()}finally{G.state=realSt}
 }

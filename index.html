@@ -1369,7 +1369,7 @@ renata:{ch:'Confirmo, Chelo. ¿Papá va a estar de buen humor?',al:[
 pilar:{ch:'Sabes que sí, Chelo. Voy a ensayar el vals que me pidió.',al:[
  {d:11,k:'s1',x:'Chelo te llama: Aurelio quiere que toques un vals nuevo el 24 y dice que hay cosas que debe decirte.',f:'Chelo',m:'Aurelio quiere que toques un vals nuevo el 24. Dice que hay cosas que debe decirte.'},
  {d:14,k:'d1',x:'Te llega un mensaje de un desconocido y asegura que tiene información que te puede interesar.',f:'Desconocido',m:'Tengo información que te puede interesar.',o:[['Contestarle',2,'¿Qué información? ¿De qué se trata exactamente?'],['No contestarle',0,'']]},
- {d:17,k:'p',x:'Ensayando en el salón, ves que Sofía se guarda algo pequeño de la vitrina en el bolso.'},
+ {d:17,k:'p',x:'Fuiste por las partituras del nuevo vals y, sin querer, escuchaste a Aurelio por teléfono: «Yo sé quién es realmente, y si viene seguro se lleva algo de mis pertenencias». Pensaste en Sofía: la habías visto meter algo pequeño de la vitrina en su bolso.'},
  {d:20,k:'d2',x:'Renata te escribe: quiere entrevistarte para un texto sobre la hacienda.',f:'Renata',m:'Quiero entrevistarte para un texto sobre la hacienda.',o:[['Decirle que prefieres hablar en persona',1,'Prefiero hablarlo en persona, Renata. Nos vemos en la hacienda.'],['Cambiar de tema',0,'Oye, por cierto, ¿ya sabes qué te vas a poner para la cena?'],['No responder',-1,'']]},
  {d:23,k:'s2',x:'Chelo te prepara el té de siempre. Te repites que mañana no te irás sin respuestas.'}]},
 joaquin:{ch:'Obvio Chelo, ya estoy preparando lo mejor de mis vinos para la familia.',al:[
@@ -1416,6 +1416,7 @@ function preRx(me){return(REACT[me]||[]).map(r=>{const al=PRE[r[0]].al.find(x=>x
 function preM22(me){return M22.filter(m=>m.to===me).map(m=>m.o[preEx(m.w,'d2')]).filter(Boolean)}
 function preList(me){
  const P0=PRE[me];if(!P0)return[];const now=PN(),out=P0.al.map(a=>Object.assign({id:'a'+a.d,t0:dAt(a.d)},a));
+ if(me==='mauricio'&&G.state&&G.state.ct)out.push({id:'a19',d:19,k:'p',t0:dAt(19),x:'Chelo te cuenta que escuchó a tu padre hablando por teléfono: «Yo sé quién es realmente, y si viene seguro se lleva algo de mis pertenencias». Ella cree que hablaba de Tomás, el novio de Valentina.'});
  const r22=now>=dAt(22)?preM22(me):[];
  if(r22.length)out.push({id:'a22',d:22,k:'x22',t0:dAt(22),x:r22[0],xs:r22.slice(1),ex:1});
  const a23=out.find(a=>a.d===23);if(a23&&now>=a23.t0)a23.rx=preRx(me);
@@ -1738,7 +1739,7 @@ async function startGame(){
  const qs=buildTrivia(assign.map(x=>x[1]));
  await clearGame();
  for(const [u,ch] of assign)await db.doc('roles/'+u).set({c:enc(ch)});
- await db.doc('game/state').set(Object.assign(newState(st,w,qs,Math.random()<.35&&CUL(st)!=='valentina',-1),{eh:Math.random()<.4,jb:Math.random()<.3,hid:'',er:''}));
+ await db.doc('game/state').set(Object.assign(newState(st,w,qs,Math.random()<.35&&CUL(st)!=='valentina',-1),{eh:Math.random()<.4,jb:Math.random()<.3,ct:Math.random()<.5,hid:'',er:''}));
  return true;
 }
 let gTimer=null,gSig='',holdKey='',holdT=0;
@@ -1844,7 +1845,7 @@ async function startTest(){
  const kc=TST.killer||chars[Math.floor(Math.random()*chars.length)],st=+Object.keys(ST).find(k=>ST[k].cul===kc);
  const inn=chars.filter(x=>x!==kc),w=inn[Math.floor(Math.random()*inn.length)];
  const ce=kc==='valentina'?false:(TST.ce===''?Math.random()<.35:TST.ce==='1');
- await db.doc('game/state').set(Object.assign(newState(st,w,buildTrivia(chars),ce,-1),{eh:true,jb:true,hid:'',er:''}));
+ await db.doc('game/state').set(Object.assign(newState(st,w,buildTrivia(chars),ce,-1),{eh:true,jb:true,ct:true,hid:'',er:''}));
  G.pre={};G.preOk=0;try{localStorage.removeItem('tgfake')}catch(e){}window._tgf0=0;HM.sub='';HM.op='';
  for(const ch of chars){if(ch===TST.view)continue;const a={};(PRE[ch]?PRE[ch].al:[]).forEach(x=>{if(x.o)a[x.k]={o:Math.floor(Math.random()*x.o.length),t:dAt(x.d,13)}});const dd={a,ob:dAt(11,12),sn:{}};if(Math.random()<.8)dd.ch=dAt(11,14);G.pre[tuid(ch)]=dd;await db.doc('pre/'+tuid(ch)).set(dd)}
  OB.step=0;OB.list=false;OB.fold=false;G.obDone=false;

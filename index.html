@@ -1361,7 +1361,7 @@ mauricio:{ch:'Confirmado, Chelo. Voy a tratar de salir temprano del hospital.',a
  {d:11,k:'s1',x:'Tu padre te manda un mensaje corto: «El 24 hablamos del futuro de la hacienda». Reconoces el tono: es el mismo que usó cuando te pidió firmar el acta de Elena.',f:'Don Aurelio',m:'El 24 hablamos del futuro de la hacienda.'},
  {d:14,k:'d1',x:'En el hospital, una enfermera te pide autorizar un tratamiento caro para una paciente sin recursos. Es lo que habrías querido para tu madre.',o:[['Autorizarlo',2],['Pedir que otro lo revise',0],['Decir que no hay presupuesto',-1]]},
  {d:17,k:'p',x:'Valentina te pregunta, como al pasar, cuánto cuesta rentar un depa lejos. No quiere explicar por qué.'},
- {d:20,k:'d2',x:'Renata te escribe: quiere verte a solas antes de la cena.',f:'Renata',m:'Quiero verte a solas antes de la cena.',o:[['Quedar con ella',1,'Claro, Renata. Dime dónde y a qué hora y ahí estoy. Mejor antes de la cena.'],['Contestarle seco',0,'Ok.'],['No responder',-1,'']]},
+ {d:20,k:'d2',x:'Renata te escribe: quiere verte a solas antes de la cena.',f:'Renata',m:'Quiero verte a solas antes de la cena.',o:[['Rechazar la salida',1,'Aunque me encantaría, no puedo, sabes que tengo mucho trabajo. Lo siento.'],['No contestar',0,''],['Ir y hablar de Elena, sentimental',-1,'Claro, Renata. Dime dónde y a qué hora y ahí estoy. Mejor antes de la cena.']]},
  {d:23,k:'s2',x:'Haces las maletas. Mañana, la hacienda. Te prometes que esta vez no vas a bajar la cabeza ante tu padre.'}]},
 sofia:{ch:'Confirmada. Dile a Aurelio que Mauricio y yo llegamos juntos.',al:[
  {d:11,k:'s1',x:'Un comprador te escribe por una pieza de la vitrina de la hacienda. Es la tercera de este año. Respondes con cuidado, sin dejar rastro.',f:'Comprador',m:'Me interesa otra pieza de la vitrina de la hacienda.'},
@@ -1416,8 +1416,8 @@ const REACT={
 };
 /* 22 dic: cómo salió la cita, solo si de verdad quedaron en verse (respuesta explícita) */
 const M22=[
- {to:'mauricio',w:'mauricio',o:{0:'Renata te miró más de lo que habló. Hablaron de Elena y de la cena, y ninguno dijo lo que de verdad pensaba. Te fuiste con la sensación de que ella sabe más de lo que dijo.'}},
- {to:'renata',w:'mauricio',o:{0:'Le habías escrito a Mauricio para verlo a solas antes de la cena, y aceptó. Llegó puntual y muy amable, pero cada vez que sacabas el tema de Elena cambiaba de conversación. Te quedaste con la grabadora en la bolsa y más dudas que antes.'}},
+ {to:'mauricio',w:'mauricio',o:{2:'Renata te miró más de lo que habló. Terminaste hablando de Elena y te pusiste sentimental, más de lo que querías. Te fuiste con la sensación de que ella notó algo.'}},
+ {to:'renata',w:'mauricio',o:{2:'Le habías escrito a Mauricio para verlo a solas antes de la cena, y aceptó. Habló de Elena y se puso sentimental. Te dio la sensación de que se siente culpable, como arrepentido de algo.'}},
  {to:'pilar',w:'pilar',o:{0:'Renata te hizo preguntas sobre la hacienda y sobre Aurelio. Contestaste a medias: no querías que se notara que aún hay cosas que él no te ha dicho.'}},
  {to:'renata',w:'pilar',o:{0:'Le habías escrito a Pilar para entrevistarla, y quedaron en hablar en la hacienda. Pilar contestó con cuidado, como quien elige cada palabra. Te quedas pensando por qué Aurelio la trata distinto que a los demás.'}},
  {to:'joaquin',w:'joaquin',o:{0:'Ernesto te invitó a comer y aceptaste. Hablaron de vino y de la cosecha, aunque él insistió en saber cómo andas con Aurelio. Esquivaste las preguntas y pagaste tú.',2:'Ernesto te invitó a comer y aceptaste. Le hablaste de lo mal que están las cosas entre Aurelio y tú. Ernesto escuchó con mucho interés y casi no habló.'}},
@@ -1619,7 +1619,7 @@ function rPre(){
 }
 const shuf=a=>a.slice().sort(()=>Math.random()-.5);
 /* sondeos: si el otro suelta la sopa (opción −1), quien lo sondeaba gana 1 punto */
-const SONDEO=[{f:'ernesto',t:'joaquin',k:'d2',o:2,w:'Joaquín te habló de su relación con Aurelio'},{f:'mauricio',t:'ernesto',k:'d2',o:2,w:'Ernesto te confirmó que sí sacará el tema de la hacienda'}];
+const SONDEO=[{f:'renata',t:'mauricio',k:'d2',o:2,w:'Mauricio se puso sentimental hablando de Elena y te dio la sensación de que se siente culpable'},{f:'ernesto',t:'joaquin',k:'d2',o:2,w:'Joaquín te habló de su relación con Aurelio'},{f:'mauricio',t:'ernesto',k:'d2',o:2,w:'Ernesto te confirmó que sí sacará el tema de la hacienda'}];
 async function prePtsApply(s){
  let rs;try{rs=await listDocs('pre')}catch(e){return{pre:true}}
  const pts=Object.assign({},s.pts||{}),log=(s.log||[]).slice();

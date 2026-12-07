@@ -653,7 +653,7 @@ function recapItems(c){
  const k=by('karaoke')[0];
  if(k){const av=(c.ra||{})[me],mine=(c.rtd||{})[me],st=mine?Object.keys(mine).map(x=>F(x)+' '+mine[x]+'★').join(', '):'';it.push({l:'el karaoke',t:(av!==undefined?'Tu promedio: '+av+' ★ · ':'')+k.w.replace('karaoke: ',''),x:sg(k.d)+(st?' · Tú calificaste: '+st:'')})}
  (c.qs||[]).forEach((q,qi)=>{if(q.to!==me)return;const a=c.tv&&c.tv[qi],right=+dec(q.a);
-  it.push({l:'la trivia',t:q.q,x:a===right?'✓ elegiste «'+q.o[right]+'» · +5 puntos':(a===undefined?'No respondiste. Era: '+q.o[right]:'✗ elegiste «'+q.o[a]+'». Era: '+q.o[right])})});
+  it.push({l:'la trivia',t:q.q,x:a===right?'✓ elegiste «'+q.o[right]+'» · +'+(q.p||5)+' puntos':(a===undefined?'No respondiste. Era: '+q.o[right]:'✗ elegiste «'+q.o[a]+'». Era: '+q.o[right])})});
  by('asesino: volviste').forEach(e=>it.push({l:'como asesino',t:'Volviste a la sala sin levantar sospechas',x:sg(e.d)}));
  if(c.cd&&c.cd[me]!==undefined)it.push({l:'el estudio de Aurelio',t:c.cd[me]==='y'?'Decidiste ir a revisar a Don Aurelio':'Decidiste no ir a revisar',x:c.cd[me]==='y'?'Tú descubriste lo que pasó.':''});
  if(c.cn&&c.cn[me]!==undefined&&by('monedas')[0])it.push({l:'las monedas',t:'Encontraste '+c.cn[me]+(c.cn[me]===1?' moneda':' monedas'),x:by('monedas')[0].w.replace('monedas: ','').replace(/ \(.*/,'')+' · '+sg(by('monedas')[0].d)});
@@ -700,7 +700,7 @@ const EV=[
 {k:'g2',tm:'9:00 pm',ti:'Juego 2: karaoke de la familia',th:2,ar:8,f:c=>({title:'juego 2 · karaoke de la familia',body:['Pilar se sienta al piano. Cada quien canta una de las canciones que eligió.'],cards:[{l:'tu canción',t:c.song||CH[c.me].song,x:'Un minuto en el escenario. Después todos califican.'}]})},
 {k:'rate',tm:'9:15 pm',ti:'Calificación del karaoke (1 a 5 estrellas)',ty:'rate',th:3,ar:7,f:c=>rateScreen(c)},
 {k:'rateres',tm:'9:20 pm',ti:'Resultado del karaoke',th:1,ar:6,f:c=>({title:'resultado del karaoke',body:['1.º gana 3 puntos, 2.º gana 2, 3.º gana 1. Los demás pierden uno.'],cards:(c.rk||[]).map((x,i)=>({l:(i+1)+'° lugar',t:N(x.c),x:x.avg+' ★ promedio'}))})},
-{k:'g3',tm:'9:25 pm',ti:'Juego 3: trivia',th:3,ar:7,f:c=>({title:'juego 3 · trivia',body:['Cinco preguntas para cada quien, por turnos. Tres opciones, y cada acierto vale 5 puntos.']})},
+{k:'g3',tm:'9:25 pm',ti:'Juego 3: trivia',th:3,ar:7,f:c=>({title:'juego 3 · trivia',body:['Cinco preguntas para cada quien, por turnos, con tres opciones. Las dos primeras son fáciles (2 puntos), las dos siguientes normales (4) y la última es muy difícil (8).']})},
 {k:'g3q',tm:'9:30 pm',ti:'Trivia (el director avanza pregunta por pregunta)',ty:'trivia',th:2,ar:21,f:c=>triviaScreen(c)},
 {k:'g3res',tm:'10:00 pm',ti:'Resultados de la trivia',th:5,ar:11,f:c=>({title:'resultados de la trivia',body:['Así van los puntos.'],cards:scoreCards(c)})},
 {k:'retire',tm:'10:05 pm',ti:'Don Aurelio se retira',th:5,ar:18,f:c=>({title:'Don Aurelio se retira',body:['«Ya me cansé, mis queridos. Sigan sin mí.»','«Voy a descansar un rato en mi estudio. Pero en la cena tengo algo que decirle a cada uno de ustedes.»','Chelo lo acompaña al estudio y cierra la puerta tras de sí.']})},
@@ -772,7 +772,6 @@ function nextIdx(i,d,br){let n=i+d;while(n>=0&&n<EV.length&&!vis(n,br))n+=d;retu
 
 /* trivia: [pregunta, correcta, incorrecta, incorrecta] */
 const TBANK=[
-['¿Quién dirigió «Titanic» (1997)?','James Cameron','Steven Spielberg','Ridley Scott'],
 ['¿Cómo se llama el vaquero de «Toy Story»?','Woody','Buzz','Rex'],
 ['¿En qué película se canta «Hakuna Matata»?','El Rey León','Tarzán','Mulán'],
 ['¿Cómo se llama el reino de «Frozen»?','Arendelle','Agrabah','Corona'],
@@ -783,8 +782,6 @@ const TBANK=[
 ['¿Quién es el villano principal de «Star Wars» original, de armadura negra?','Darth Vader','Kylo Ren','El Emperador'],
 ['¿Cómo se llama el mago protagonista creado por J. K. Rowling?','Harry Potter','Percy Jackson','Merlín'],
 ['¿En qué casa de Hogwarts queda Harry Potter?','Gryffindor','Slytherin','Ravenclaw'],
-['¿Qué película ganó el Óscar a mejor película en 2020 siendo la primera de habla no inglesa en lograrlo?','Parásitos','Roma','Joker'],
-['¿Quién dirigió «Roma» (2018)?','Alfonso Cuarón','Guillermo del Toro','Alejandro G. Iñárritu'],
 ['¿Cómo se llama el pez payaso de «Buscando a Nemo»?','Nemo','Dory','Marlin Jr.'],
 ['¿En qué serie hay un trono hecho de espadas?','Juego de Tronos','Vikingos','The Witcher'],
 ['¿Cómo se llama el protagonista de «The Mandalorian» en la versión bebé que todos adoran?','Grogu','Yoda','Chewbacca'],
@@ -797,7 +794,6 @@ const TBANK=[
 ['¿Cómo se llama el protagonista de «Coco»?','Miguel','Héctor','Ernesto'],
 ['¿Qué país es el origen de la serie «El juego del calamar»?','Corea del Sur','Japón','China'],
 ['¿Quién interpreta a Iron Man en el universo Marvel?','Robert Downey Jr.','Chris Evans','Chris Hemsworth'],
-['¿Cómo se llama el martillo de Thor?','Mjolnir','Excalibur','Stormbreaker'],
 ['¿Qué personaje dice «Yo soy tu padre»?','Darth Vader','Obi-Wan Kenobi','Han Solo'],
 ['¿En qué película aparece un barco que choca con un iceberg y Jack y Rose?','Titanic','Poseidón','Avatar'],
 ['¿Cómo se llama el planeta azul de la película de James Cameron de 2009?','Pandora','Naboo','Tatooine'],
@@ -808,7 +804,6 @@ const TBANK=[
 ['¿Qué empresa produce la serie «Stranger Things»?','Netflix','HBO','Disney+'],
 ['¿Cómo se llama el elfo arquero de «El Señor de los Anillos» interpretado por Orlando Bloom?','Legolas','Aragorn','Gimli'],
 ['¿Cómo se llama el anillo del que trata «El Señor de los Anillos»?','El Anillo Único','El Anillo de Fuego','El Anillo del Rey'],
-['¿Cómo se llama el director de «El laberinto del fauno»?','Guillermo del Toro','Alfonso Cuarón','Robert Rodríguez'],
 ['¿Qué película animada tiene al personaje «Elsa»?','Frozen','Moana','Rapunzel'],
 ['¿Cómo se llama el protagonista de «Matrix»?','Neo','Morfeo','Cypher'],
 ['¿De qué color es la pastilla que Neo elige para despertar en «Matrix»?','Roja','Azul','Verde'],
@@ -823,18 +818,14 @@ const TBANK=[
 ['¿Cuál es el río más largo de Sudamérica?','El Amazonas','El Orinoco','El Paraná'],
 ['¿Cuál es el planeta más grande del Sistema Solar?','Júpiter','Saturno','Neptuno'],
 ['¿Cuál es el planeta más cercano al Sol?','Mercurio','Venus','Marte'],
-['¿Cuántos huesos tiene el cuerpo de un adulto?','206','180','250'],
 ['¿En qué año llegó el hombre a la Luna?','1969','1959','1979'],
-['¿Quién pintó «La noche estrellada»?','Vincent van Gogh','Pablo Picasso','Claude Monet'],
 ['¿Quién pintó la «Mona Lisa»?','Leonardo da Vinci','Miguel Ángel','Rafael'],
 ['¿Quién escribió «Cien años de soledad»?','Gabriel García Márquez','Octavio Paz','Carlos Fuentes'],
 ['¿Quién escribió «Don Quijote de la Mancha»?','Miguel de Cervantes','Lope de Vega','Quevedo'],
 ['¿Cuál es el océano más grande del mundo?','Pacífico','Atlántico','Índico'],
 ['¿Cuál es el animal terrestre más rápido?','El guepardo','El león','El caballo'],
-['¿Cuál es el metal cuyo símbolo químico es Au?','Oro','Plata','Aluminio'],
 ['¿Cuántos jugadores hay en el campo por equipo en un partido de fútbol?','11','10','12'],
 ['¿Qué país ganó el Mundial de fútbol de 2022?','Argentina','Francia','Brasil'],
-['¿Dónde se celebraron los Juegos Olímpicos de 2016?','Río de Janeiro','Londres','Tokio'],
 ['¿Qué instrumento tiene teclas blancas y negras?','El piano','La guitarra','El violín'],
 ['¿Qué banda canta «Bohemian Rhapsody»?','Queen','The Beatles','Led Zeppelin'],
 ['¿Qué país tiene forma de bota?','Italia','Grecia','Portugal'],
@@ -847,9 +838,58 @@ const TBANK=[
 ['¿Qué película navideña tiene a Kevin McCallister?','Mi pobre angelito','Elf','El expreso polar'],
 ['¿Cómo se llama el villano verde que quiso robarse la Navidad?','El Grinch','Shrek','Hulk']
 ];
+const TNORM=[
+['¿Quién dirigió «Titanic» (1997)?','James Cameron','Steven Spielberg','Ridley Scott'],
+['¿Qué película ganó el Óscar a mejor película en 2020 siendo la primera de habla no inglesa en lograrlo?','Parásitos','Roma','Joker'],
+['¿Quién dirigió «Roma» (2018)?','Alfonso Cuarón','Guillermo del Toro','Alejandro G. Iñárritu'],
+['¿Cómo se llama el martillo de Thor?','Mjolnir','Excalibur','Stormbreaker'],
+['¿Cómo se llama el director de «El laberinto del fauno»?','Guillermo del Toro','Alfonso Cuarón','Robert Rodríguez'],
+['¿Cuántos huesos tiene el cuerpo de un adulto?','206','180','250'],
+['¿Quién pintó «La noche estrellada»?','Vincent van Gogh','Pablo Picasso','Claude Monet'],
+['¿Cuál es el metal cuyo símbolo químico es Au?','Oro','Plata','Aluminio'],
+['¿Dónde se celebraron los Juegos Olímpicos de 2016?','Río de Janeiro','Londres','Tokio'],
+['¿Cuál es la capital de Australia?','Canberra','Sídney','Melbourne'],
+['¿Quién pintó «Las Meninas»?','Diego Velázquez','Francisco de Goya','El Greco'],
+['¿Cuál es el hueso más largo del cuerpo humano?','El fémur','La tibia','El húmero'],
+['¿En qué año cayó el Muro de Berlín?','1989','1991','1985'],
+['¿Qué elemento químico tiene el símbolo Fe?','Hierro','Flúor','Fósforo'],
+['¿Quién escribió «Pedro Páramo»?','Juan Rulfo','Octavio Paz','Carlos Fuentes'],
+['¿Cuál es el país con más habitantes de África?','Nigeria','Etiopía','Egipto'],
+['¿Qué compositor escribió «Las cuatro estaciones»?','Antonio Vivaldi','Wolfgang Amadeus Mozart','Johann Sebastian Bach'],
+['¿Cuál es el lago más grande de México?','Chapala','Pátzcuaro','Cuitzeo'],
+['¿Quién pintó el mural «El hombre en el cruce de caminos»?','Diego Rivera','David Alfaro Siqueiros','José Clemente Orozco'],
+['¿Cuántos Mundiales de fútbol ha ganado Brasil?','5','4','6'],
+['¿Quién compuso la «Novena Sinfonía» con el «Himno a la Alegría»?','Ludwig van Beethoven','Wolfgang Amadeus Mozart','Franz Schubert'],
+['¿Qué órgano produce la insulina?','El páncreas','El hígado','El riñón'],
+['¿Qué escritor creó a «Sherlock Holmes»?','Arthur Conan Doyle','Agatha Christie','Edgar Allan Poe'],
+['¿Cuál es la moneda de Japón?','El yen','El won','El yuan'],
+['¿Cuál es el río más largo de Europa?','El Volga','El Danubio','El Rin'],
+['¿Quién lideró la Revolución rusa de octubre de 1917?','Lenin','Stalin','Trotski'],
+['¿Qué película de 1994 dice «la vida es como una caja de chocolates»?','Forrest Gump','Pulp Fiction','Cadena perpetua'],
+['¿Quién interpretó al Joker en «El caballero de la noche» (2008)?','Heath Ledger','Joaquin Phoenix','Jared Leto'],
+['¿Qué país ganó el Mundial de fútbol de 2010?','España','Países Bajos','Alemania'],
+['¿Cuál es el símbolo químico del sodio?','Na','So','S']
+];
+const THARD=[
+['¿Cuál es el único país de Sudamérica con costas en el Pacífico y en el Caribe?','Colombia','Venezuela','Ecuador'],
+['¿Cuál es la capital de Mongolia?','Ulán Bator','Astaná','Biskek'],
+['¿Qué escritor mexicano ganó el Nobel de Literatura en 1990?','Octavio Paz','Carlos Fuentes','Juan Rulfo'],
+['¿Cuál es el elemento más abundante del universo?','Hidrógeno','Helio','Oxígeno'],
+['¿Quién pintó «El jardín de las delicias»?','El Bosco','Brueghel el Viejo','Alberto Durero'],
+['¿Cuántos elementos confirmados tiene hoy la tabla periódica?','118','112','120'],
+['¿Qué país tiene más husos horarios en el mundo, contando sus territorios de ultramar?','Francia','Rusia','Estados Unidos'],
+['¿En qué año se fundó México-Tenochtitlan?','1325','1521','1492'],
+['¿Quién escribió «Así habló Zaratustra»?','Friedrich Nietzsche','Arthur Schopenhauer','Immanuel Kant'],
+['¿Cuál es la capital de Kazajistán?','Astaná','Almaty','Taskent'],
+['¿Cuál es el número atómico del oro?','79','47','82'],
+['¿Cuántos años duró la Guerra de los Cien Años?','116','100','99'],
+['¿Qué tratado puso fin a la Primera Guerra Mundial con Alemania en 1919?','El Tratado de Versalles','El Tratado de Tordesillas','La Paz de Westfalia'],
+['¿Cuál es el punto más profundo de los océanos?','La fosa de las Marianas','La fosa de Puerto Rico','La fosa de Java']
+];
 function buildTrivia(chars){
- const sh=a=>a.slice().sort(()=>Math.random()-.5),bank=sh(TBANK),order=sh(chars),out=[];let bi=0;
- for(let r=0;r<5;r++)order.forEach(ch=>{const t=bank[bi++%bank.length],o=sh([t[1],t[2],t[3]]);out.push({q:t[0],o,a:enc(String(o.indexOf(t[1]))),to:ch})});
+ const sh=a=>a.slice().sort(()=>Math.random()-.5),pools=[sh(TBANK),sh(TNORM),sh(THARD)],ix=[0,0,0],order=sh(chars),out=[];
+ const R=[[0,2],[0,2],[1,4],[1,4],[2,8]];
+ R.forEach(([lv,p])=>sh(order).forEach(ch=>{const bk=pools[lv],t=bk[ix[lv]++%bk.length],o=sh([t[1],t[2],t[3]]);out.push({q:t[0],o,a:enc(String(o.indexOf(t[1]))),to:ch,p})}));
  return out;
 }
 const hashS=s=>String(s).split('').reduce((a,c)=>a+c.charCodeAt(0),0);
@@ -1028,7 +1068,7 @@ function triviaScreen(c){
  if(q.to!==c.me)return{title:'espera tu turno',body:['Pregunta para: '+who,'Mírala en la pantalla.']};
  const done=c.tv&&c.tv[qi]!==undefined,box=h('div',{style:'width:100%'});
  q.o.forEach((t,i)=>{const b=h('button',{class:'opt'+(done&&c.tv[qi]===i?' on':'')},t);if(done)b.disabled=true;b.onclick=()=>c.act('tv',{q:qi,v:i});box.append(b)});
- return{title:'Pregunta para ti',body:[q.q,done?'respuesta enviada':''],ui:box};
+ return{title:'Pregunta para ti',body:[(q.p===8?'muy difícil · vale 8 puntos':q.p===4?'normal · vale 4 puntos':q.p===2?'fácil · vale 2 puntos':''),q.q,done?'respuesta enviada':''].filter(Boolean),ui:box};
 }
 
 /* pantalla de un evento (igual en vivo y en simulador) */
@@ -1502,7 +1542,7 @@ async function advance(delta){
   }
   if(cur.k==='g3q'){
    const pts=Object.assign({},u.pts||s.pts||{});
-   (s.qs||[]).forEach((q,qi)=>{const uu=G.map[q.to],a=uu&&G.acts[uu]&&G.acts[uu].tv;if(a&&a[qi]===+dec(q.a)){pts[q.to]=(pts[q.to]||0)+5;lg(q.to,5,'trivia: acertaste')}});
+   (s.qs||[]).forEach((q,qi)=>{const uu=G.map[q.to],a=uu&&G.acts[uu]&&G.acts[uu].tv;if(a&&a[qi]===+dec(q.a)){pts[q.to]=(pts[q.to]||0)+(q.p||5);lg(q.to,q.p||5,'trivia: acertaste')}});
    u.pts=pts;
   }
  }
@@ -1610,7 +1650,7 @@ async function startGame(){
  const qs=buildTrivia(assign.map(x=>x[1]));
  await clearGame();
  for(const [u,ch] of assign)await db.doc('roles/'+u).set({c:enc(ch)});
- await db.doc('game/state').set(Object.assign(newState(st,w,qs,Math.random()<.35&&CUL(st)!=='valentina',-1),{eh:Math.random()<.08,jb:Math.random()<.2,hid:'',er:''}));
+ await db.doc('game/state').set(Object.assign(newState(st,w,qs,Math.random()<.35&&CUL(st)!=='valentina',-1),{eh:Math.random()<.08,jb:Math.random()<.3,hid:'',er:''}));
  return true;
 }
 let gTimer=null,gSig='',holdKey='',holdT=0;
@@ -1790,7 +1830,7 @@ function tstBar(){
  if(TST.truth){const t=tstTruth();if(t)bar.append(h('div',{class:'tsttruth'},t.map(([a,b])=>h('div',null,h('b',null,a+': '),b))))}
  document.body.append(bar);
 }
-async function openTest(live){TST.live=live===true;const pk=a=>a[Math.floor(Math.random()*a.length)];const me=pk(CHIDS.filter(x=>x!=='sofia'));TST.view=me;TST.killer=pk(CHIDS);TST.ce='';TST.truth=false;TST.sui=false;
+async function openTest(live){TST.live=live===true;const pk=a=>a[Math.floor(Math.random()*a.length)];let lv='';try{lv=localStorage.getItem('tglast')||''}catch(e){}const me=pk(CHIDS.filter(x=>x!==lv));try{localStorage.setItem('tglast',me)}catch(e){}TST.view=me;TST.killer=pk(CHIDS);TST.ce='';TST.truth=false;TST.sui=false;
  try{await startTest()}catch(e){const m=h('div',{style:'position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#7a1020;color:#fff;padding:10px;border-radius:8px;font-size:12px'},'error en la prueba: '+(e&&e.message||e));document.body.append(m);setTimeout(()=>m.remove(),9000)}}
 
 /* ---- modo tele (proyector, sin personaje) ---- */

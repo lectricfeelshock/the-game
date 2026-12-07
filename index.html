@@ -1535,7 +1535,7 @@ async function advance(delta){
    const t3=CHIDS.filter(x=>CHIDS.filter(y=>(pts[y]||0)>(pts[x]||0)).length<3);
    const ea=G.map.ernesto&&G.acts[G.map.ernesto]&&G.acts[G.map.ernesto].hd;
    if(s.eh&&ea&&ea.e===EVI('disp1')&&cul!=='ernesto'&&!dead0().includes('ernesto')&&CHIDS.filter(x=>(pts[x]||0)>(pts.ernesto||0)).length<3){u.hdd=ea.v;if(ea.v==='hide'){u.hid='ernesto';addp('ernesto',-5,'te escondiste por miedo')}else addp('ernesto',2,'ayudaste a buscar qué pasó')}
-   const al=alive().filter(x=>x!==cul&&!(s.ce&&u.jbt==='bottle'&&x==='joaquin')),w=dec(s.w),ko=['chelo'];
+   const w=dec(s.w),al=alive().filter(x=>x!==cul&&!(s.ce&&u.jbt==='bottle'&&x==='joaquin'&&w!=='joaquin')),ko=['chelo'];
    if(al.includes(w))ko.push(w);
    let rest=shuf(al.filter(x=>!ko.includes(x)&&t3.includes(x)));
    if(!rest.length)rest=shuf(al.filter(x=>!ko.includes(x))).sort((a,b)=>(pts[b]||0)-(pts[a]||0));

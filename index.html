@@ -106,6 +106,7 @@ h1{cursor:default}
 .ccard.arg.r1{border-color:#8fd18f;background:rgba(70,150,80,.55)}
 .ccard.arg.r2{border-color:#f0dc5a;background:rgba(215,185,30,.50)}
 .ccard.arg.r3{border-color:#ffa04d;background:rgba(235,100,20,.60)}
+.ccard.arg.blk{border-color:#fff;background:#000;color:#fff}
 .ccard.arg.h1{border-color:#fff;background:linear-gradient(135deg,#f4f6f8,#b9c0c8 55%,#e8ecf0);color:#111;box-shadow:0 0 18px rgba(235,242,255,.75)}
 .ccard.arg.h2{border-color:#fff3b0;background:linear-gradient(135deg,#ffe58a,#d9a521 55%,#ffd96b);color:#111;box-shadow:0 0 20px rgba(255,205,80,.85)}
 .ccard.arg.h1 .cl,.ccard.arg.h1 .cx,.ccard.arg.h2 .cl,.ccard.arg.h2 .cx{color:#111;opacity:1}
@@ -597,7 +598,7 @@ const bonded=(k,v)=>(LIKE[k]||[]).includes(v);
 const SOLO={tomas:{al2:'Fumas en el patio mirando la nieve y calculas, sin darte cuenta, cuántos pasos hay hasta el portón.',al3:'Recorres el patio como si conocieras cada salida de la hacienda; te detienes cada vez que se oye un ruido.'},valentina:{al2:'Escribes en el celular, escondida en la terraza, borrando y reescribiendo el mensaje con el que le vas a pedir a tu abuelo su bendición.',al3:'Te enrollas en una cobija en la terraza y finges que no te importa nada, aunque te tiemblan las manos.'}};
 /* si Valentina o Tomás van en el top 3 de puntos, el grupo los deja separados: así el asesino puede encontrarlos solos */
 const sepVT=pts=>['valentina','tomas'].some(x=>CHIDS.filter(y=>((pts||{})[y]||0)>((pts||{})[x]||0)).length<3);
-const coar=(c,n)=>{const k='al'+n,kil=c.st?CUL(c.st):'';if((c.me==='tomas'||c.me==='valentina')&&(kil==='tomas'||kil==='valentina'||sepVT(c.pts)))return SOLO[c.me][k];return (CHX[c.me]||{})[k]};
+const coar=(c,n)=>{const k='al'+n,kil=c.st?CUL(c.st):'';if(c.me==='joaquin'&&n===2&&c.jbt==='bottle')return 'Fuiste a buscar un mejor trago.';if((c.me==='tomas'||c.me==='valentina')&&(kil==='tomas'||kil==='valentina'||sepVT(c.pts)))return SOLO[c.me][k];return (CHX[c.me]||{})[k]};
 const LOCof=x=>x==='chelo'?'la cocina':(CHX[x]?CHX[x].loc:'la hacienda');
 
 ST[4]={t:'El acta de Elena',cul:'mauricio',w:'renata',truth:'Firmaste el acta médica que dejó sin tratamiento a Elena porque Aurelio te lo pidió, y desde entonces te chantajea con ella. Temes que en la cena se la entregue a Renata y te desherede: perderías tu carrera, tu familia y la herencia que esperaste toda la vida.',conf:'Mauricio Montalvo lo admite: «Firmé lo que él me pidió y llevo cinco años pagándolo. Esta noche iba a entregarle el acta a mi hermana. No iba a dejar que me quitara todo.»',fal:'Dices que saliste al patio a hacer una llamada importante para tu periódico y que la nieve te hizo perder la noción del tiempo. Cuentas con detalle cómo se te congelaban los dedos.'};
@@ -724,6 +725,11 @@ const EV=[
 {k:'cena',tm:'11:30 pm',cond:b=>!b.includes('x'),ti:'Ambiente tenso (la cena nunca llegó)',th:1,ar:15,f:c=>({title:'el ambiente está tenso',body:['Era la hora de la cena, pero nadie tiene hambre. Cada quien está por su lado, con la mirada baja y la sospecha a flor de piel.','La silla de Don Aurelio sigue vacía.']})},
 {k:'disp1',tm:'11:35 pm',ti:'Se dispersan de nuevo (tarjeta de lo que haces)',ty:'hide',cond:b=>!b.includes('x'),th:1,ar:13,f:c=>{
  const o={title:c.cul?'':'Mientras tanto, tú...',cards:c.cul?[{l:'hora de actuar',t:'eres el asesino',x:'Te queda tiempo: elige a tus víctimas en la siguiente pantalla.',tone:'k'}]:[{l:'tu coartada',t:coar(c,2)}]};
+ if(c.me==='joaquin'&&!c.cul&&c.jb&&!(c.dead||[]).includes('joaquin')){
+  o.body=['La noche está muy tensa. ¿Ameritará un buen trago?'];
+  if(c.mine){o.body.push(c.mine==='bottle'?'Te escabulles por la botella secreta.':'Mejor mantener la cabeza fría.');return o}
+  o.ui=h('div',{style:'width:100%'},h('button',{class:'opt',onclick:()=>c.act('jb','sober')},'hay que estar sobrios'),h('button',{class:'opt',onclick:()=>c.act('jb','bottle')},'vamos por la botella secreta'));
+  return o}
  if(!ernOk(c))return o;
  o.body=['Conoces cada rincón de esta hacienda, y esta noche algo no está bien.'];
  if(c.mine){o.body.push(c.mine==='hide'?'Te metes en tu escondite. Aquí nadie te va a encontrar.':'Decides ayudar a averiguar qué pasó.');return o}
@@ -732,12 +738,12 @@ const EV=[
 {k:'kill1',tm:'11:37 pm',ti:'El asesino elige a dos víctimas',ty:'kill',cond:b=>!b.includes('x'),th:0,ar:6,f:c=>k1Screen(c)},
 {k:'killres1',tm:'11:40 pm',ti:'Se consuma (solo lo ve el asesino y las víctimas)',cond:b=>!b.includes('x'),th:4,ar:11,f:c=>killres1(c)},
 {k:'invest',tm:'11:42 pm',ti:'Alguien oye un ruido y puede investigar',ty:'inv',cond:b=>!b.includes('x'),th:5,ar:17,f:c=>invScreen(c)},
-{k:'body2',tm:'11:45 pm',ti:'Se descubre un cuerpo; faltan dos personas',cond:b=>!b.includes('x'),th:4,ar:9,f:c=>({title:'faltan dos personas',body:['Todos se juntan en la sala.',vn(c.v2)+' aparece sin vida.',vn(c.v1)+' sigue sin aparecer.'].concat(c.hid?[N(c.hid)+' tampoco está.']:[]).concat(['Uno de los que están en esta sala lo hizo.','Nadie quiere ser el primero en hablar.'])})},
+{k:'body2',tm:'11:45 pm',ti:'Se descubre un cuerpo; faltan dos personas',cond:b=>!b.includes('x'),th:4,ar:9,f:c=>({title:'faltan dos personas',body:['Todos se juntan en la sala.',vn(c.v2)+' aparece sin vida.',(c.jbm&&c.me==='joaquin'?'Vuelves a la sala, con la cabeza dando vueltas.':vn(c.v1)+' sigue sin aparecer.')].concat(c.hid?[N(c.hid)+' tampoco está.']:[]).concat(['Uno de los que están en esta sala lo hizo.','Nadie quiere ser el primero en hablar.'])})},
 {k:'turns2',tm:'11:50 pm',ti:'Debate: coartadas (por turnos)',ty:'turn',turns:1,cond:b=>!b.includes('x'),th:3,ar:12,f:c=>turnScreen(c,{title:'el debate',my:'Cuenta qué hacías y con quién estabas.',other:'Escucha su coartada.',cards:[c.cul?{l:'tu coartada',t:'Dices que estabas en '+LOCof(c.me)+', sin ver a nadie.'}:{l:'tu coartada',t:coar(c,2)}],ui:argBtn(c)})},
 {k:'v3turn',tm:'11:55 pm',ti:'Sospechoso número uno (por turnos, argumentos nuevos)',ty:'turn',turns:1,cond:b=>!b.includes('x'),th:6,ar:14,f:c=>turnScreen(c,{title:'sospechosos',my:'Di quién es tu sospechoso número uno y por qué.',other:'Escucha a quién señala y por qué.',ui:argBtn(c,2)})},
 {k:'v3',tm:'12:00 am',ti:'Votación del sospechoso',ty:'vote',cond:b=>!b.includes('x'),th:3,ar:19,f:c=>voteScreen(c,2)},
 {k:'v3res',tm:'12:05 am',ti:'Resultado: puntos por sospecha',cond:b=>!b.includes('x'),th:4,ar:12,f:c=>topScreen(c)},
-{k:'disp2',tm:'12:10 am',ti:'Se dispersan otra vez (alguien halla el otro cuerpo)',cond:b=>!b.includes('x'),th:1,ar:13,f:c=>({title:'Mientras tanto, tú...',cards:[{l:'tu coartada',t:coar(c,3)}].concat(c.me===c.fnd?[{l:'lo que ves',t:c.nq?'encuentras a '+vn(c.v1)+' tirado, sin moverse':'encuentras el cuerpo de '+vn(c.v1),x:(c.nq?'Está en ':'Estaba escondido en ')+LOCof(c.v1)+'. '+(c.nq?'No sabes si respira. Corre a avisar.':'Corre a avisar.')}]:[])})},
+{k:'disp2',tm:'12:10 am',ti:'Se dispersan otra vez (alguien halla el otro cuerpo)',cond:b=>!b.includes('x'),th:1,ar:13,f:c=>({title:'Mientras tanto, tú...',cards:[{l:'tu coartada',t:coar(c,3)}].concat(c.me===c.fnd&&!c.jbm?[{l:'lo que ves',t:c.nq?'encuentras a '+vn(c.v1)+' tirado, sin moverse':'encuentras el cuerpo de '+vn(c.v1),x:(c.nq?'Está en ':'Estaba escondido en ')+LOCof(c.v1)+'. '+(c.nq?'No sabes si respira. Corre a avisar.':'Corre a avisar.')}]:[])})},
 {k:'black2',tm:'12:15 am',ti:'Segundo apagón (el asesino elige: matar o escapar)',ty:'k2',cond:b=>!b.includes('x'),th:0,ar:0,f:c=>c.cul?{black:true,text:'es tu última oportunidad',opts:(c.alive||[]).filter(x=>x!==c.me).map(x=>[x,'asesinar a '+N(x)]).concat([['escape','escapar de la hacienda']]),timer:10,lateAt:7,after:'listo. espera a que vuelva la luz'}:{black:true,text:'se fue la luz'}},
 {k:'light2',tm:'12:20 am',ti:'Vuelve la luz',cond:b=>!b.includes('x'),th:1,ar:1,f:c=>c.fl.includes('e')?{title:'vuelve la luz',body:['En la sala solo están los que quedan.',N(CUL(c.st))+' no está. Es el asesino.'],cards:c.cul?[{l:'solo tú lo sabes',t:'lograste escapar',x:'Entre la nevada ves una silueta de mujer que también huye de la hacienda.',tone:'k'}]:[]}:{title:'vuelve la luz',body:['Todos parpadean, desorientados, buscando a quién falta.']}},
 {k:'reveal',tm:'12:25 am',ti:'El asesino escapó (sin confesión)',cond:b=>!b.includes('x')&&b.includes('e'),th:0,ar:7,f:c=>({title:N(CUL(c.st))+' escapó',body:[N(CUL(c.st))+' era el asesino y logró escapar de la hacienda entre la nevada.','La policía llega y solo encuentra una huella de botas que se pierde en la nieve.']})},
@@ -915,11 +921,17 @@ function argBtn(c,t){
    if(op.length)place([op[0],'h2','Al ver el cuchillo notaste las manchas en la empuñadura: son de una mano pequeña, de mujer. Y desconfías de '+N(op[0]).split(' ')[0]+'.']);
   }
  }
+ /* Joaquín, sobrio: nota nervioso al asesino y que no ha tomado nada (plateado, ronda 2) */
+ if(t===2&&c.me==='joaquin'&&!c.cul&&c.jbt!=='bottle'&&kil&&(c.alive||[]).includes(kil))place([kil,'h1','Notaste que '+N(kil).split(' ')[0]+' estaba muy nervioso'+(MEN.includes(kil)?'':'a')+' y que no había tomado nada en toda la noche.']);
  /* el testigo: lo que vio al volver la luz, argumento muy fuerte desde la ronda 2 */
  if(t>=2&&!c.cul&&c.me===c.w&&kil&&(c.alive||[]).includes(kil)){
   const card=[kil,'h2','Recordaste que cuando volvió la luz '+N(kil).split(' ')[0]+' no estaba con los demás: llegó a la sala después que todos.'];
   const k=out.findIndex(o=>o[0]===kil);
   if(k>=0)out[k]=card;else out.unshift(card);
+ }
+ if(t===2&&c.me==='joaquin'&&!c.cul&&c.jbt==='bottle'){ /* el trago le pegó: un solo argumento negro, 70% al azar y 30% el asesino */
+  const oth=(c.alive||[]).filter(x=>x!==c.me&&CH[x]);
+  if(oth.length){const x=(sd%100<30&&kil&&oth.includes(kil))?kil:oth[(sd>>>3)%oth.length];out=[[x,'blk','Esa persona no te cae bien.']]}
  }
  out=(KALL?out:out.slice(0,3)).map(o=>card(o[0],o[1],o[2]));
  panel.append(h('div',{class:'hint',style:'margin:2px 0 10px'},'Revisa estos argumentos y piensa en quién elegir como sospechoso.'));
@@ -975,7 +987,9 @@ function k1Screen(c){
  return{title:c.ce?'elige a tu segunda víctima':'elige a dos víctimas',body:[c.ce?'Chelo ya está decidida: termina lo que empezaste. Elige a quién más: ese será el cuerpo que encuentren.':'El primero que toques es al que podrás esconder.'],cards,ui:h('div',{style:'width:100%'},box,f)};
 }
 function killres1(c){
+ if(c.me==='joaquin'&&c.jbt==='bottle'&&!c.cul)return{title:'tu escondite',body:['Estás en un lugar que nadie conoce, disfrutando ahora sí de tu mejor vino.'],cards:[{l:'tu nueva coartada',t:'fuiste a buscar un mejor trago'}]};
  if(c.v1===c.me||c.v2===c.me)return{title:'te acaban de asesinar',body:['Ya no votas, pero sigues en la historia como fantasma: observa y calla.']};
+ if(c.cul&&c.jbm)return{title:'ya está hecho, a medias',body:['No encontraste a '+vn(c.v1)+': no estaba donde lo buscabas.','Solo pudiste con '+vn(c.v2)+'.'],cards:[{l:'solo tú lo sabes',t:'cuida tus coartadas',x:'Alguien va a oír un ruido en '+LOCof(c.v2)+'.',tone:'k'}]};
  if(c.cul)return{title:'ya está hecho',body:['Escondes a '+vn(c.v1)+'. Lo de '+vn(c.v2)+' no quedó tan limpio…'],cards:[{l:'solo tú lo sabes',t:'cuida tus coartadas',x:'Alguien va a oír un ruido en '+LOCof(c.v2)+'.',tone:'k'}]};
  return{title:'la noche sigue',body:['Algo se mueve en la hacienda.']};
 }
@@ -1397,7 +1411,7 @@ function chkState(){
  return{cur:null,res:'n',by:''};
 }
 function stateCtx(s){
- return{fl:flagsOf(s),ce:!!s.ce,v1:s.v1||'',nq:!!s.nq,v2:s.v2||'',v3:s.v3||'',lis:s.lis||'',fnd:s.fnd||'',esc:!!s.esc,to:s.to||[],ti:s.ti||0,ko:s.ko||[],top3:s.top3||[],det:s.det||'',mis:s.mis||{},ra:s.ra||{},cim:s.cim||0,ct:s.ct||0,cn:s.cn||{},eh:!!s.eh,hid:s.hid||'',er:s.er||'',log:s.log||[],wn:s.wn||{},g1:!!s.g1,rtd:s.rtd||{},cd:s.cd||{},svd:s.svd||{},vd:s.vd||{},ivs:!!s.ivs,hdd:s.hdd||''};
+ return{fl:flagsOf(s),ce:!!s.ce,v1:s.v1||'',nq:!!s.nq,v2:s.v2||'',v3:s.v3||'',lis:s.lis||'',fnd:s.fnd||'',esc:!!s.esc,to:s.to||[],ti:s.ti||0,ko:s.ko||[],top3:s.top3||[],det:s.det||'',mis:s.mis||{},ra:s.ra||{},cim:s.cim||0,ct:s.ct||0,cn:s.cn||{},eh:!!s.eh,jb:!!s.jb,jbt:s.jbt||'',jbm:!!s.jbm,hid:s.hid||'',er:s.er||'',log:s.log||[],wn:s.wn||{},g1:!!s.g1,rtd:s.rtd||{},cd:s.cd||{},svd:s.svd||{},vd:s.vd||{},ivs:!!s.ivs,hdd:s.hdd||''};
 }
 function liveCtx(){
  const s=G.state,st=+dec(s.s),me=G.uidChar[uid],dead=s.dead||[],ev=EV[s.i];
@@ -1407,7 +1421,7 @@ function liveCtx(){
  return Object.assign(stateCtx(s),{live:true,st,me,cul:me===CUL(st),w:dec(s.w),i:s.i,dead,br:s.br||'',by:s.by||'',kv:s.kv||'',top:s.top||null,rk:s.rk||[],pts:s.pts||{},qs:s.qs||[],qi:s.qi||0,tv:my.tv||{},
   nm:ch=>G.names[ch]||'',song:pickSong(P.ans&&P.ans.karaoke,(s.started||0)+hashS(uid)),
   chk:ty==='check'?chkState():null,alive:Object.keys(G.map).filter(x=>!dead.includes(x)&&x!==(s.hid||'')),
-  mine:ty==='hide'?mineAct('hd'):ty==='kill'?mineAct('kill'):ty==='vote'?mineAct('vote'):ty==='rate'?mineAct('rt'):ty==='sv'?mineAct('sv'):ty==='inv'?mineAct('inv'):ty==='k2'?mineAct('k2'):ty==='coin'?mineAct('co'):'',
+  mine:ty==='hide'?(me==='joaquin'?mineAct('jb'):mineAct('hd')):ty==='kill'?mineAct('kill'):ty==='vote'?mineAct('vote'):ty==='rate'?mineAct('rt'):ty==='sv'?mineAct('sv'):ty==='inv'?mineAct('inv'):ty==='k2'?mineAct('k2'):ty==='coin'?mineAct('co'):'',
   act:async(k,v)=>{const cur=Object.assign({},G.acts[uid]||{});
    if(k==='tv'){cur.tv=Object.assign({},cur.tv||{});cur.tv[v.q]=v.v}else cur[k]={e:s.i,v,t:Date.now()};
    G.acts[uid]=cur;try{await db.doc('acts/'+uid).set(cur)}catch(e){} if(k!=='done'&&k!=='k2')render()}});
@@ -1516,10 +1530,12 @@ async function advance(delta){
    const vd=Object.assign({},s.vd||{});const vr={};actsOf('vote',vi).forEach(z=>{const ch=G.uidChar[z.u];if(ch)vr[ch]=z.a.v});vd[ev.k]=vr;u.vd=vd;
   }
   if(ev.k==='kill1'){
+   const ja=G.map.joaquin&&G.acts[G.map.joaquin]&&G.acts[G.map.joaquin].jb;
+   if(s.jb&&cul!=='joaquin'&&!dead0().includes('joaquin')&&ja&&ja.e===EVI('disp1')&&ja.v==='bottle')u.jbt='bottle';
    const t3=CHIDS.filter(x=>CHIDS.filter(y=>(pts[y]||0)>(pts[x]||0)).length<3);
    const ea=G.map.ernesto&&G.acts[G.map.ernesto]&&G.acts[G.map.ernesto].hd;
    if(s.eh&&ea&&ea.e===EVI('disp1')&&cul!=='ernesto'&&!dead0().includes('ernesto')&&CHIDS.filter(x=>(pts[x]||0)>(pts.ernesto||0)).length<3){u.hdd=ea.v;if(ea.v==='hide'){u.hid='ernesto';addp('ernesto',-5,'te escondiste por miedo')}else addp('ernesto',2,'ayudaste a buscar qué pasó')}
-   const al=alive().filter(x=>x!==cul),w=dec(s.w),ko=['chelo'];
+   const al=alive().filter(x=>x!==cul&&!(s.ce&&u.jbt==='bottle'&&x==='joaquin')),w=dec(s.w),ko=['chelo'];
    if(al.includes(w))ko.push(w);
    let rest=shuf(al.filter(x=>!ko.includes(x)&&t3.includes(x)));
    if(!rest.length)rest=shuf(al.filter(x=>!ko.includes(x))).sort((a,b)=>(pts[b]||0)-(pts[a]||0));
@@ -1531,23 +1547,26 @@ async function advance(delta){
    let pick=a&&a.e===ki&&Array.isArray(a.v)?a.v.filter(x=>ko.includes(x)):[];
    ko.forEach(x=>{if(pick.length<2&&!pick.includes(x))pick.push(x)});
    pick=pick.slice(0,2);
+   const jb=S().jbt==='bottle'&&pick.includes('joaquin');
+   if(jb)pick=['joaquin'].concat(pick.filter(x=>x!=='joaquin'));
+   u.jbm=jb;
    if(s.ce){const o2=pick.find(x=>x!=='chelo')||ko.find(x=>x!=='chelo');pick=['chelo',o2].filter(Boolean)}
    u.v1=pick[0]||'';u.v2=pick[1]||'';
-   const d=dead0();pick.forEach(x=>{if(x!=='chelo'&&!d.includes(x))d.push(x)});u.dead=d;
-   const nq=!!(u.v1&&u.v1!=='chelo'&&fuerza(u.v1,pts)>fuerza(cul,pts));u.nq=nq;
+   const d=dead0();pick.forEach(x=>{if(x!=='chelo'&&!(jb&&x==='joaquin')&&!d.includes(x))d.push(x)});u.dead=d;
+   const nq=!!(u.v1&&u.v1!=='chelo'&&!jb&&fuerza(u.v1,pts)>fuerza(cul,pts));u.nq=nq;
    pick.forEach((x,i)=>{
     const tied=x==='chelo'&&s.ce,resist=i===0&&nq;
-    if(tied)return;
+    if(tied||(jb&&x==='joaquin'))return;
     const bd=bonded(cul,x),val=resist?0:(bd?-1:1);
     addp(cul,val,'asesino: víctima '+vn(x)+(resist?' (no cayó)':'')+(bd?' · era alguien cercano a ti':''));
     if(x!=='chelo'&&!resist)addp(x,-12,'te asesinaron');
    });
-   alive().filter(x=>x!==cul&&!pick.includes(x)).concat(S().hid?[S().hid]:[]).forEach(x=>addp(x,3,'sobreviviste a la primera ronda de asesinatos'));
+   alive().filter(x=>x!==cul&&(!pick.includes(x)||(jb&&x==='joaquin'))).concat(S().hid?[S().hid]:[]).forEach(x=>addp(x,3,'sobreviviste a la primera ronda de asesinatos'));
   }
   if((ev.k==='reveal'||ev.k==='detain')&&S().hid){u.er=S().hid;u.hid=''}
   if(ev.k==='body2'){const uu=G.map[S().lis],a=uu&&G.acts[uu]&&G.acts[uu].inv;u.ivs=!!(a&&a.e===EVI('invest'))}
-  if(ev.k==='invest'){const al=alive().filter(x=>x!==cul);u.lis=al[Math.floor(Math.random()*al.length)]||''}
-  if(ev.k==='disp2'){const al=alive().filter(x=>x!==cul);u.fnd=al[Math.floor(Math.random()*al.length)]||''}
+  if(ev.k==='invest'){const al=alive().filter(x=>x!==cul&&!(x==='joaquin'&&S().jbt==='bottle'));u.lis=al[Math.floor(Math.random()*al.length)]||''}
+  if(ev.k==='disp2'){const al=alive().filter(x=>x!==cul&&!(x==='joaquin'&&S().jbt==='bottle'));u.fnd=al[Math.floor(Math.random()*al.length)]||''}
   if(ev.k==='light2'){
    const bi=EVI('black2'),cu=G.map[cul],a=cu&&G.acts[cu]&&G.acts[cu].k2;
    if(a&&a.e===bi){
@@ -1580,7 +1599,7 @@ async function startGame(){
  const qs=buildTrivia(assign.map(x=>x[1]));
  await clearGame();
  for(const [u,ch] of assign)await db.doc('roles/'+u).set({c:enc(ch)});
- await db.doc('game/state').set(Object.assign(newState(st,w,qs,Math.random()<.35&&CUL(st)!=='valentina',-1),{eh:Math.random()<.08,hid:'',er:''}));
+ await db.doc('game/state').set(Object.assign(newState(st,w,qs,Math.random()<.35&&CUL(st)!=='valentina',-1),{eh:Math.random()<.08,jb:Math.random()<.2,hid:'',er:''}));
  return true;
 }
 let gTimer=null,gSig='',holdKey='',holdT=0;
@@ -1686,7 +1705,7 @@ async function startTest(){
  const kc=TST.killer||chars[Math.floor(Math.random()*chars.length)],st=+Object.keys(ST).find(k=>ST[k].cul===kc);
  const inn=chars.filter(x=>x!==kc),w=inn[Math.floor(Math.random()*inn.length)];
  const ce=kc==='valentina'?false:(TST.ce===''?Math.random()<.35:TST.ce==='1');
- await db.doc('game/state').set(Object.assign(newState(st,w,buildTrivia(chars),ce,-1),{eh:true,hid:'',er:''}));
+ await db.doc('game/state').set(Object.assign(newState(st,w,buildTrivia(chars),ce,-1),{eh:true,jb:true,hid:'',er:''}));
  G.pre={};G.preOk=0;try{localStorage.removeItem('tgfake')}catch(e){}window._tgf0=0;HM.sub='';HM.op='';
  for(const ch of chars){if(ch===TST.view)continue;const a={};(PRE[ch]?PRE[ch].al:[]).forEach(x=>{if(x.o)a[x.k]={o:Math.floor(Math.random()*x.o.length),t:dAt(x.d,13)}});const dd={a,ob:dAt(11,12),sn:{}};if(Math.random()<.8)dd.ch=dAt(11,14);G.pre[tuid(ch)]=dd;await db.doc('pre/'+tuid(ch)).set(dd)}
  OB.step=0;OB.list=false;OB.fold=false;G.obDone=false;
@@ -1718,6 +1737,7 @@ async function botFill(s,ev){
  if(ev.k==='g3q'){const ans={};for(const ch of CHIDS){if(skip(ch))continue;const uu=U(ch);(s.qs||[]).forEach((q,qi)=>{if(q.to===ch){const ok=Math.random()<.6;const right=+dec(q.a);const v=ok?right:(right+1)%q.o.length;ans[qi]=[uu,v]}})}
    for(const qi of Object.keys(ans)){await tAct(ans[qi][0],'tv',{q:+qi,v:ans[qi][1]},i)}}
  if(ev.k==='g4q'){const set=COINS[(s.cim||0)%2];for(const ch of CHIDS){if(skip(ch))continue;const uu=U(ch);if(hasAct(uu,'co',i))continue;await tAct(uu,'co',{n:Math.floor(Math.random()*(set.c.length+1)),ids:[]},i)}}
+ if(ev.k==='disp1'&&!skip('joaquin')&&G.map.joaquin)await tAct(U('joaquin'),'jb',Math.random()<.5?'bottle':'sober',i);
  if(ev.k==='disp1'&&!skip('ernesto')&&G.map.ernesto)await tAct(U('ernesto'),'hd',Math.random()<.5?'hide':'help',i);
  if(ev.ty==='sv'){for(const ch of al){if(skip(ch))continue;const uu=U(ch);if(hasAct(uu,'sv',i))continue;await tAct(uu,'sv',TST.sui?'s':(Math.random()<.75?'h':'s'),i)}}
  const sus=(ch,cands)=>{ /* el bot sospecha según sus pistas: dorado sobre el asesino pesa mucho, plateado en un inocente lo despista */
@@ -1820,7 +1840,7 @@ function renderTV0(){
    wrap.append(im,txt)}
   else wrap.append(art,txt);
   const foot=[];
-  const sh=[];if(s&&s.i>=EVI('body2')&&s.v2)sh.push(vn(s.v2));if(s&&s.i>=EVI('light2')&&s.v1&&s.v1!=='chelo')sh.push(vn(s.v1));if(s&&s.i>=EVI('light2')&&s.v3)sh.push(vn(s.v3));if(sh.length)foot.push('Fuera de juego: '+sh.join(', '));
+  const sh=[];if(s&&s.i>=EVI('body2')&&s.v2)sh.push(vn(s.v2));if(s&&s.i>=EVI('light2')&&s.v1&&s.v1!=='chelo'&&!s.jbm)sh.push(vn(s.v1));if(s&&s.i>=EVI('light2')&&s.v3)sh.push(vn(s.v3));if(sh.length)foot.push('Fuera de juego: '+sh.join(', '));
   const p=(s&&s.pts)||{},top=CHIDS.map(x=>[x,p[x]||0]).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]!==0).slice(0,3);
   if(top.length)foot.push('puntos: '+top.map(([x,v],i)=>(i+1)+'. '+N(x).split(' ')[0]+' '+v).join(' · '));
   if(foot.length)wrap.append(h('div',{class:'tvfoot'},foot.join('     ')));

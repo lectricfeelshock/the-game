@@ -108,7 +108,8 @@ h1{cursor:default}
 .ccard.arg.r3{border-color:#ffa04d;background:rgba(235,100,20,.60)}
 .ccard.arg.bk{border-color:#fff;background:#000;color:#fff}
 .ccard.arg.bk .cl,.ccard.arg.bk .cx{color:#fff;opacity:1}
-#app.drunk>*{filter:blur(3.2px)}
+@keyframes drunk{0%{filter:blur(0);transform:translate(0,0) rotate(0)}22%{filter:blur(3px);transform:translate(7px,-5px) rotate(.9deg)}45%{filter:blur(.6px);transform:translate(-5px,4px) rotate(-.7deg)}70%{filter:blur(2.6px);transform:translate(4px,6px) rotate(.6deg)}100%{filter:blur(0);transform:translate(0,0) rotate(0)}}
+#app.drunk>*{animation:drunk 9s ease-in-out infinite;transform-origin:50% 50%}
 .ccard.arg.h1{border-color:#fff;background:linear-gradient(135deg,#f4f6f8,#b9c0c8 55%,#e8ecf0);color:#111;box-shadow:0 0 18px rgba(235,242,255,.75)}
 .ccard.arg.h2{border-color:#fff3b0;background:linear-gradient(135deg,#ffe58a,#d9a521 55%,#ffd96b);color:#111;box-shadow:0 0 20px rgba(255,205,80,.85)}
 .ccard.arg.h1 .cl,.ccard.arg.h1 .cx,.ccard.arg.h2 .cl,.ccard.arg.h2 .cx{color:#111;opacity:1}
@@ -1607,7 +1608,7 @@ async function setPts(ch,d){
  try{await db.doc('game/state').set(Object.assign({},s,{pts:p,v:(s.v||0)+1}))}catch(e){}
  await refreshG();dirBar();
 }
-function rGame(){const c=liveCtx(),ev=EV[G.state.i];showEvent(ev,c);app.classList.toggle('drunk',!!(c.me==='joaquin'&&c.jbt==='bottle'&&!c.cul&&G.state.i>EVI('disp1')&&G.state.i<EVI('light2')));dirBar();app.style.paddingTop=''}
+function rGame(){const c=liveCtx(),ev=EV[G.state.i];showEvent(ev,c);app.classList.toggle('drunk',!!(c.me==='joaquin'&&c.jbt==='bottle'&&!c.cul&&G.state.i>=EVI('body2')&&G.state.i<EVI('light2')));dirBar();app.style.paddingTop=''}
 function rPre(){
  const s=G.state,st=+dec(s.s),me=G.uidChar[uid];
  const c={me,st,cul:me===CUL(st),nm:ch=>G.names[ch]||'',days:daysLeft(),redraw:render,fin:()=>{G.obDone=true;try{db.doc('data/users/'+uid+'/ob').set({d:1})}catch(e){}}};
@@ -1938,7 +1939,7 @@ function tstBar(){
  if(TST.truth){const t=tstTruth();if(t)bar.append(h('div',{class:'tsttruth'},t.map(([a,b])=>h('div',null,h('b',null,a+': '),b))))}
  document.body.append(bar);
 }
-async function openTest(live){TST.live=live===true;const pk=a=>a[Math.floor(Math.random()*a.length)];let lv='';try{lv=localStorage.getItem('tglast')||''}catch(e){}let fj='';try{fj=localStorage.getItem('tgj2')||''}catch(e){}const me=fj?pk(CHIDS.filter(x=>x!==lv)):'joaquin';try{localStorage.setItem('tglast',me);localStorage.setItem('tgj2','1')}catch(e){}TST.view=me;TST.killer=pk(CHIDS);TST.ce='';TST.truth=false;TST.sui=false;
+async function openTest(live){TST.live=live===true;const pk=a=>a[Math.floor(Math.random()*a.length)];let lv='';try{lv=localStorage.getItem('tglast')||''}catch(e){}let fj='';try{fj=localStorage.getItem('tgj3')||''}catch(e){}const me=fj?pk(CHIDS.filter(x=>x!==lv)):'joaquin';try{localStorage.setItem('tglast',me);localStorage.setItem('tgj3','1')}catch(e){}TST.view=me;TST.killer=pk(CHIDS);TST.ce='';TST.truth=false;TST.sui=false;
  try{await startTest()}catch(e){const m=h('div',{style:'position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#7a1020;color:#fff;padding:10px;border-radius:8px;font-size:12px'},'error en la prueba: '+(e&&e.message||e));document.body.append(m);setTimeout(()=>m.remove(),9000)}}
 
 /* ---- modo tele (proyector, sin personaje) ---- */

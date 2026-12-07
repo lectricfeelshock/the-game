@@ -1291,8 +1291,8 @@ async function preLoad(force){
 /* hilos de Mensajes */
 function preThreads(me){
  const P0=PRE[me];if(!P0)return{};const d=preDoc(me),sn=d.sn||{},now=PN(),T={},add=(f,it)=>{(T[f]=T[f]||[]).push(it)};
- if(d.ob&&now>=d.ob+3e5){
-  const ta=d.ob+3e5,tauto=Math.max(dAt(11),ta+36e5);
+ if(d.ob&&now>=d.ob+6e4){
+  const ta=d.ob+6e4,tauto=Math.max(dAt(11),ta+36e5);
   add('Chelo',{t:ta,in:CHELO_MSG,un:!sn.ch,chelo:1,pend:!d.ch&&now<tauto});
   if(d.ch)add('Chelo',{t:d.ch,out:P0.ch});else if(now>=tauto)add('Chelo',{t:tauto,out:P0.ch,auto:1});
  }

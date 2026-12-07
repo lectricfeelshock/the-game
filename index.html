@@ -1256,10 +1256,10 @@ ernesto:{ch:'Pues ya que. No te creas Chelo, ahí nos vemos, hay mucho que plati
 };
 /* reacciones el 23 dic: [de quién, decisión, líneas por opción (+ la de "no respondió" al final), índice si fue automática] */
 const REACT={
- renata:[['mauricio','d2',['Mauricio aceptó verte antes de la cena','Mauricio contestó con una sola palabra','Mauricio no respondió'],2],['pilar','d2',['Pilar prefiere hablar en persona','Pilar cambió de tema','Pilar no respondió'],2]],
- tomas:[['valentina','d1',['Valentina prefiere pedirlo en persona','Valentina no contestó','Valentina le escribió a su abuelo'],1],['valentina','d2',['Valentina no preguntó nada','Valentina te preguntó con calma','Notas que Valentina revisó tu celular'],0]],
+ renata:[['mauricio','d2',['','',''],2],['pilar','d2',['','',''],2]],
+ tomas:[['valentina','d1',['','',''],1,{2:'Además, te enteraste de que Valentina le escribió a su abuelo'}],['valentina','d2',['Saliste a contestar una llamada y Valentina no te preguntó nada','Saliste a contestar una llamada. Al volver, Valentina te preguntó con calma quién era y le dijiste, molesto, que no era nadie importante','Saliste a contestar una llamada. Al volver, notaste que Valentina había revisado tu celular'],0,'enc']],
  valentina:[],
- mauricio:[['joaquin','d2',['Joaquín aceptó comer contigo','Joaquín canceló','Joaquín te preguntó por los libros','Joaquín no respondió'],3],['ernesto','d2',['Ernesto irá sin papeles','Ernesto lo está pensando','Ernesto irá con todos sus papeles','Ernesto no respondió'],3]]
+ mauricio:[['joaquin','d2',['','','',''],3],['ernesto','d2',['','','',''],3]]
 };
 /* 22 dic: cómo salió la cita, solo si de verdad quedaron en verse (respuesta explícita) */
 const M22=[
@@ -1277,7 +1277,11 @@ const preDfl=o=>{const i=o.findIndex(x=>x[1]===0);return i<0?0:i};
 const preDl=al=>dAt(al.d+1,23,59,59);
 function preRes(ch,al){const d=preDoc(ch),a=d.a&&d.a[al.k];if(a&&a.o!==undefined)return{o:a.o,auto:false,t:a.t||0};if(PN()>preDl(al))return{o:preDfl(al.o),auto:true,t:preDl(al)};return null}
 const preEx=(ch,k)=>{const a=preDoc(ch).a,x=a&&a[k];return x&&x.o!==undefined?x.o:-1};
-function preRx(me){return(REACT[me]||[]).map(r=>{const al=PRE[r[0]].al.find(x=>x.k===r[1]),x=preRes(r[0],al);return r[2][x&&!x.auto?x.o:r[3]]})}
+const preNm=x=>N(x).split(' ')[0];
+function preRx(me){return(REACT[me]||[]).map(r=>{const al=PRE[r[0]].al.find(x=>x.k===r[1]),x=preRes(r[0],al),i=x&&!x.auto?x.o:r[3];
+ if(r[4]==='enc')return r[2][i];
+ const rp=x&&!x.auto&&al.o[x.o][2],ex=r[4]&&r[4][i];
+ return 'Le escribiste a '+preNm(r[0])+': «'+al.m+'» '+(rp?'Y te respondió: «'+rp+'»':'Y no te respondió')+(ex?'. '+ex:'')})}
 function preM22(me){return M22.filter(m=>m.to===me).map(m=>m.o[preEx(m.w,'d2')]).filter(Boolean)}
 function preList(me){
  const P0=PRE[me];if(!P0)return[];const now=PN(),out=P0.al.map(a=>Object.assign({id:'a'+a.d,t0:dAt(a.d)},a));
@@ -1318,6 +1322,8 @@ function preThreads(me){
   add(al.f,{t:al.t0,in:al.m,un:!sn[al.id],al});
   if(al.o){const r=preRes(me,al);if(r){const o=al.o[r.o];if(o[2])add(al.f,{t:r.t||al.t0+1,out:o[2],auto:r.auto,al});else add(al.f,{t:r.t||al.t0+1,note:o[3]||(r.auto?'':'Visto'),al});if(o[5]&&!r.auto)add(o[5][0],{t:(r.t||al.t0+1)+1,out:o[5][1],al})}else add(al.f,{t:al.t0+1,dec:al})}
  });
+ (REACT[me]||[]).forEach(r=>{if(r[4]==='enc')return;const al=PRE[r[0]].al.find(x=>x.k===r[1]),t0=dAt(al.d);if(now<t0)return;const nn=preNm(r[0]);add(nn,{t:t0,out:al.m});
+  if(now>=dAt(23)){const x=preRes(r[0],al);if(x&&!x.auto&&al.o[x.o][2])add(nn,{t:x.t||t0+1,in:al.o[x.o][2]})}});
  Object.keys(T).forEach(k=>T[k].sort((a,b)=>a.t-b.t));return T;
 }
 const preUnread=me=>{const T=preThreads(me);return Object.keys(T).filter(k=>T[k].some(x=>x.un)).length};

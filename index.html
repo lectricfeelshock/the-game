@@ -1198,13 +1198,13 @@ sofia:{ch:'Confirmada. Dile a Aurelio que Mauricio y yo llegamos juntos.',al:[
  {d:11,k:'s1',x:'Un comprador te escribe por una pieza de la vitrina de la hacienda. Es la tercera de este año. Respondes con cuidado, sin dejar rastro.',f:'Comprador',m:'Me interesa otra pieza de la vitrina de la hacienda.'},
  {d:14,k:'d1',x:'El comprador ofrece más si entregas antes de Navidad.',f:'Comprador',m:'Pago más si me la entregas antes de Navidad.',o:[['Rechazarlo',2,'Te agradezco, pero prefiero esperar. Después de las fiestas lo platicamos con calma.'],['Aceptar pero cambiar la fecha',0,'Me interesa. Pero te la entrego después del 26, no antes.'],['Aceptar',-1,'De acuerdo. Te la llevo antes de Navidad, con discreción.']]},
  {d:17,k:'p',x:'Mauricio y Aurelio discutieron por dinero. Mauricio no suele alzar la voz.'},
- {d:20,k:'d2',x:'Mauricio te dice que te nota rara y te pregunta si pasa algo.',f:'Mauricio',m:'Te noto rara. ¿Pasa algo?',o:[['Decirle que solo estás cansada',1,'Nada, mi amor, solo cansada. Ha sido un mes larguísimo.'],['Cambiar de tema',0,'Oye, ¿ya empacaste? No se te olvide el traje gris.'],['Inventar una historia larga',-1,'Uy, es que primero me llamó una clienta, luego se enojó otra, y encima lo de la vitrina… es largo, mejor te cuento después.']]},
+ {d:20,k:'d2',x:'Rodrigo te escribe: quiere ver si pueden platicar antes de la cena.',f:'Rodrigo',m:'Sofía, soy yo. ¿Podemos platicar antes de la cena? Solo unos minutos.',o:[['Decirle que no te vuelva a escribir',1,'Rodrigo, no me escribas más. Eso se acabó y no voy a hablar de ello.'],['No contestar',0,''],['Aceptar platicar',-1,'Está bien. Pero que sea breve y que nadie se entere.']]},
  {d:23,k:'s2',x:'Revisas la vitrina de tu casa antes de salir. Mañana verás las de la hacienda con otros ojos: sabes lo que falta en ellas.'}]},
 valentina:{ch:'Sí, Chelo. Voy a ir acompañada, ¡por fin conocerás a Tomás!',al:[
  {d:11,k:'s1',x:'Con Tomás repasas por quinta vez tu plan: un depa lejos, trabajo, empezar de cero. Falta el dinero y la bendición de tu abuelo.'},
- {d:14,k:'d1',x:'Tomás te manda mensaje para proponer pedirle dinero a tu abuelo ya, por mensaje, sin decirle nada a tu papá.',f:'Tomás',m:'¿Y si le pedimos el dinero a tu abuelo ya, por mensaje? Tu papá no tiene por qué enterarse.',o:[['Decir que prefieres pedirlo en persona en la cena',2,'Mejor se lo pedimos en la cena, cara a cara. Confía en mí, ¿sí?'],['No contestar nada',0,''],['Escribirle a tu abuelo ahora',-1,'Ok, le escribo ahorita.']]},
+ {d:14,k:'d1',x:'Tomás te manda mensaje para proponer pedirle dinero a tu abuelo ya, por mensaje, sin decirle nada a tu papá.',f:'Tomás',m:'¿Y si le pedimos el dinero a tu abuelo ya, por mensaje? Tu papá no tiene por qué enterarse.',o:[['Decir que prefieres pedirlo en persona en la cena',2,'Mejor se lo pedimos en la cena, cara a cara. Confía en mí, ¿sí?'],['No contestar nada',0,''],['Escribirle a tu abuelo ahora',-1,'Ok, le escribo ahorita.','','',['Abuelo','Abuelo, necesito pedirte un favor y prefiero que quede entre nosotros. ¿Podemos hablar de dinero antes de la cena?']]]},
  {d:17,k:'p',x:'En casa de tu mamá Sofía ves que reacomoda la vitrina para tapar un hueco, y se queda mirando si alguien lo nota.'},
- {d:20,k:'d2',x:'Tomás recibe una llamada y se va a contestar lejos de ti.',o:[['No preguntar',1],['Preguntarle sin presión',0],['Revisarle el celular',-1]]},
+ {d:20,k:'d2',x:'Tomás recibe una llamada y se va a contestar lejos de ti.',o:[['No preguntar',1,'','Lo dejas pasar.'],['Preguntarle sin presión',0,'¿Quién era? No te preocupes, solo pregunto.','','Tomás se pone molesto: «No es nadie importante. De verdad, no es nada».'],['Revisarle el celular',-1,'','','En cuanto Tomás se descuida, tomas su celular y miras la última llamada. En la pantalla dice: «Lucía».']]},
  {d:23,k:'s2',x:'Practicas frente al espejo la frase que le dirás a tu abuelo. Te tiembla la voz y la repites otra vez.'}]},
 tomas:{ch:'Si me dejan entrar, ahí estaré.',al:[
  {d:11,k:'s1',x:'Un número desconocido te llama dos veces. Reconoces el prefijo: es de la ciudad donde dejaste todo atrás.',f:'Número desconocido',m:'Llamada perdida (2)'},
@@ -1299,7 +1299,7 @@ function preThreads(me){
  preList(me).forEach(al=>{
   if(!al.f||al.t0>now)return;
   add(al.f,{t:al.t0,in:al.m,un:!sn[al.id],al});
-  if(al.o){const r=preRes(me,al);if(r){const o=al.o[r.o];if(o[2])add(al.f,{t:r.t||al.t0+1,out:o[2],auto:r.auto,al});else add(al.f,{t:r.t||al.t0+1,note:o[3]||(r.auto?'':'Visto'),al})}else add(al.f,{t:al.t0+1,dec:al})}
+  if(al.o){const r=preRes(me,al);if(r){const o=al.o[r.o];if(o[2])add(al.f,{t:r.t||al.t0+1,out:o[2],auto:r.auto,al});else add(al.f,{t:r.t||al.t0+1,note:o[3]||(r.auto?'':'Visto'),al});if(o[5]&&!r.auto)add(o[5][0],{t:(r.t||al.t0+1)+1,out:o[5][1],al})}else add(al.f,{t:al.t0+1,dec:al})}
  });
  Object.keys(T).forEach(k=>T[k].sort((a,b)=>a.t-b.t));return T;
 }
@@ -1313,7 +1313,7 @@ function preAlertScr(c,al){
  if(al.rx&&al.rx.length){kids.push(h('p',{class:'hint',style:'margin:16px 0 6px;font-size:13px;letter-spacing:.14em;text-transform:uppercase'},'lo que te enteraste'));al.rx.forEach(t=>kids.push(h('p',{class:'hint big'},t+'.')))}
  if(al.k==='p')kids.push(h('p',{class:'hint'},'Lo guardas como un recuerdo para la noche.'));
  if(al.o){
-  if(res){const o=al.o[res.o];kids.push(h('div',{class:'ccard'},h('div',{class:'cl'},res.auto?'se decidió solo':'tu respuesta'),h('div',{class:'ct',style:'font-size:20px'},res.auto?(o[2]?'«'+o[2]+'» (respuesta automática)':'No respondiste a tiempo.'):(o[2]?'«'+o[2]+'»':o[0]))))}
+  if(res){const o=al.o[res.o];kids.push(h('div',{class:'ccard'},h('div',{class:'cl'},res.auto?'se decidió solo':'tu respuesta'),h('div',{class:'ct',style:'font-size:20px'},res.auto?(o[2]?'«'+o[2]+'» (respuesta automática)':'No respondiste a tiempo.'):(o[2]?'«'+o[2]+'»':o[0]))));if(!res.auto&&o[4])kids.push(h('p',{class:'hint big',style:'margin-top:14px'},o[4]))}
   else{
    kids.push(h('p',{class:'hint',style:'margin:16px 0 10px'},'Tienes hasta '+(PN()<dAt(al.d+1,0)?'mañana':'hoy')+' a las 11:59 pm para decidir.'));
    const box=h('div',{style:'width:100%'});
@@ -1333,7 +1333,7 @@ function preBubbles(c,list){
  return list.map(x=>{
   if(x.dec){const box=h('div',{class:'thrdec'});x.dec.o.forEach((o,i)=>{const b=h('button',{class:'opt'},o[0]);b.onclick=()=>{b.disabled=true;preChoose(x.dec,i);c.redraw()};box.append(b)});return h('div',null,h('p',{class:'hint',style:'margin:10px 0 6px;font-size:13px'},'Responde antes de las 11:59 pm de '+(PN()<dAt(x.dec.d+1,0)?'mañana':'hoy')),box)}
   if(x.note!==undefined)return x.note?h('div',{class:'bnote'},x.note):null;
-  return h('div',{class:'bub '+(x.in!==undefined?'in':'out')},x.in!==undefined?x.in:x.out,x.auto?h('small',null,'respuesta automática'):null);
+  return h('div',{class:'bub '+(x.in!==undefined?'in':'out')},x.in!==undefined?x.in:x.out,h('small',null,new Date(x.t).toLocaleDateString('es-MX',{day:'numeric',month:'short'})+(x.auto?' · respuesta automática':'')));
  });
 }
 function preMsgList(c){

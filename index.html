@@ -411,6 +411,8 @@ function snowUpd(){let e=document.getElementById('snowadm');const on=isAdmin&&![
  if(e)return;e=h('div',{id:'snowadm',class:'snowadm','aria-hidden':'true'},'❄');
  e.addEventListener('pointerup',()=>{const n=Date.now();if(n-snowT<500){snowT=0;pv=false;view='admin';render()}else snowT=n});
  document.body.append(e)}
+let bellBack=false;
+const bellAt=()=>new Date(new Date(PN()).getFullYear(),11,7,10,0,0).getTime();
 function render(){
  if(!window._ps){window._ps=1;setTimeout(()=>{try{pushSub()}catch(e){}},2500)}
  storyMode=false;setTimeout(snowUpd,0);
@@ -423,6 +425,7 @@ function render(){
  if(view==='ob')return renderObPrev();
  if(view==='admin')return renderAdmin();
  if(!pv&&G.state&&G.uidChar[uid]){if(G.state.i>=0)return rGame();if(daysLeft()<=14||TST.on)return rPre()}
+ if(!pv&&!bellBack&&P.step<DONE&&PN()>=bellAt())return rBell(((P.reg||{}).nombre||'').split(' ')[0],h('div',{class:'foot'}),true);
  const s=S[P.step];
  if(s.t==='intro')return rIntro();
  if(s.t==='reg')return rInput(s,P.reg);
@@ -473,8 +476,8 @@ function rPost(){
  const first=(P.reg.nombre||'').split(' ')[0];
  const f=h('div',{class:'foot'});
  const chk=h('button',{class:'plus',onclick:async()=>{if(pv)return;chk.textContent='revisando…';await loadPost();render()}},'actualizar');
- if(!pv)f.append(chk,h('button',{class:'plus',style:'margin:0;border-style:solid;opacity:.7',onclick:()=>go(1)},'editar mis respuestas'));
- if(!pv&&doneCount>=TOTAL)return rBell(first,f);
+ if(!pv)f.append(chk,h('button',{class:'plus',style:'margin:0;border-style:solid;opacity:.7',onclick:()=>{bellBack=true;go(1)}},'editar mis respuestas'));
+ if(!pv&&(doneCount>=TOTAL||PN()>=bellAt()))return rBell(first,f);
  return frame(DONE,cdEl()||'',h('h2',null,'listo'+(first?', '+first:'')+'.'),h('p',{class:'hint big'},'te esperamos el 24 de diciembre para la fiesta navideña.'),h('p',{class:'hint'},doneCount+' de '+TOTAL+' ya terminaron'),f);
 }
 /* ---------- campana: activar alertas (cuando los 8 ya terminaron) ---------- */
@@ -490,7 +493,7 @@ async function pushSub(){
   return true;
  }catch(e){return false}
 }
-function rBell(first,f){
+function rBell(first,f,inc){
  const supp='Notification' in window;
  const st=h('p',{class:'hint'},'');
  const on=()=>supp&&Notification.permission==='granted';
@@ -508,7 +511,7 @@ function rBell(first,f){
  }},'activar alertas');
  if(on()){pushSub();btn.textContent='alertas activadas ✓';btn.disabled=true;st.textContent='Te avisaremos cuando empiece la noche.'}
  else if(supp&&Notification.permission==='denied')st.textContent='Las alertas están bloqueadas. Puedes permitirlas desde los ajustes del navegador.';
- return frame(DONE,cdEl()||'',bell,h('h2',null,'ya estamos todos'+(first?', '+first:'')+'.'),h('p',{class:'hint big'},'Activa las alertas para enterarte de lo que pase la noche del 24.'),btn,st,f);
+ return frame(DONE,cdEl()||'',bell,h('h2',null,'ya estamos todos'+(first?', '+first:'')+'.'),h('p',{class:'hint big'},'Activa las alertas para enterarte de lo que pase la noche del 24.'),btn,st,...(inc?[h('p',{class:'hint',style:'margin-top:18px'},'aún no completaste tus respuestas'),h('button',{class:'opt',onclick:()=>{bellBack=true;render()}},'completar')]:[]),f);
 }
 
 /* ---------- admin ---------- */

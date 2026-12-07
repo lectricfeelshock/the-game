@@ -1362,7 +1362,7 @@ tomas:{ch:'Si me dejan entrar, ahí estaré.',al:[
  {d:23,k:'s2',x:'Dejas lista la camisa que menos parece de rufián. Recuerdas el mensaje de Aurelio: «Joven, me hablaron de ti. Compórtate y ven a cenar».'}]},
 renata:{ch:'Confirmo, Chelo. ¿Papá va a estar de buen humor?',al:[
  {d:11,k:'s1',x:'Frente a la foto de Elena, tu madre, con el vestido verde, repasas las pruebas que juntaste. Todavía no decides qué harás con ellas.'},
- {d:14,k:'d1',x:'Una fuente te ofrece más documentos a cambio de publicar algo antes del 24.',f:'Fuente',m:'Tengo más documentos. Son tuyos si publicas algo antes del 24.',o:[['Decir que esperas a ver a la familia',1,'Todavía no. Antes de publicar quiero ver a mi familia a la cara.'],['Pedir una copia y no responder',0,'Mándame una copia de los documentos y lo pienso.'],['Aceptar publicar',-1,'Va. Publico antes del 24.']]},
+ {d:14,k:'d1',x:'Sergio Lozano, tu fuente, te escribe: encontró información que puede interesarte, pero necesita que le adelantes el pago.',f:'Sergio Lozano',m:'Encontré información que puede interesarte, pero necesito que me adelantes el pago.',o:[['No puedo pagarte ahora, tendrás que esperar',1,'No puedo pagarte ahora, tendrás que esperar.'],['Tengo la información necesaria, gracias',0,'Tengo la información necesaria, gracias.'],['Te pago de inmediato, dime qué sabes',-1,'Te pago de inmediato, dime qué sabes.','',null,['Sergio Lozano','Es sobre la pianista de Aurelio y su conexión con tu familia. No me lo vas a creer, pero puede que sea tu media hermana.','in']]]},
  {d:17,k:'p',x:'Chelo te envía un mensaje: Aurelio dijo que iba a investigar a Tomás, que no pudo evitarlo, quiere lo mejor para Valentina.',f:'Chelo',m:'Aurelio dijo que iba a investigar a Tomás, que no pude evitarlo, que quiere lo mejor para Valentina.'},
  {d:20,k:'d2',x:'Tu editor te pide un texto sobre la hacienda para enero.',f:'Editor',m:'¿Puedes mandarme un texto sobre la hacienda para enero?',o:[['Entregar algo sin mencionar a tu familia',1,'Va, te mando algo sobre la hacienda. Eso sí, sin meter a mi familia.'],['Pedir más tiempo',0,'¿Me das hasta mediados de enero? Estas fechas se me complican.'],['Escribirlo con todo lo que sabes',-1,'Te lo escribo completo, con todo lo que he juntado.']]},
  {d:23,k:'s2',x:'La invitación dice «sin libreta ni grabadora». Dudas, y al final dejas la grabadora en la bolsa para mañana.'}]},
@@ -1451,7 +1451,7 @@ function preThreads(me){
  preList(me).forEach(al=>{
   if(!al.f||al.t0>now)return;
   add(al.f,{t:al.t0,in:al.m,un:!sn[al.id],al});
-  if(al.o){const r=preRes(me,al);if(r){const o=al.o[r.o];if(o[2])add(al.f,{t:r.t||al.t0+1,out:o[2],auto:r.auto,al});else add(al.f,{t:r.t||al.t0+1,note:o[3]||(r.auto?'':'Visto'),al});if(o[5]&&!r.auto)add(o[5][0],{t:(r.t||al.t0+1)+1,out:o[5][1],al})}else add(al.f,{t:al.t0+1,dec:al})}
+  if(al.o){const r=preRes(me,al);if(r){const o=al.o[r.o];if(o[2])add(al.f,{t:r.t||al.t0+1,out:o[2],auto:r.auto,al});else add(al.f,{t:r.t||al.t0+1,note:o[3]||(r.auto?'':'Visto'),al});if(o[5]&&!r.auto)add(o[5][0],{t:(r.t||al.t0+1)+1,[o[5][2]==='in'?'in':'out']:o[5][1],al})}else add(al.f,{t:al.t0+1,dec:al})}
  });
  (REACT[me]||[]).forEach(r=>{if(r[4]==='enc')return;const al=PRE[r[0]].al.find(x=>x.k===r[1]),t0=dAt(al.d);if(now<t0)return;const nn=preNm(r[0]);add(nn,{t:t0,out:al.m});
   if(now>=dAt(23)){const x=preRes(r[0],al);if(x&&!x.auto&&al.o[x.o][2])add(nn,{t:x.t||t0+1,in:al.o[x.o][2]})}});

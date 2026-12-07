@@ -886,7 +886,8 @@ function argBtn(c,t){
   else if(t===2)out.push(c.cul?[x,'r3',r[3]]:[x,'r2',r[1]]);
   else out.push([x,'r3',r[3]]);
  });
- const hec=(x,i)=>(c.me==='sofia'&&x==='joaquin'&&i===1&&c.ce)?null:(HEC[c.me]&&HEC[c.me][x]||[])[i];
+ const top2=CHIDS.filter(y=>(p[y]||0)>(p[c.me]||0)).length<2;
+ const hec=(x,i)=>(c.me==='sofia'&&x==='joaquin'&&i===1&&c.ce)||(c.me==='pilar'&&x==='valentina'&&!top2)?null:(HEC[c.me]&&HEC[c.me][x]||[])[i];
  if(t===2&&!c.cul){
   /* un hecho 1 (plateado): el de los 3 de abajo que tenga, si no el comodín */
   let k=pick.findIndex(x=>hec(x,0));

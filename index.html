@@ -1682,7 +1682,7 @@ async function startTest(){
  const inn=chars.filter(x=>x!==kc),w=inn[Math.floor(Math.random()*inn.length)];
  const ce=kc==='valentina'?false:(TST.ce===''?Math.random()<.35:TST.ce==='1');
  await db.doc('game/state').set(Object.assign(newState(st,w,buildTrivia(chars),ce,-1),{eh:true,hid:'',er:''}));
- G.pre={};G.preOk=0;
+ G.pre={};G.preOk=0;try{localStorage.removeItem('tgfake')}catch(e){}window._tgf0=0;HM.sub='';HM.op='';
  for(const ch of chars){if(ch===TST.view)continue;const a={};(PRE[ch]?PRE[ch].al:[]).forEach(x=>{if(x.o)a[x.k]={o:Math.floor(Math.random()*x.o.length),t:dAt(x.d,13)}});const dd={a,ob:dAt(11,12),sn:{}};if(Math.random()<.8)dd.ch=dAt(11,14);G.pre[tuid(ch)]=dd;await db.doc('pre/'+tuid(ch)).set(dd)}
  OB.step=0;OB.list=false;OB.fold=false;G.obDone=false;
  G.state=null;G.map={};G.uidChar={};G.names={};G.acts={};G.rolesFor=0;
@@ -1692,6 +1692,7 @@ async function startTest(){
  render();
 }
 async function exitTest(){
+ try{localStorage.removeItem('tgfake')}catch(e){}window._tgf0=0;
  const r=TST.real;TST.on=false;TST.live=false;TST.real=null;
  if(r){db=r.db;uid=r.uid;isAdmin=r.isAdmin;pv=!!r.pv;view=r.view==='game'?'admin':r.view}
  G.state=null;G.map={};G.uidChar={};G.names={};G.acts={};G.rolesFor=0;

@@ -1325,6 +1325,10 @@ function preAlertScr(c,al){
  kids.push(foot(false,()=>{preSee(al.id);HM.sub='';c.redraw()},dis?'decidir después':''));
  return frameX(5,'',...kids);
 }
+function preTeaser(c,from,go){
+ return frameX(5,'',h('div',{class:'atag'},h('i'),'nuevo mensaje'),h('p',{class:'hint',style:'margin:0 0 6px;font-size:13px;letter-spacing:.14em;text-transform:uppercase'},'Tienes un nuevo mensaje de:'),h('h2',{style:'font-size:34px;margin:0 0 18px'},from),foot(false,go,'ver mensaje'));
+}
+const cheloNew=me=>{const l=(preThreads(me).Chelo||[]);return l.some(x=>x.chelo&&x.un)};
 function preBubbles(c,list){
  return list.map(x=>{
   if(x.dec){const box=h('div',{class:'thrdec'});x.dec.o.forEach((o,i)=>{const b=h('button',{class:'opt'},o[0]);b.onclick=()=>{b.disabled=true;preChoose(x.dec,i);c.redraw()};box.append(b)});return h('div',null,h('p',{class:'hint',style:'margin:10px 0 6px;font-size:13px'},'Responde antes de las 11:59 pm de '+(PN()<dAt(x.dec.d+1,0)?'mañana':'hoy')),box)}
@@ -1350,7 +1354,8 @@ function rHome(c){
   if(HM.sub===''){const nx=preNext(c.me);if(nx){HM.sub='al';HM.al=nx.id}}
  }
  preLoad();
- if(HM.sub==='al'){const al=preList(c.me).find(a=>a.id===HM.al);if(al)return preAlertScr(c,al);HM.sub=''}
+ if(HM.sub===''&&G.preOk&&cheloNew(c.me))return preTeaser(c,'Chelo',()=>{preSaveFn(d=>{const s=Object.assign({},d.sn||{});s.ch=s.ch||PN();return Object.assign(d,{sn:s})});HM.sub='thr';HM.f='Chelo';c.redraw()});
+ if(HM.sub==='al'){const al=preList(c.me).find(a=>a.id===HM.al);if(al){if(al.f&&HM.op!==al.id)return preTeaser(c,al.f,()=>{HM.op=al.id;c.redraw()});return preAlertScr(c,al)}HM.sub=''}
  if(HM.sub==='msg')return frameX(1,'',h('h2',{style:'font-size:26px;margin-bottom:12px'},'mensajes'),...preMsgList(c),back);
  if(HM.sub==='thr')return frameX(1,'',h('h2',{style:'font-size:26px;margin-bottom:8px'},HM.f),preThread(c,HM.f),back);
  if(HM.sub==='inv')return frameX(4,'',invPaper(c),back);
@@ -1720,9 +1725,11 @@ async function botFill(s,ev){
  if(ev.ty==='inv'){const uu=s.lis&&U(s.lis);if(uu&&!skip(s.lis)&&!hasAct(uu,'inv',i))await tAct(uu,'inv',1,i)}
  if(ev.ty==='k2'&&!skip(cul)){const uu=U(cul);if(!hasAct(uu,'k2',i))await tAct(uu,'k2',Math.random()<.5?'escape':pick(al.filter(x=>x!==cul)),i)}
 }
+const uidChar0=()=>G.uidChar[uid];
 async function advX(d){
  if(!TST.on)return advance(d);
  await refreshG(true);const s=G.state;if(!s)return;
+ if(d>0&&s.i<0){const now=PN(),nx=[11,14,17,20,22,23].find(x=>dAt(x,12)>now);if(nx){try{await Promise.all(preList(uidChar0()).filter(a=>a.t0<=now).map(a=>preSee(a.id)))}catch(e){}const y=preY(),f=y+'-12-'+String(nx).padStart(2,'0')+'T12:30:00';try{localStorage.setItem('tgfake',f)}catch(e){}window._tgf0=0;HM.sub='';HM.op='';G.preT=0;await preLoad(true);return render()}}
  const ev=EV[s.i]||{};
  if(d>0&&ev.ty==='check'){
   const k=chkState();

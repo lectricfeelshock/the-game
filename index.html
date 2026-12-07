@@ -750,7 +750,7 @@ const EV=[
 {k:'black2',tm:'12:15 am',ti:'Segundo apagón (el asesino elige: matar o escapar)',ty:'k2',cond:b=>!b.includes('x'),th:0,ar:0,f:c=>c.cul?{black:true,text:'es tu última oportunidad',opts:(c.alive||[]).filter(x=>x!==c.me).map(x=>[x,'asesinar a '+N(x)]).concat([['escape','escapar de la hacienda']]),timer:10,lateAt:7,after:'listo. espera a que vuelva la luz'}:{black:true,text:'se fue la luz'}},
 {k:'light2',tm:'12:20 am',ti:'Vuelve la luz',cond:b=>!b.includes('x'),th:1,ar:1,f:c=>c.fl.includes('e')?{title:'vuelve la luz',body:['En la sala solo están los que quedan.',N(CUL(c.st))+' no está. Es el asesino.'],cards:c.cul?[{l:'solo tú lo sabes',t:'lograste escapar',x:'Entre la nevada ves una silueta de mujer que también huye de la hacienda.',tone:'k'}]:[]}:{title:'vuelve la luz',body:['Todos parpadean, desorientados, buscando a quién falta.']}},
 {k:'reveal',tm:'12:25 am',ti:'El asesino escapó (sin confesión)',cond:b=>!b.includes('x')&&b.includes('e'),th:0,ar:7,f:c=>({title:N(CUL(c.st))+' escapó',body:[N(CUL(c.st))+' era el asesino y logró escapar de la hacienda entre la nevada.','La policía llega y solo encuentra una huella de botas que se pierde en la nieve.']})},
-{k:'body3',tm:'12:22 am',ti:'Se ve el cuerpo (si el asesino no escapó)',cond:b=>!b.includes('x')&&!b.includes('e'),th:4,ar:9,f:c=>({title:'el cuerpo',body:[c.v3?N(c.v3)+' yace sin vida en medio de la sala.':'Alguien dice que falta una persona más.','La policía está por llegar. Alguien de esta sala es el asesino.'].concat(c.hid?[N(c.hid)+' sigue sin aparecer.']:[]),cards:c.cul?[{l:'solo tú lo sabes',t:'no confieses por lo que más quieras',x:'Si te señalan, niega todo. Es la única forma de salirte con la tuya.',tone:'k'}]:[]})},
+{k:'body3',tm:'12:22 am',ti:'Se ve el cuerpo (si el asesino no escapó)',cond:b=>!b.includes('x')&&!b.includes('e'),th:4,ar:9,f:c=>({title:'el cuerpo',body:[c.v3?N(c.v3)+' yace sin vida en medio de la sala.':'No falta nadie más, pero alguien encontró el cuerpo que seguía escondido.','La policía está por llegar. Alguien de esta sala es el asesino.'].concat(c.hid?[N(c.hid)+' sigue sin aparecer.']:[]),cards:c.cul?[{l:'solo tú lo sabes',t:'no confieses por lo que más quieras',x:'Si te señalan, niega todo. Es la única forma de salirte con la tuya.',tone:'k'}]:[]})},
 {k:'v4turn',tm:'12:25 am',ti:'Sospechoso número uno (argumentos más fuertes)',ty:'turn',turns:1,cond:b=>!b.includes('x')&&!b.includes('e'),th:6,ar:14,f:c=>turnScreen(c,{title:'sospechosos',my:'Di quién es tu sospechoso número uno y por qué. Quien más votos reciba será detenido.',other:'Escucha a quién señala y por qué.',ui:argBtn(c,3)})},
 {k:'v4',tm:'12:30 am',ti:'Votación final del sospechoso',ty:'vote',cond:b=>!b.includes('x')&&!b.includes('e'),th:3,ar:19,f:c=>voteScreen(c,3)},
 {k:'v4res',tm:'12:33 am',ti:'Resultado de la votación final',cond:b=>!b.includes('x')&&!b.includes('e'),th:4,ar:12,f:c=>({title:'los más señalados',body:['La persona más votada será detenida por la policía.'],cards:(c.top3||[]).slice(0,3).map((x,i)=>({l:(i+1)+'º señalado',t:N(x.c),x:x.n+' voto(s)'}))})},
@@ -1559,6 +1559,7 @@ async function advance(delta){
    const jb=S().jbt==='bottle'&&pick.includes('joaquin');
    if(jb)pick=['joaquin'].concat(pick.filter(x=>x!=='joaquin'));
    u.jbm=jb;
+   if(S().jbt==='bottle'&&!dead0().includes('joaquin')){addp('joaquin',4,'fuiste por la botella secreta');if(jb)addp('joaquin',8,'el asesino no te encontró')}
    if(s.ce){const o2=pick.find(x=>x!=='chelo')||ko.find(x=>x!=='chelo');pick=['chelo',o2].filter(Boolean)}
    u.v1=pick[0]||'';u.v2=pick[1]||'';
    const d=dead0();pick.forEach(x=>{if(x!=='chelo'&&!(jb&&x==='joaquin')&&!d.includes(x))d.push(x)});u.dead=d;
@@ -1582,6 +1583,7 @@ async function advance(delta){
     if(a.v==='escape'){u.esc=true;addp(cul,5,'asesino: escapaste de la hacienda')}
     else if(alive().includes(a.v)){const d=dead0();d.push(a.v);u.dead=d;u.v3=a.v;const bd=bonded(cul,a.v);addp(cul,bd?-1:1,'asesino: tercera víctima '+vn(a.v)+(bd?' · era alguien cercano a ti':''));addp(a.v,-12,'te asesinaron en la segunda ronda')}
    }
+   if(!(a&&a.e===bi&&(a.v==='escape'||alive().includes(a.v))))addp(cul,-2,'asesino: no alcanzaste a elegir en el último apagón');
    alive().filter(x=>x!==cul).concat(S().hid?[S().hid]:[]).forEach(x=>addp(x,3,'sobreviviste a la segunda ronda de asesinatos'));
   }
   if(ptsTouched)u.pts=pts;

@@ -679,6 +679,7 @@ function recapItems(c){
  const me=c.me,F=x=>x==='chelo'?'Chelo':N(x).split(' ')[0],sg=d=>(d>0?'+':d<0?'−':'±')+Math.abs(d)+(Math.abs(d)===1?' punto':' puntos');
  const L=(c.log||[]).filter(x=>x.c===me),by=w=>L.filter(x=>x.w.indexOf(w)===0),it=[],Q=a=>a.length?a.join(', '):'nadie';
  const acc=ACC.includes(CUL(c.st));
+ by('sondeo').forEach(e=>it.push({l:'antes de la fiesta',t:e.w.replace('sondeo: ',''),x:sg(e.d)}));
  by('decisión previa').forEach(e=>it.push({l:'antes de la fiesta',t:'Decidiste: '+e.w.replace('decisión previa: ','').toLowerCase(),x:sg(e.d)}));
  if(c.g1){const p=(c.mis||{})[me]||0,w=g1w(me,c.mis,c.wn),pr=[];if(p)pr.push('Perdiste '+p+(p===1?' ronda (':' rondas (')+'−'+3*p+')');if(w)pr.push('Ganaste '+w+(w===1?' ronda (+':' rondas (+')+w+')');it.push({l:'la maleta navideña',t:pr.join(' · ')||'Sin rondas marcadas',x:'Total: '+sg(w-3*p)})}
  const k=by('karaoke')[0];
@@ -1396,7 +1397,7 @@ joaquin:{ch:'Obvio Chelo, ya estoy preparando lo mejor de mis vinos para la fami
  {d:11,k:'s1',x:'Aurelio te manda decir que traigas tu mejor vino: hay cuentas que arreglar entre ustedes.',f:'Aurelio',m:'Trae tu mejor vino. Hay cuentas que arreglar entre nosotros.'},
  {d:14,k:'d1',x:'Alguien de los que te prestaron dinero te escribe: «Falta poco».',f:'Prestamista',m:'Falta poco.',o:[['Pedirle una semana',1,'Dame una semana más, de verdad, y te respondo como se debe.'],['Ignorarlo',0,''],['Pagar un abono con dinero de la vinícola',-1,'Te mando un abono hoy mismo. Quedamos en paz, ¿no?']]},
  {d:17,k:'p',x:'En la vinícola te enteras de que Ernesto fue a ver a Aurelio sin avisar esta semana.'},
- {d:20,k:'d2',x:'Ernesto te invita a comer. Quiere platicar contigo de la hacienda.',f:'Ernesto',m:'¿Comemos esta semana? Quiero platicar contigo de la hacienda y saber cómo andas con Aurelio.',o:[['Aceptar y hablar solo de vino',1,'Con gusto, Ernesto. Llevo una botella buena y platicamos de vino.'],['Cancelar',0,'Ando hasta el cuello de trabajo, mejor otro día, Ernesto.'],['Aceptar y hablarle de los libros de la vinícola',-1,'Va. Y de paso te cuento cómo van los libros de la vinícola.']]},
+ {d:20,k:'d2',x:'Ernesto te invita a comer. Quiere platicar contigo de la hacienda.',f:'Ernesto',m:'¿Comemos esta semana? Quiero platicar contigo de la hacienda y saber cómo andas con Aurelio.',o:[['Aceptar y hablar solo de vino',1,'Con gusto, Ernesto. Llevo una botella buena y platicamos de vino.'],['Cancelar',0,'Ando hasta el cuello de trabajo, mejor otro día, Ernesto.'],['Aceptar y hablar de tu relación con Aurelio',-1,'Va. Y de paso te cuento cómo estoy con Aurelio.']]},
  {d:23,k:'s2',x:'Eliges el vino que llevarás. Mañana verás a Aurelio y ensayas qué decirle para que no se te note el temblor.'}]},
 ernesto:{ch:'Pues ya que. No te creas Chelo, ahí nos vemos, hay mucho que platicar.',al:[
  {d:11,k:'s1',x:'Revisas los papeles de la hacienda por enésima vez. Entre ellos está el que Aurelio te hizo firmar sobre Elena.'},
@@ -1419,8 +1420,8 @@ const M22=[
  {to:'renata',w:'mauricio',o:{0:'Le habías escrito a Mauricio para verlo a solas antes de la cena, y aceptó. Llegó puntual y muy amable, pero cada vez que sacabas el tema de Elena cambiaba de conversación. Te quedaste con la grabadora en la bolsa y más dudas que antes.'}},
  {to:'pilar',w:'pilar',o:{0:'Renata te hizo preguntas sobre la hacienda y sobre Aurelio. Contestaste a medias: no querías que se notara que aún hay cosas que él no te ha dicho.'}},
  {to:'renata',w:'pilar',o:{0:'Le habías escrito a Pilar para entrevistarla, y quedaron en hablar en la hacienda. Pilar contestó con cuidado, como quien elige cada palabra. Te quedas pensando por qué Aurelio la trata distinto que a los demás.'}},
- {to:'joaquin',w:'joaquin',o:{0:'Ernesto te invitó a comer y aceptaste. Hablaron de vino y de la cosecha, aunque él insistió en saber cómo andas con Aurelio. Esquivaste las preguntas y pagaste tú.',2:'Ernesto te invitó a comer y aceptaste. Le hablaste de los libros de la vinícola y se quedó callado, calculando algo. Cambió de tema y terminó la comida rápido.'}},
- {to:'ernesto',w:'joaquin',o:{0:'Le habías escrito a Joaquín para sondearlo y aceptó. Te habló de vino casi una hora y esquivó cada pregunta sobre Aurelio. Te quedaste sin saber en qué pasos anda.',2:'Le habías escrito a Joaquín para sondearlo y aceptó. Sin que preguntaras, te habló de los libros de la vinícola. Alguien con esa urgencia podría ser un buen socio para quedarte con la hacienda.'}}
+ {to:'joaquin',w:'joaquin',o:{0:'Ernesto te invitó a comer y aceptaste. Hablaron de vino y de la cosecha, aunque él insistió en saber cómo andas con Aurelio. Esquivaste las preguntas y pagaste tú.',2:'Ernesto te invitó a comer y aceptaste. Le hablaste de lo mal que están las cosas entre Aurelio y tú. Ernesto escuchó con mucho interés y casi no habló.'}},
+ {to:'ernesto',w:'joaquin',o:{0:'Le habías escrito a Joaquín para sondearlo y aceptó. Te habló de vino casi una hora y esquivó cada pregunta sobre Aurelio. Te quedaste sin saber en qué pasos anda.',2:'Le habías escrito a Joaquín para sondearlo y aceptó. Te habló de lo mal que están las cosas entre Aurelio y él. Alguien así podría ser un buen socio para quedarte con la hacienda.'}}
 ];
 const preY=()=>new Date(PN()).getFullYear();
 const dAt=(d,hh,mm,ss)=>new Date(preY(),11,d,hh===undefined?12:hh,mm||0,ss||0).getTime();
@@ -1617,10 +1618,12 @@ function rPre(){
  drawOb(c);dirBar();
 }
 const shuf=a=>a.slice().sort(()=>Math.random()-.5);
+/* sondeos: si el otro suelta la sopa (opción −1), quien lo sondeaba gana 1 punto */
+const SONDEO=[{f:'ernesto',t:'joaquin',k:'d2',o:2,w:'Joaquín te habló de su relación con Aurelio'},{f:'mauricio',t:'ernesto',k:'d2',o:2,w:'Ernesto te confirmó que sí sacará el tema de la hacienda'}];
 async function prePtsApply(s){
  let rs;try{rs=await listDocs('pre')}catch(e){return{pre:true}}
  const pts=Object.assign({},s.pts||{}),log=(s.log||[]).slice();
- rs.forEach(r=>{const ch=G.uidChar[r.id];if(!ch||!PRE[ch])return;const a=(r.d&&r.d.a)||{};PRE[ch].al.forEach(al=>{if(!al.o)return;const x=a[al.k];if(!x||x.o===undefined)return;const o=al.o[x.o];if(!o)return;pts[ch]=(pts[ch]||0)+o[1];log.push({c:ch,d:o[1],w:'decisión previa: '+o[0]})})});
+ rs.forEach(r=>{const ch=G.uidChar[r.id];if(!ch||!PRE[ch])return;const a=(r.d&&r.d.a)||{};PRE[ch].al.forEach(al=>{if(!al.o)return;const x=a[al.k];if(!x||x.o===undefined)return;const o=al.o[x.o];if(!o)return;pts[ch]=(pts[ch]||0)+o[1];log.push({c:ch,d:o[1],w:'decisión previa: '+o[0]});SONDEO.forEach(q=>{if(q.t===ch&&q.k===al.k&&q.o===x.o&&CHIDS.includes(q.f)){pts[q.f]=(pts[q.f]||0)+1;log.push({c:q.f,d:1,w:'sondeo: '+q.w})}})})});
  return{pre:true,pts,log};
 }
 async function advance(delta){

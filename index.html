@@ -616,7 +616,7 @@ const bonded=(k,v)=>(LIKE[k]||[]).includes(v);
 const SOLO={tomas:{al2:'Fumas en el patio mirando la nieve y calculas, sin darte cuenta, cuántos pasos hay hasta el portón.',al3:'Recorres el patio como si conocieras cada salida de la hacienda; te detienes cada vez que se oye un ruido.'},valentina:{al2:'Escribes en el celular, escondida en la terraza, borrando y reescribiendo el mensaje con el que le vas a pedir a tu abuelo su bendición.',al3:'Te enrollas en una cobija en la terraza y finges que no te importa nada, aunque te tiemblan las manos.'}};
 /* si Valentina o Tomás van en el top 3 de puntos, el grupo los deja separados: así el asesino puede encontrarlos solos */
 const sepVT=pts=>['valentina','tomas'].some(x=>CHIDS.filter(y=>((pts||{})[y]||0)>((pts||{})[x]||0)).length<3);
-const coar=(c,n)=>{const k='al'+n,kil=c.st?CUL(c.st):'';if(c.me==='ernesto'&&n===2&&c.hdd==='help')return 'Estás en el cuarto de seguridad checando las cámaras. Notas que alguien las apagó.';if(c.me==='joaquin'&&n===2&&c.jbt==='bottle')return 'Fuiste a buscar un mejor trago.';if(c.me==='joaquin'&&n===2&&c.jb&&!c.jbt&&!c.cul)return 'Te quedas en el comedor, evitando las miradas, y le cuentas un chiste malo a un cuadro porque nadie más te hace caso.';if((c.me==='tomas'||c.me==='valentina')&&(kil==='tomas'||kil==='valentina'||sepVT(c.pts)))return SOLO[c.me][k];return (CHX[c.me]||{})[k]};
+const coar=(c,n)=>{const k='al'+n,kil=c.st?CUL(c.st):'';if(c.me==='ernesto'&&n===2&&c.hdd==='help')return 'Estás en el cuarto de seguridad checando las cámaras. Notas que alguien las apagó.';if(c.me==='joaquin'&&n===2&&c.jbt==='bottle')return 'Fuiste a buscar un mejor trago.';if(c.me==='joaquin'&&n===2&&c.jb&&!c.jbt&&!c.cul)return 'Estás en el comedor llamando a tu seguridad privada. Crees que la gente a la que le debes dinero pudo matar a Aurelio, y que tú podrías ser el siguiente.';if((c.me==='tomas'||c.me==='valentina')&&(kil==='tomas'||kil==='valentina'||sepVT(c.pts)))return SOLO[c.me][k];return (CHX[c.me]||{})[k]};
 /* dónde halla el cuerpo escondido cada quien: justo donde estaba según su coartada */
 const FINDP={pilar:'detrás del piano',joaquin:'tras la cortina del rincón donde contestabas mensajes',mauricio:'en un cuarto del pasillo por el que caminabas, con la puerta entreabierta',renata:'detrás de la cortina, a un paso de las fotos de tu madre',ernesto:'detrás del bar, junto a tu whisky',sofia:'tras la cortina de la ventana donde mirabas la nevada',valentina:'detrás de las macetas de la terraza',tomas:'junto a la leña, en un rincón de la terraza'};
 /* lo que cuentas en voz alta en el debate de coartadas: en primera persona y sin delatar tu secreto */
@@ -627,7 +627,7 @@ const PUBK={pilar:'Estaba en el piano, ensayando el vals que me pidió Aurelio.'
 const pubAl=c=>{
  if(c.cul)return PUBK[c.me]||'Estaba en '+LOCof(c.me)+', sin ver a nadie.';
  if(c.me==='joaquin'&&c.jbt==='bottle')return 'Fui a buscar un mejor trago.';
- if(c.me==='joaquin'&&c.jb&&!c.jbt)return 'Estaba en el comedor, contándole un chiste malo a un cuadro.';
+ if(c.me==='joaquin'&&c.jb&&!c.jbt)return 'Estaba en el comedor, llamando a mi seguridad privada.';
  if(c.me==='ernesto'&&c.hdd==='help')return 'Estaba en el cuarto de seguridad, checando las cámaras. Noté que alguien las apagó.';
  const kil=c.st?CUL(c.st):'';
  if((c.me==='tomas'||c.me==='valentina')&&(kil==='tomas'||kil==='valentina'||sepVT(c.pts)))return PUB2S[c.me];

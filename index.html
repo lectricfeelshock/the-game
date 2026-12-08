@@ -37,6 +37,7 @@ input{width:100%;background:none;border:0;border-bottom:3px solid var(--fg);padd
 input::placeholder{color:var(--fg);opacity:.35}
 input:focus{outline:none}
 .err{min-height:20px;margin-top:10px;font-size:14px;font-weight:700}
+.opt.oksm{width:fit-content;margin:14px auto 0;padding:7px 22px;font-size:14px;border-width:2px}
 .opt{display:block;width:100%;text-align:center;background:none;color:var(--fg);border:3px solid var(--fg);font:700 20px "DM Sans",sans-serif;padding:14px 20px;margin-bottom:12px;cursor:pointer;border-radius:34px 14px 30px 16px;transition:transform .15s,background .2s}
 .opt:nth-child(even){border-radius:16px 32px 14px 30px}
 .opt.on{background:var(--fg);color:var(--bg);transform:rotate(-1deg)}
@@ -731,15 +732,15 @@ function lobbyDet(c){
 }
 const scoreCards=c=>{const p=c.pts||{};return CHIDS.map(x=>[x,p[x]||0]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([x,v],i)=>({l:(i+1)+'° lugar',t:N(x),x:v+' puntos'+(c.nm&&c.nm(x)?' · '+c.nm(x):'')}))};
 const EV=[
-{k:'camino',tm:'7:30 pm',ti:'Vas en camino',th:4,ar:16,f:c=>({title:'vas en camino',body:['La hacienda ya te espera. Don Aurelio abrió el portón.'],cards:[{l:'esta noche eres',t:CH[c.me].n,x:CH[c.me].r+'.'}]})},
-{k:'lobby',tm:'8:00 pm',ti:'Bienvenida y fichas',th:0,ar:0,f:c=>({title:'Nochebuena en Hacienda Escarcha',body:['Parras, Coahuila. 24 de diciembre. Don Aurelio Montalvo reunió a su familia y a su gente de confianza para una noche que nadie va a olvidar.','Afuera nieva sobre los viñedos y las velas tiemblan con cada corriente de aire. Chelo reparte copas; todos sonríen, pero nadie se mira de frente.'],cards:[{l:'tu personaje',t:CH[c.me].n,x:CH[c.me].r+'.'}],ui:lobbyDet(c)})},
-{k:'g1',tm:'8:30 pm',ti:'Juego 1: la maleta navideña (memoria)',th:1,ar:2,f:c=>({title:'juego 1 · la maleta navideña',body:['Don Aurelio, copa en mano: «Aquí no hay invitados, todos son familia. ¡A jugar!»'],cards:[{l:'reglas',t:'Por turnos: «en mi maleta navideña llevo…»',x:'Repitan todo lo anterior y agreguen un objeto. Son tres vueltas.'}]})},
+{k:'camino',tm:'8:00 pm',ti:'Vas en camino',th:4,ar:16,f:c=>({title:'vas en camino',body:['La hacienda ya te espera. Don Aurelio abrió el portón.'],cards:[{l:'esta noche eres',t:CH[c.me].n,x:CH[c.me].r+'.'}]})},
+{k:'lobby',tm:'8:15 pm',ti:'Bienvenida y fichas',th:0,ar:0,f:c=>({title:'Nochebuena en Hacienda Escarcha',body:['Parras, Coahuila. 24 de diciembre. Don Aurelio Montalvo reunió a su familia y a su gente de confianza para una noche que nadie va a olvidar.','Afuera nieva sobre los viñedos y las velas tiemblan con cada corriente de aire. Chelo reparte copas; todos sonríen, pero nadie se mira de frente.'],cards:[{l:'tu personaje',t:CH[c.me].n,x:CH[c.me].r+'.'}],ui:lobbyDet(c)})},
+{k:'g1',tm:'8:40 pm',ti:'Juego 1: la maleta navideña (memoria)',th:1,ar:2,f:c=>({title:'juego 1 · la maleta navideña',body:['Don Aurelio, copa en mano: «Aquí no hay invitados, todos son familia. ¡A jugar!»'],cards:[{l:'reglas',t:'Por turnos: «en mi maleta navideña llevo…»',x:'Repitan todo lo anterior y agreguen un objeto. Son tres vueltas.'}]})},
 {k:'g1res',tm:'8:50 pm',ti:'Maleta: cuenta los errores de cada quien',th:2,ar:7,f:c=>g1Screen(c)},
 {k:'g2',tm:'9:00 pm',ti:'Juego 2: karaoke de la familia',th:2,ar:8,f:c=>({title:'juego 2 · karaoke de la familia',body:['Pilar se sienta al piano. Cada quien canta una de las canciones que eligió.'],cards:[{l:'tu canción',t:c.song||CH[c.me].song,x:'Un minuto en el escenario. Después todos califican.'}]})},
 {k:'rate',tm:'9:15 pm',ti:'Calificación del karaoke (1 a 5 estrellas)',ty:'rate',th:3,ar:7,f:c=>rateScreen(c)},
 {k:'rateres',tm:'9:20 pm',ti:'Resultado del karaoke',th:1,ar:6,f:c=>({title:'resultado del karaoke',body:['1.º gana 3 puntos, 2.º gana 2, 3.º gana 1. Los demás pierden uno.'],cards:(c.rk||[]).map((x,i)=>({l:(i+1)+'° lugar',t:N(x.c),x:x.avg+' ★ promedio'}))})},
 {k:'g3',tm:'9:25 pm',ti:'Juego 3: trivia',th:3,ar:7,f:c=>({title:'juego 3 · trivia',body:['Cinco preguntas para cada quien, por turnos, con tres opciones. Van de menos a más difíciles, y no sabrás cuánto vale cada una.']})},
-{k:'g3q',tm:'9:30 pm',ti:'Trivia (el director avanza pregunta por pregunta)',ty:'trivia',th:2,ar:21,f:c=>triviaScreen(c)},
+{k:'g3q',tm:'9:30 pm',ti:'Trivia (avanza sola cuando contesta quien tiene la pregunta)',ty:'trivia',th:2,ar:21,f:c=>triviaScreen(c)},
 {k:'g3res',tm:'10:00 pm',ti:'Resultados de la trivia',th:5,ar:11,f:c=>({title:'resultados de la trivia',body:['Así van los puntos.'],cards:scoreCards(c)})},
 {k:'retire',tm:'10:05 pm',ti:'Don Aurelio se retira',th:5,ar:18,f:c=>({title:'Don Aurelio se retira',body:['«Ya me cansé, mis queridos. Sigan sin mí.»','«Voy a descansar un rato en mi estudio. Pero en la cena tengo algo que decirle a cada uno de ustedes.»','Chelo lo acompaña al estudio y cierra la puerta tras de sí.']})},
 {k:'coar0',tm:'10:06 pm',ti:'Tú sigues con lo tuyo (coartada)',th:1,ar:13,f:c=>({title:c.cul?'':'Mientras tanto, tú...',cards:c.cul?[{l:'hora de actuar',t:'eres el asesino',x:(c.me==='valentina'?ST[c.st].truth.split(' Discutieron')[0]+' Es tu momento: vas a hablar seriamente con él, a solas. Ve al estudio.':ST[c.st].truth+' Aurelio se retiró al estudio: es tu momento para estar a solas con él. Ve ahora.'),tone:'k'}]:[{l:'tu coartada',t:CH[c.me].al}]})},
@@ -816,6 +817,15 @@ const EV=[
 {k:'final',tm:'12:35 am',ti:'Puntajes finales',th:1,ar:0,cue:'Fin de la noche.',f:c=>{const me=c.me&&c.me!=='tv'&&CH[c.me];if(me&&RCP)return Object.assign(recapScreen(c),{ui:rcpBtn(false)});return{title:'¡feliz navidad!',body:['La noche termina. Estos son los puntos de la familia.'],cards:scoreCards(c),ui:me?rcpBtn(true):null}}},
 {k:'recap',tm:'12:45 am',ti:'Recap: tus puntos y en qué te equivocaste',th:2,ar:11,cue:'Tu recap.',f:c=>recapScreen(c)}
 ];
+/* reglas de avance: fr = libre (sin enterado, el director avanza cuando quiere) · au = avanza sola a los N segundos
+   at = avanza sola al cumplirse algo (tv: contestó la pregunta, chk: alguien revisó o todos dijeron que no, coin: tiempo o todos acabaron, k2: el asesino decidió)
+   dm = solo esperan a quienes tienen una decisión (sin botón enterado para los demás) · sin marca = botón enterado para todos */
+{const R={camino:{fr:1},lobby:{fr:1},g1:{fr:1},g1res:{fr:1},g2:{fr:1},rateres:{fr:1},g3:{fr:1},g3q:{at:'tv'},g3res:{fr:1},retire:{fr:1},
+ black:{fr:1,au:20},noise:{fr:1,au:10},light:{fr:1,au:10},check:{fr:1,at:'chk'},found:{fr:1,au:10},nobody:{fr:1,au:10},g4:{fr:1,au:10},g4q:{fr:1,at:'coin'},g4res:{fr:1,au:10},late:{fr:1,au:10},scene:{fr:1,au:10},
+ turns1:{fr:1},svres:{fr:1,au:10},v2turn:{fr:1},v2res:{fr:1,au:10},police:{fr:1,au:10},cena:{fr:1,au:10},disp1:{dm:1},kill1:{dm:1},
+ turns2:{fr:1},v3turn:{fr:1},v3res:{fr:1,au:10},black2:{fr:1,at:'k2'},light2:{fr:1,au:10},body3:{fr:1,au:10},
+ v4turn:{fr:1},v4res:{fr:1},detain:{fr:1},ending:{fr:1},reveal:{fr:1},final:{fr:1},recap:{fr:1}};
+ EV.forEach(e=>Object.assign(e,R[e.k]||{}))}
 const EVI=k=>EV.findIndex(e=>e.k===k);
 const vis=(i,br)=>!EV[i].cond||EV[i].cond(br);
 function nextIdx(i,d,br){let n=i+d;while(n>=0&&n<EV.length&&!vis(n,br))n+=d;return n}
@@ -1391,9 +1401,9 @@ function showEvent(ev,c){
  if(gh)cards.push({l:'fantasma',t:'ya no votas, pero sigues en la historia'});
  cards.forEach(x=>kids.push(cardEl(x)));
  if(o.ui&&!(gh&&o.ui.classList&&o.ui.classList.contains('argw')))kids.push(o.ui);
- if(c.live&&c.me!=='tv'&&G.state&&G.state.i>=0&&!((o.ui||ev.ty==='coin')&&DECTY.includes(ev.ty))){
+ if(c.live&&c.me!=='tv'&&G.state&&G.state.i>=0&&!ev.fr&&!ev.dm&&!ev.at&&!((o.ui||ev.ty==='coin')&&DECTY.includes(ev.ty))){
   const my=G.acts[uid]||{},sub=subOf(G.state,ev),mineAny=Object.keys(my).some(k=>k!=='ok'&&k!=='tv'&&my[k]&&my[k].e===c.i),okd=my.ok&&my.ok.e===c.i&&my.ok.v===sub;
-  if(!mineAny)kids.push(h('button',{class:'opt',style:'margin-top:14px'+(okd?';opacity:.7':''),disabled:okd?'disabled':null,onclick:()=>c.act('ok',sub)},okd?'✓ enterado':'enterado'));
+  if(!mineAny)kids.push(h('button',{class:'opt oksm',style:'margin-top:14px'+(okd?';opacity:.7':''),disabled:okd?'disabled':null,onclick:()=>c.act('ok',sub)},okd?'✓ enterado':'enterado'));
  }
  frameX(ev.th,artEl(ev.ar),...kids);
 }
@@ -1445,7 +1455,7 @@ function coinOpen(c){
  const finish=()=>{if(CN.end)return;CN.end=true;
   set.c.forEach((p,i)=>{if(!CN.found.includes(i))mk(i,true)});
   const all=CN.found.length===set.c.length;
-  const bn=h('div',{class:'cv-end',onclick:()=>bn.classList.toggle('lo')},h('h3',null,all?'¡las encontraste todas!':'¡se acabó el tiempo!'),h('p',null,'Encontraste '+CN.found.length+' de '+set.c.length+'. Los círculos blancos eran las que faltaron.'),h('small',null,'espera el siguiente juego · toca para ocultar'));
+  const bn=h('div',{class:'cv-end',onclick:()=>bn.classList.toggle('lo')},h('h3',null,all?'¡las encontraste todas!':'¡se acabó el tiempo!'),h('p',null,all?'Encontraste todas las monedas en '+fmtT(Math.min(CTIME,(Date.now()-CN.ct)/1000))+'.':'Encontraste '+CN.found.length+' de '+set.c.length+'. Los círculos blancos eran las que faltaron.'),h('small',null,all?'espera a los demás jugadores · toca para ocultar':'espera el siguiente juego · toca para ocultar'));
   ov.append(bn);clearInterval(CN.tm);CN.tm=null;if(!all)tEl.textContent='0:00'};
  const doTap=(px,py)=>{if(CN.end||Date.now()<CN.cool)return;const [qx,qy]=q(px,py),R=Math.max(46,28/CN.st.s);
   let hit=-1,bd=1e9;set.c.forEach((p,i)=>{if(CN.found.includes(i))return;const d=Math.hypot(p[0]*CW-qx,p[1]*CHH-qy);if(d<R&&d<bd){bd=d;hit=i}});
@@ -1778,14 +1788,31 @@ const DECTY=['hide','kill','vote','rate','sv','coin','check','trivia'];
 const subOf=(s,ev)=>ev.k==='g3q'?(s.qi||0):ev.turns?(s.ti||0):0;
 function doneFor(ch,s,ev){
  const a=G.acts[G.map[ch]]||{},sub=subOf(s,ev);
+ if(ev.k==='disp1'&&ch==='pilar'){const p=a.pc;if(p&&p.e===s.i&&p.v==='ask')return !!(a.pcs&&a.pcs.e===s.i)}
  if(a.ok&&a.ok.e===s.i&&a.ok.v===sub)return true;
  if(ev.k==='g3q'){const q=(s.qs||[])[s.qi||0];if(q&&q.to===ch&&a.tv&&a.tv[s.qi||0]!==undefined)return true}
  return Object.keys(a).some(k=>k!=='ok'&&k!=='tv'&&a[k]&&a[k].e===s.i);
 }
-function pendNames(){
- const s=G.state;if(!s||s.i<0)return[];const ev=EV[s.i];if(!ev)return[];
- return Object.keys(G.map).filter(ch=>!doneFor(ch,s,ev)).map(ch=>G.names[ch]||N(ch).split(' ')[0]);
+/* quiénes tienen una decisión que tomar en las alertas "dm" */
+function decWho(s,ev){
+ const cul=CUL(+dec(s.s)),dead=s.dead||[],al=ch=>G.map[ch]&&!dead.includes(ch),pts=s.pts||{};
+ if(ev.k==='kill1')return al(cul)?[cul]:[];
+ if(ev.k==='disp1'){const o=[];
+  if(s.jb&&cul!=='joaquin'&&al('joaquin'))o.push('joaquin');
+  if(s.tw&&cul!=='tomas'&&al('tomas'))o.push('tomas');
+  if(s.pc&&!s.ce&&dec(s.w)!=='pilar'&&cul!=='pilar'&&al('pilar')&&(s.pcl||[]).length)o.push('pilar');
+  if(s.eh&&cul!=='ernesto'&&al('ernesto')&&CHIDS.filter(x=>(pts[x]||0)>(pts.ernesto||0)).length<3)o.push('ernesto');
+  return o}
+ return[];
 }
+function pendChars(){
+ const s=G.state;if(!s||s.i<0)return[];const ev=EV[s.i];if(!ev)return[];
+ if(ev.at==='tv'){const q=(s.qs||[])[s.qi||0];return q&&G.map[q.to]&&!doneFor(q.to,s,ev)?[q.to]:[]}
+ if(ev.fr||ev.at)return[];
+ if(ev.dm)return decWho(s,ev).filter(ch=>!doneFor(ch,s,ev));
+ return Object.keys(G.map).filter(ch=>!doneFor(ch,s,ev));
+}
+function pendNames(){return pendChars().map(ch=>G.names[ch]||N(ch).split(' ')[0])}
 let pSig='';
 function dirBar(){
  document.querySelectorAll('.dbar,.dpan,.dbub').forEach(x=>x.remove());
@@ -1793,7 +1820,7 @@ function dirBar(){
  const s=G.state,ev=EV[s.i];
  const ti=ev?ev.ti+(ev.k==='g3q'?' · pregunta '+((s.qi||0)+1)+'/'+(s.qs||[]).length:ev.turns?' · turno '+((s.ti||0)+1)+'/'+(s.to||[]).length:''):'antes de la fiesta · ▸ abre la fiesta';
  const pn=ev?pendNames():[];
- const bar=h('div',{class:'dbar'},TST.on?h('button',{class:'dx',onclick:exitTest},'✕'):null,h('button',{onclick:()=>advX(-1)},'◂'),h('div',null,h('b',null,'director'+(ev?' · '+(s.i+1)+'/'+EV.length:'')),h('br'),ti,pn.length?h('div',{class:'dcue'},'esperando a: '+pn.join(', ')):(ev?h('div',{class:'dcue'},'todos listos ✓'):null),ev&&ev.cue?h('div',{class:'dcue'},ev.cue):null),h('button',{onclick:()=>{showPts=!showPts;dirBar()}},'★'),h('button',{style:pn.length?'opacity:.55':'',onclick:()=>{if(pn.length&&!confirm('Aún falta: '+pn.join(', ')+'. ¿Avanzar de todos modos?'))return;advX(1)}},'▸'));
+ const bar=h('div',{class:'dbar'},TST.on?h('button',{class:'dx',onclick:exitTest},'✕'):null,h('button',{onclick:()=>advX(-1)},'◂'),h('div',null,h('b',null,'director'+(ev?' · '+(s.i+1)+'/'+EV.length:'')),h('br'),ti,pn.length?h('div',{class:'dcue'},'esperando a: '+pn.join(', ')):(ev?h('div',{class:'dcue'},'todos listos ✓'):null),ev&&ev.au?h('div',{class:'dcue'},'avanza sola a los '+ev.au+' s (tú puedes antes)'):null,ev&&ev.at?h('div',{class:'dcue'},{tv:'avanza sola al contestar',chk:'avanza sola al decidir',coin:'avanza sola al acabar el tiempo',k2:'avanza sola cuando el asesino decide'}[ev.at]):null,ev&&ev.cue?h('div',{class:'dcue'},ev.cue):null),h('button',{onclick:()=>{showPts=!showPts;dirBar()}},'★'),h('button',{style:pn.length?'opacity:.55':'',onclick:()=>{if(pn.length&&!confirm('Aún falta: '+pn.join(', ')+'. ¿Avanzar de todos modos?'))return;advX(1)}},'▸'));
  const bub=h('button',{class:'dbub'+(dirOpen?' on':''),onclick:()=>{dirOpen=!dirOpen;if(!dirOpen)showPts=false;dirBar()}},dirOpen?'×':'◐');
  const out=dirOpen?[bar]:[];
  if(dirOpen&&showPts){
@@ -1834,12 +1861,12 @@ async function advance(delta){
  if(cur.k==='g3q'){
   const qi=s.qi||0,tot=(s.qs||[]).length;
   if(delta>0&&qi<tot-1){await put({qi:qi+1});await refreshG();return render()}
-  if(delta<0&&qi>0){await put({qi:qi-1});await refreshG();return render()}
+  if(delta<0&&qi>0){await put({qi:qi-1,ts:-1});await refreshG();return render()}
  }
  if(cur.turns){
   const ti=s.ti||0,tot=(s.to||[]).length;
   if(delta>0&&ti<tot-1){await put({ti:ti+1});await refreshG();return render()}
-  if(delta<0&&ti>0){await put({ti:ti-1});await refreshG();return render()}
+  if(delta<0&&ti>0){await put({ti:ti-1,ts:-1});await refreshG();return render()}
  }
  const logB=(s.log||[]).slice();let logT=false;const lg=(c,d,w)=>{logB.push({c,d,w});logT=true};
  if(delta>0){
@@ -1959,7 +1986,7 @@ async function advance(delta){
   if(ptsTouched)u.pts=pts;
   if(logT)u.log=logB;
  }
- if(!await put(Object.assign(u,{i:n})))return;
+ if(!await put(Object.assign(u,{i:n,ts:delta<0?-1:Date.now()})))return;
  await refreshG();render();
 }
 async function clearGame(){
@@ -1989,10 +2016,36 @@ let gTimer=null,gSig='',holdKey='',holdT=0;
 function gameLoop(){if(gTimer)return;gTimer=setInterval(gameTick,2500)}
 async function autoStart(){
  if(!db||TST.on||TST.live||pv)return;
- const s=G.state;if(!s||s.i>=1)return;
- const n=new Date(),y=n.getFullYear(),t0=new Date(y,11,24,19,30),t1=new Date(y,11,24,20,0);
- const tg=n>=t1?1:(n>=t0?0:-1);
- if(tg>s.i){try{await db.doc('game/state').set(Object.assign({},s,{i:tg,v:(s.v||0)+1}));await refreshG(true)}catch(e){}}
+ const s=G.state;if(!s||s.i>=2)return;
+ const n=new Date(),y=n.getFullYear(),T=[[20,0],[20,15],[20,40]].map(x=>new Date(y,11,24,x[0],x[1]));
+ let tg=-1;T.forEach((t,i)=>{if(n>=t)tg=i});
+ if(tg>s.i){try{await db.doc('game/state').set(Object.assign({},s,{i:tg,ts:Date.now(),v:(s.v||0)+1}));await refreshG(true)}catch(e){}}
+}
+/* el director avanza solo en las alertas marcadas (solo corre en el teléfono del admin) */
+let adBusy=false,adKey='',adT=0,adSeen={};
+async function autoDir(){
+ if(!isAdmin||adBusy||pv)return;
+ adBusy=true;
+ try{for(let n=0;n<80;n++){
+  const s=G.state;if(!s||s.i<0)break;const ev=EV[s.i];if(!ev||(!ev.au&&!ev.at))break;
+  const key=s.i+':'+(s.qi||0);if(key!==adKey){adKey=key;adT=Date.now();adSeen={}}
+  const t0=s.ts>0?s.ts:(s.ts<0?0:adT);if(!t0)break;
+  const el=(Date.now()-t0)/1000,seen=(tag,ms)=>{if(!adSeen[tag])adSeen[tag]=Date.now();return Date.now()-adSeen[tag]>=ms};
+  let go=false;
+  if(ev.au)go=el>=ev.au;
+  else if(ev.at==='tv'){const q=(s.qs||[])[s.qi||0];
+   if(q&&doneFor(q.to,s,ev))go=seen('tv',TST.on&&q.to!==TST.view?0:1500)}
+  else if(ev.at==='chk'){go=!!chkState().res&&seen('chk',TST.on?0:1500)}
+  else if(ev.at==='coin'){const set=COINS[(s.cim||0)%COINS.length],tot=set.c.length,ids=Object.keys(G.map);
+   const all=ids.length>0&&ids.every(ch=>{const a=G.acts[G.map[ch]]&&G.acts[G.map[ch]].co;return a&&a.e===s.i&&a.v&&a.v.n>=tot});
+   go=(s.ct&&(Date.now()-s.ct)/1000>=CTIME+3)||(all&&seen('coin',2500))}
+  else if(ev.at==='k2'){const cu=G.map[CUL(+dec(s.s))],a=cu&&G.acts[cu]||{};
+   go=!!((a.k2&&a.k2.e===s.i)||(a.done&&a.done.e===s.i))&&seen('k2',1500);if(!go&&el>60)go=true}
+  if(!go)break;
+  await refreshG(true);if(!G.state||G.state.i!==s.i||(G.state.qi||0)!==(s.qi||0))break;
+  await advX(1);adKey='';
+ }}catch(e){}
+ adBusy=false;
 }
 async function gameTick(){
  if(db)await autoStart();
@@ -2004,6 +2057,7 @@ async function gameTick(){
  const sig=JSON.stringify([has,G.state&&G.state.v,G.state&&G.state.i,ev&&ev.ty==='check'?chkState():'']);
  if(sig!==gSig){gSig=sig;if(has||had)render()}
  if(isAdmin&&has){const ps=JSON.stringify(pendNames());if(ps!==pSig){pSig=ps;dirBar()}}
+ if(isAdmin&&has)await autoDir();
  if(isAdmin&&has&&ev&&ev.ty==='check'){
   const k=chkState();
   if(k.res||!k.cur){holdKey=''}
@@ -2142,7 +2196,7 @@ async function botNow(){
  await refreshG(true);const s=G.state;if(!s||s.i<0)return;const ev=EV[s.i]||{};
  await botFill(s,ev);
  if(ev.ty==='check'){let k=chkState(),n=0;while(k.cur&&k.cur!==TST.view&&n++<10){await tAct(G.map[k.cur],'chk',Math.random()<.3?'y':'n',s.i);k=chkState()}}
- for(const ch of Object.keys(G.map)){if(ch===TST.view)continue;if(!doneFor(ch,s,ev))await tAct(G.map[ch],'ok',subOf(s,ev),s.i)}
+ for(const ch of pendChars()){if(ch===TST.view)continue;await tAct(G.map[ch],'ok',subOf(s,ev),s.i)}
  await tFlush();
 }
 async function advX(d){

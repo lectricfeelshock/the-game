@@ -617,7 +617,7 @@ const bonded=(k,v)=>(LIKE[k]||[]).includes(v);
 const SOLO={tomas:{al2:'Fumas en el patio mirando la nieve y calculas, sin darte cuenta, cuántos pasos hay hasta el portón.',al3:'Recorres el patio como si conocieras cada salida de la hacienda; te detienes cada vez que se oye un ruido.'},valentina:{al2:'Escribes en el celular, escondida en la terraza, borrando y reescribiendo el mensaje con el que le vas a pedir a tu abuelo su bendición.',al3:'Te enrollas en una cobija en la terraza y finges que no te importa nada, aunque te tiemblan las manos.'}};
 /* si Valentina o Tomás van en el top 3 de puntos, el grupo los deja separados: así el asesino puede encontrarlos solos */
 const sepVT=pts=>['valentina','tomas'].some(x=>CHIDS.filter(y=>((pts||{})[y]||0)>((pts||{})[x]||0)).length<3);
-const coar=(c,n)=>{const k='al'+n,kil=c.st?CUL(c.st):'';if(c.me==='ernesto'&&n===2&&c.hdd==='help')return 'Estás en el cuarto de seguridad checando las cámaras. Notas que alguien las apagó.';if(c.me==='joaquin'&&n===2&&c.jbt==='bottle')return 'Fuiste a buscar un mejor trago.';if(c.me==='joaquin'&&n===2&&c.jb&&!c.jbt&&!c.cul)return 'Estás en el comedor llamando a tu seguridad privada. Crees que la gente a la que le debes dinero pudo matar a Aurelio, y que tú podrías ser el siguiente.';if((c.me==='tomas'||c.me==='valentina')&&(kil==='tomas'||kil==='valentina'||sepVT(c.pts)))return SOLO[c.me][k];return (CHX[c.me]||{})[k]};
+const coar=(c,n)=>{const k='al'+n,kil=c.st?CUL(c.st):'';if(c.me==='pilar'&&n===2&&c.pck)return 'Fuiste a hablar con Chelo para averiguar si ella logró ver algo.';if(c.me==='ernesto'&&n===2&&c.hdd==='help')return 'Estás en el cuarto de seguridad checando las cámaras. Notas que alguien las apagó.';if(c.me==='joaquin'&&n===2&&c.jbt==='bottle')return 'Fuiste a buscar un mejor trago.';if(c.me==='joaquin'&&n===2&&c.jb&&!c.jbt&&!c.cul)return 'Estás en el comedor llamando a tu seguridad privada. Crees que la gente a la que le debes dinero pudo matar a Aurelio, y que tú podrías ser el siguiente.';if((c.me==='tomas'||c.me==='valentina')&&(kil==='tomas'||kil==='valentina'||sepVT(c.pts)))return SOLO[c.me][k];return (CHX[c.me]||{})[k]};
 /* dónde halla el cuerpo escondido cada quien: justo donde estaba según su coartada */
 const FINDP={pilar:'detrás del piano',joaquin:'tras la cortina del rincón donde contestabas mensajes',mauricio:'en un cuarto del pasillo por el que caminabas, con la puerta entreabierta',renata:'detrás de la cortina, a un paso de las fotos de tu madre',ernesto:'detrás del bar, junto a tu whisky',sofia:'tras la cortina de la ventana donde mirabas la nevada',valentina:'detrás de las macetas de la terraza',tomas:'junto a la leña, en un rincón de la terraza'};
 /* lo que cuentas en voz alta en el debate de coartadas: en primera persona y sin delatar tu secreto */
@@ -627,6 +627,7 @@ const PUB2S={valentina:'Estaba sola en la terraza, escribiendo en el celular.',t
 const PUBK={pilar:'Estaba en el piano, ensayando el vals que me pidió Aurelio.',joaquin:'Estaba en la barra, sirviéndome una copa.',mauricio:'Estaba en una llamada del hospital.',renata:'Estaba en la biblioteca, ordenando mis notas.',ernesto:'Estaba en el despacho, leyendo unos documentos.',sofia:'Estaba en la galería, revisando una pieza.',valentina:'Estaba en la terraza con Tomás, escribiendo en el celular.',tomas:'Estaba en la terraza con Valentina, fumando.'};
 const pubAl=c=>{
  if(c.cul)return PUBK[c.me]||'Estaba en '+LOCof(c.me)+', sin ver a nadie.';
+ if(c.me==='pilar'&&c.pck&&!c.cul)return 'Fui a hablar con Chelo para averiguar si ella logró ver algo.';
  if(c.me==='joaquin'&&c.jbt==='bottle')return 'Fui a buscar un mejor trago.';
  if(c.me==='joaquin'&&c.jb&&!c.jbt)return 'Estaba en el comedor, llamando a mi seguridad privada.';
  if(c.me==='ernesto'&&c.hdd==='help')return 'Estaba en el cuarto de seguridad, checando las cámaras. Noté que alguien las apagó.';
@@ -695,6 +696,7 @@ function recapItems(c){
  const vrnd=(key,nm,n)=>{const vd=c.vd&&c.vd[key];if(!vd)return;const mine=vd[me],rec=Object.keys(vd).filter(x=>vd[x]===me).map(F),pl=by('votación '+n+':')[0];
   it.push({l:nm,t:(mine?'Votaste por '+F(mine):'No votaste')+' · Votaron por ti: '+Q(rec),x:pl?pl.w.replace('votación '+n+': ','')[0].toUpperCase()+pl.w.replace('votación '+n+': ','').slice(1)+' · '+sg(pl.d):(key==='v4res'&&c.det===me?'Fuiste el más votado: te detuvieron.':'')});by('voto '+n+':').forEach(e=>it.push({l:'tu voto',t:e.w.replace(/^voto \d: /,'').replace(/^./,m=>m.toUpperCase()),x:sg(e.d)}))};
  vrnd(rd[0][0],rd[0][1],rd[0][2]);
+ by('chelo:').forEach(e=>it.push({l:'hablar con Chelo',t:e.w.replace('chelo: ','').replace(/^./,m=>m.toUpperCase()),x:sg(e.d)}));
  by('ventana').forEach(e=>it.push({l:'la ventana',t:e.w.replace('ventana: ','').replace(/^./,m=>m.toUpperCase()),x:sg(e.d)}));
  if(c.hdd&&me==='ernesto')it.push({l:'tu decisión',t:c.hdd==='hide'?'Te escondiste: no quisiste ser víctima':'Decidiste ayudar a averiguar qué pasó',x:c.hdd==='hide'?'−5 puntos':'+2 puntos'});
  by('asesino: víctima').forEach(e=>it.push({l:'como asesino',t:e.w.replace('asesino: ','').replace('víctima','Víctima:'),x:sg(e.d)}));
@@ -769,6 +771,12 @@ const EV=[
   if(c.mine){o.body.push(c.mine==='bottle'?'Te escabulles por la botella secreta.':'Mejor mantener la cabeza fría.');if(c.mine!=='bottle')o.cards=[{l:'tu coartada',t:coar(c,2)}];return o}
   o.ui=h('div',{style:'width:100%'},h('button',{class:'opt',onclick:()=>c.act('jb','sober')},'hay que estar sobrios'),h('button',{class:'opt',onclick:()=>c.act('jb','bottle')},'vamos por la botella secreta'));
   return o}
+ if(c.me==='pilar'&&!c.cul&&c.pc&&!c.ce&&c.w!=='pilar'&&!(c.dead||[]).includes('pilar')&&(c.pcl||[]).length){
+  o.cards=[];
+  if(!c.mine){o.body=['Eres muy cercana a Chelo, y ella estuvo cerca del estudio. Quizá vio quién entró.','¿Qué haces?'];o.ui=h('div',{style:'width:100%'},h('button',{class:'opt',onclick:()=>c.act('pc','ask')},'le preguntaré'),h('button',{class:'opt',onclick:()=>c.act('pc','no')},'mmm, no creo que haya visto algo'));return o}
+  if(c.mine==='no'){o.body=['Prefieres no insistir: no crees que Chelo haya visto algo.'];o.cards=[{l:'tu coartada',t:coar(c,2)}];return o}
+  if(!c.mine2){o.body=['Te acercas a Chelo y se van a platicar al estudio. Está nerviosa, pero te dice que tiene tres sospechosos.','¿Quién crees que sea?'];o.ui=h('div',{style:'width:100%'},...c.pcl.map(x=>h('button',{class:'opt',onclick:()=>c.act('pcs',x)},vn(x))));return o}
+  o.body=['Anotas el nombre en tu cabeza. Chelo te pide que no digas nada y regresan con los demás.'];return o}
  if(c.me==='tomas'&&!c.cul&&c.tw&&!(c.dead||[]).includes('tomas')){
   o.body=['Estabas investigando los alrededores de la casa y notaste una ventana a medio abrir. ¿Qué habrá dentro?'];o.cards=[];
   if(c.mine){o.body.push(c.mine==='in'?'Te cuelas por la ventana, con cuidado de no hacer ruido.':'Mejor vuelves con los otros antes de que noten tu ausencia.');if(c.mine==='back')o.cards=[{l:'tu coartada',t:coar(c,2)}];return o}
@@ -1229,6 +1237,7 @@ function argBtn(c,t){
  /* pistas del cuerpo: Mauricio (marcas en el cuello = hombre) y Renata (empuñadura = mujer) */
  const place=cd=>{const k=out.findIndex(o=>o[0]===cd[0]);if(k>=0){out[k]=cd;return}
   for(let q=out.length-1;q>=0;q--)if(out[q][1]!=='h2'){out[q]=cd;return}out.unshift(cd)};
+ if(t>=2&&!c.cul&&c.me==='pilar'&&c.pck&&c.pcsv&&(c.alive||[]).includes(c.pcsv))place([c.pcsv,'h2','Hablé con Chelo para averiguar si logró ver algo. De los tres sospechosos que me dio, yo dudo de '+N(c.pcsv).split(' ')[0]+'.']);
  if(t>=2&&!c.cul&&kil){
   const vivos=x=>(c.alive||[]).includes(x);
   if(c.me==='mauricio'&&MEN.includes(kil)&&(kil!=='joaquin'||c.ce)&&vivos('joaquin'))
@@ -1297,10 +1306,11 @@ function svScreen(c){
  return{title:'¿qué creen que pasó?',body:[ACC.includes(CUL(c.st))?'Voten: ¿asesinato o infarto?':'Voten: ¿homicidio o suicidio?'],ui:box};
 }
 function k1Screen(c){
- if(!c.cul)return{title:'la noche sigue',body:['Alguien se mueve en la oscuridad de la hacienda.']};
+ if(!c.cul)return c.me==='pilar'&&c.pck&&!(c.dead||[]).includes('pilar')?{title:'la noche sigue',body:['Alguien se mueve en la oscuridad de la hacienda.'],cards:[{l:'tu coartada',t:coar(c,2)}]}:{title:'la noche sigue',body:['Alguien se mueve en la oscuridad de la hacienda.']};
  const ko=c.ko||[],DT=['','fácil','media','difícil'],dif=x=>x==='chelo'?1:(CHX[x]?CHX[x].dif:2);
  const why=x=>x==='chelo'?(c.ce?'Tienes que terminar lo que empezaste: Chelo está atada y, si se suelta, podría escapar y delatarte.':'Acompañó a Aurelio hasta el estudio y fue la última que lo vio con vida: pudo haber visto algo.'):x===c.w?'Te vio llegar tarde a la sala y puede decirlo frente a todos.':(THR[x]||'Sospecha más de lo que dice.');
  const cards=ko.map(x=>({l:vn(x)+(x==='chelo'&&c.ce?' · ya decidida':''),t:why(x),tone:'k'}));
+ if(c.pcx)cards.unshift({l:vn('chelo')+' · bloqueada',t:'No la encuentras en ningún lado. Quizá alguien la tiene a salvo, y no sabes si vio quién entró al estudio.',tone:'k'});
  if(c.mine&&c.mine.length===2)return{title:'ya elegiste',body:['Primero: '+vn(c.mine[0])+' (puedes esconderlo).','Después: '+vn(c.mine[1])+'.'],cards};
  const sel=c.ce?['chelo']:[],box=h('div',{style:'width:100%'}),f=foot(true,()=>c.act('kill',sel.slice()),'elegir'),btn=f.querySelector('button'),bs=[];
  const paint=()=>bs.forEach((b,j)=>{const i=sel.indexOf(ko[j]);b.textContent=(i>=0?(i+1)+'º · ':'')+vn(ko[j]);b.classList.toggle('on',i>=0)});
@@ -1746,7 +1756,7 @@ function chkState(){
  return{cur:null,res:'n',by:''};
 }
 function stateCtx(s){
- return{fl:flagsOf(s),ce:!!s.ce,ms:!!s.ms,tw:!!s.tw,twr:s.twr||'',v1:s.v1||'',nq:!!s.nq,v2:s.v2||'',v3:s.v3||'',lis:s.lis||'',fnd:s.fnd||'',esc:!!s.esc,to:s.to||[],ti:s.ti||0,ko:s.ko||[],top3:s.top3||[],det:s.det||'',mis:s.mis||{},ra:s.ra||{},cim:s.cim||0,ct:s.ct||0,cn:s.cn||{},eh:!!s.eh,jb:!!s.jb,jbt:s.jbt||'',jbm:!!s.jbm,hid:s.hid||'',er:s.er||'',log:s.log||[],wn:s.wn||{},g1:!!s.g1,rtd:s.rtd||{},cd:s.cd||{},svd:s.svd||{},vd:s.vd||{},ivs:!!s.ivs,hdd:s.hdd||''};
+ return{fl:flagsOf(s),ce:!!s.ce,pc:!!s.pc,pcl:s.pcl||[],pck:!!s.pck,pcsv:s.pcs||'',pcx:!!s.pcx,ms:!!s.ms,tw:!!s.tw,twr:s.twr||'',v1:s.v1||'',nq:!!s.nq,v2:s.v2||'',v3:s.v3||'',lis:s.lis||'',fnd:s.fnd||'',esc:!!s.esc,to:s.to||[],ti:s.ti||0,ko:s.ko||[],top3:s.top3||[],det:s.det||'',mis:s.mis||{},ra:s.ra||{},cim:s.cim||0,ct:s.ct||0,cn:s.cn||{},eh:!!s.eh,jb:!!s.jb,jbt:s.jbt||'',jbm:!!s.jbm,hid:s.hid||'',er:s.er||'',log:s.log||[],wn:s.wn||{},g1:!!s.g1,rtd:s.rtd||{},cd:s.cd||{},svd:s.svd||{},vd:s.vd||{},ivs:!!s.ivs,hdd:s.hdd||''};
 }
 function liveCtx(){
  const s=G.state,st=+dec(s.s),me=G.uidChar[uid],dead=s.dead||[],ev=EV[s.i];
@@ -1756,7 +1766,8 @@ function liveCtx(){
  return Object.assign(stateCtx(s),{live:true,st,me,cul:me===CUL(st),w:dec(s.w),i:s.i,dead,br:s.br||'',by:s.by||'',kv:s.kv||'',top:s.top||null,rk:s.rk||[],pts:s.pts||{},qs:s.qs||[],qi:s.qi||0,tv:my.tv||{},
   nm:ch=>G.names[ch]||'',song:pickSong(P.ans&&P.ans.karaoke,(s.started||0)+hashS(uid)),
   chk:ty==='check'?chkState():null,alive:Object.keys(G.map).filter(x=>!dead.includes(x)&&x!==(s.hid||'')),
-  mine:ty==='hide'?(me==='joaquin'?mineAct('jb'):me==='tomas'?mineAct('tw'):mineAct('hd')):ty==='kill'?mineAct('kill'):ty==='vote'?mineAct('vote'):ty==='rate'?mineAct('rt'):ty==='sv'?mineAct('sv'):ty==='inv'?mineAct('inv'):ty==='k2'?mineAct('k2'):ty==='coin'?mineAct('co'):'',
+  mine2:ty==='hide'&&me==='pilar'?mineAct('pcs'):'',
+  mine:ty==='hide'?(me==='joaquin'?mineAct('jb'):me==='tomas'?mineAct('tw'):me==='pilar'?mineAct('pc'):mineAct('hd')):ty==='kill'?mineAct('kill'):ty==='vote'?mineAct('vote'):ty==='rate'?mineAct('rt'):ty==='sv'?mineAct('sv'):ty==='inv'?mineAct('inv'):ty==='k2'?mineAct('k2'):ty==='coin'?mineAct('co'):'',
   act:async(k,v)=>{const cur=Object.assign({},G.acts[uid]||{});
    if(k==='tv'){cur.tv=Object.assign({},cur.tv||{});cur.tv[v.q]=v.v}else cur[k]={e:s.i,v,t:Date.now()};
    G.acts[uid]=cur;try{await db.doc('acts/'+uid).set(cur)}catch(e){} if(k!=='done'&&k!=='k2')render()}});
@@ -1897,16 +1908,22 @@ async function advance(delta){
    const t3=CHIDS.filter(x=>CHIDS.filter(y=>(pts[y]||0)>(pts[x]||0)).length<3);
    const ea=G.map.ernesto&&G.acts[G.map.ernesto]&&G.acts[G.map.ernesto].hd;
    if(s.eh&&ea&&ea.e===EVI('disp1')&&cul!=='ernesto'&&!dead0().includes('ernesto')&&CHIDS.filter(x=>(pts[x]||0)>(pts.ernesto||0)).length<3){u.hdd=ea.v;if(ea.v==='hide'){u.hid='ernesto';addp('ernesto',-5,'te escondiste por miedo')}else addp('ernesto',2,'ayudaste a buscar qué pasó')}
-   const w=dec(s.w),al=alive().filter(x=>x!==cul&&!(s.ce&&u.jbt==='bottle'&&x==='joaquin'&&w!=='joaquin')),ko=['chelo'];
+   const w=dec(s.w);let pcx=false;
+   {const pa=G.map.pilar&&G.acts[G.map.pilar]&&G.acts[G.map.pilar].pc,ps=G.map.pilar&&G.acts[G.map.pilar]&&G.acts[G.map.pilar].pcs;
+    if(s.pc&&!s.ce&&cul!=='pilar'&&w!=='pilar'&&!dead0().includes('pilar')&&pa&&pa.e===EVI('disp1')&&pa.v==='ask'){
+     pcx=true;u.pck=true;u.pcx=true;
+     if(ps&&ps.e===EVI('disp1')){u.pcs=ps.v;if(ps.v===cul)addp('pilar',3,'chelo: tu sospechoso era el asesino');else addp('pilar',-3,'chelo: tu sospechoso era inocente')}}}
+   const al=alive().filter(x=>x!==cul&&!(pcx&&x==='pilar')&&!(s.ce&&u.jbt==='bottle'&&x==='joaquin'&&w!=='joaquin')),ko=pcx?[]:['chelo'];
    if(al.includes(w))ko.push(w);
    let rest=shuf(al.filter(x=>!ko.includes(x)&&t3.includes(x)));
    if(!rest.length)rest=shuf(al.filter(x=>!ko.includes(x))).sort((a,b)=>(pts[b]||0)-(pts[a]||0));
    if(rest.length)ko.push(rest[0]);
+   if(pcx)shuf(al.filter(x=>!ko.includes(x)&&x!=='chelo')).forEach(x=>{if(ko.length<2)ko.push(x)});
    u.ko=ko;
   }
   if(ev.k==='killres1'){
    const ki=EVI('kill1'),cu=G.map[cul],a=cu&&G.acts[cu]&&G.acts[cu].kill,ko=S().ko||[];
-   let pick=a&&a.e===ki&&Array.isArray(a.v)?a.v.filter(x=>ko.includes(x)):[];
+   let pick=a&&a.e===ki&&Array.isArray(a.v)?a.v.filter(x=>ko.includes(x)&&!(S().pcx&&x==='chelo')):[];
    ko.forEach(x=>{if(pick.length<2&&!pick.includes(x))pick.push(x)});
    pick=pick.slice(0,2);
    const jb=S().jbt==='bottle'&&pick.includes('joaquin');
@@ -1965,7 +1982,7 @@ async function startGame(){
  await clearGame();
  for(const [u,ch] of assign)await db.doc('roles/'+u).set({c:enc(ch)});
  const ce0=Math.random()<.35&&CUL(st)!=='valentina';
- await db.doc('game/state').set(Object.assign(newState(st,w,qs,ce0,-1),{eh:Math.random()<.4,jb:Math.random()<.3,ct:Math.random()<.5,tw:Math.random()<.3,hid:'',er:'',ms:CUL(st)==='mauricio'&&!ce0&&Math.random()<.4}));
+ await db.doc('game/state').set(Object.assign(newState(st,w,qs,ce0,-1),{eh:Math.random()<.4,jb:Math.random()<.3,ct:Math.random()<.5,tw:Math.random()<.3,pc:Math.random()<.25,pcl:shuf([CUL(st)].concat(shuf(have.filter(x=>x!==CUL(st)&&x!=='pilar')).slice(0,2))),hid:'',er:'',ms:CUL(st)==='mauricio'&&!ce0&&Math.random()<.4}));
  return true;
 }
 let gTimer=null,gSig='',holdKey='',holdT=0;
@@ -2072,7 +2089,7 @@ async function startTest(){
  const kc=TST.killer||chars[Math.floor(Math.random()*chars.length)],st=+Object.keys(ST).find(k=>ST[k].cul===kc);
  const inn=chars.filter(x=>x!==kc),w=kc==='valentina'?'':inn[Math.floor(Math.random()*inn.length)];
  const ce=kc==='valentina'?false:(TST.ce===''?Math.random()<.35:TST.ce==='1');
- await db.doc('game/state').set(Object.assign(newState(st,w,buildTrivia(chars),ce,-1),{eh:true,jb:true,ct:true,tw:true,hid:'',er:'',ms:kc==='mauricio'&&!ce&&Math.random()<.5}));
+ await db.doc('game/state').set(Object.assign(newState(st,w,buildTrivia(chars),ce,-1),{eh:true,jb:true,ct:true,tw:true,pc:true,pcl:shuf([kc].concat(shuf(chars.filter(x=>x!==kc&&x!=='pilar')).slice(0,2))),hid:'',er:'',ms:kc==='mauricio'&&!ce&&Math.random()<.5}));
  G.pre={};G.preOk=0;try{localStorage.removeItem('tgfake')}catch(e){}window._tgf0=0;HM.sub='';HM.op='';
  for(const ch of chars){if(ch===TST.view)continue;const a={};(PRE[ch]?PRE[ch].al:[]).forEach(x=>{if(x.o)a[x.k]={o:Math.floor(Math.random()*x.o.length),t:dAt(x.d,13)}});const dd={a,ob:dAt(11,12),sn:{}};if(Math.random()<.8)dd.ch=dAt(11,14);G.pre[tuid(ch)]=dd;await db.doc('pre/'+tuid(ch)).set(dd)}
  OB.step=0;OB.list=false;OB.fold=false;G.obDone=false;
@@ -2104,6 +2121,7 @@ async function botFill(s,ev){
  if(ev.k==='g3q'){const ans={};for(const ch of CHIDS){if(skip(ch))continue;const uu=U(ch);(s.qs||[]).forEach((q,qi)=>{if(q.to===ch){const ok=Math.random()<.6;const right=+dec(q.a);const v=ok?right:(right+1)%q.o.length;ans[qi]=[uu,v]}})}
    for(const qi of Object.keys(ans)){await tAct(ans[qi][0],'tv',{q:+qi,v:ans[qi][1]},i)}}
  if(ev.k==='g4q'){const set=COINS[(s.cim||0)%COINS.length];for(const ch of CHIDS){if(skip(ch))continue;const uu=U(ch);if(hasAct(uu,'co',i))continue;await tAct(uu,'co',{n:Math.floor(Math.random()*(set.c.length+1)),ids:[]},i)}}
+ if(ev.k==='disp1'&&s.pc&&!skip('pilar')&&G.map.pilar){const a=Math.random()<.6;await tAct(U('pilar'),'pc',a?'ask':'no',i);if(a&&s.pcl&&s.pcl.length)await tAct(U('pilar'),'pcs',pick(s.pcl),i)}
  if(ev.k==='disp1'&&!skip('tomas')&&G.map.tomas)await tAct(U('tomas'),'tw',Math.random()<.5?'in':'back',i);
  if(ev.k==='disp1'&&!skip('joaquin')&&G.map.joaquin)await tAct(U('joaquin'),'jb',(TST.smart?Math.random()<.85:Math.random()<.5)?'bottle':'sober',i);
  if(ev.k==='disp1'&&!skip('ernesto')&&G.map.ernesto)await tAct(U('ernesto'),'hd',Math.random()<.5?'hide':'help',i);

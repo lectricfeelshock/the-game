@@ -1062,6 +1062,18 @@ const TTOP={
 ['¿Qué empresa fabrica los muñecos G.I. Joe?','Hasbro','Mattel','Playmobil'],
 ['¿Qué empresa creó a Barbie?','Mattel','Hasbro','MGA'],
 ['¿En qué año salió la primera muñeca Barbie?','1959','1969','1949']],
+'Tierra de osos':[
+['¿Cómo se llama el protagonista que se convierte en oso?','Kenai','Koda','Sitka'],
+['¿Qué animal es Koda?','Un osezno','Un alce','Un lobo'],
+['¿Cómo se llama el hermano mayor de Kenai?','Sitka','Denahi','Tanana'],
+['¿Quién compuso las canciones de la película?','Phil Collins','Elton John','Sting'],
+['¿Quién puso la voz original de Kenai?','Joaquin Phoenix','Matt Damon','Jeremy Renner']],
+'Los padrinos mágicos':[
+['¿Cómo se llama el niño protagonista?','Timmy Turner','Tommy Turner','Jimmy Neutron'],
+['¿Cómo se llaman sus padrinos mágicos?','Cosmo y Wanda','Tom y Jerry','Timón y Pumba'],
+['¿Cómo se llama la niñera malvada de Timmy?','Vicky','Trixie','Tootie'],
+['¿Cómo se llama el bebé de Cosmo y Wanda?','Poof','Foop','Jorgen'],
+['¿Quién creó la serie?','Butch Hartman','Seth MacFarlane','Craig McCracken']],
 'Simplemente Alicia':[
 ['¿De qué país es la serie «Simplemente Alicia»?','Colombia','México','España'],
 ['¿Cuántos matrimonios mantiene Alicia a la vez?','Dos','Uno','Tres'],
@@ -1138,7 +1150,7 @@ const TFAM_H=[
 ['¿Quién protagoniza «Simplemente Alicia»?','Verónica Orozco','Fernanda Castillo','Sofía Vergara'],
 ['¿Qué se vendía en el restaurante original de «The Bear»?','Sándwiches de carne italiana (Italian beef)','Hot dogs de cerdo','Pizzas de masa gruesa']
 ];
-const TKW={'La Pantera Rosa':['pantera'],'Los Picapiedra':['picapiedra','flintstone'],'Hora de aventura':['hora de aventura','adventure'],'Coraje, el perro cobarde':['coraje'],'Billy y Mandy':['billy','mandy'],'Demon Slayer':['demon','kimetsu'],'The Legend of Zelda':['zelda'],'Clash Royale':['clash'],'Bomberman':['bomberman'],'Call of Duty: Modern Warfare III':['call of duty','warfare','cod '],'The Bear':['the bear','bear'],'Breaking Bad':['breaking'],'Yellowstone':['yellowstone'],'Outlander':['outlander'],'Merlí':['merli'],'Rocky':['rocky'],'Spider-Man':['spider','hombre ara'],'Joker':['joker'],'Hércules (Disney)':['hercules'],'Los juegos del hambre':['hambre','hunger'],'Cuestión de tiempo':['cuestion de tiempo','about time'],'Barbie y juguetes':['barbie','bratz','lego','g.i','gi joe','gijoe','muneca'],'Simplemente Alicia':['alicia']};
+const TKW={'La Pantera Rosa':['pantera'],'Los Picapiedra':['picapiedra','flintstone'],'Hora de aventura':['hora de aventura','adventure'],'Coraje, el perro cobarde':['coraje'],'Billy y Mandy':['billy','mandy'],'Demon Slayer':['demon','kimetsu'],'The Legend of Zelda':['zelda'],'Clash Royale':['clash'],'Bomberman':['bomberman'],'Call of Duty: Modern Warfare III':['call of duty','warfare','cod '],'The Bear':['the bear','bear'],'Breaking Bad':['breaking'],'Yellowstone':['yellowstone'],'Outlander':['outlander'],'Merlí':['merli'],'Rocky':['rocky'],'Spider-Man':['spider','hombre ara'],'Joker':['joker'],'Hércules (Disney)':['hercules'],'Los juegos del hambre':['hambre','hunger'],'Cuestión de tiempo':['cuestion de tiempo','about time'],'Barbie y juguetes':['barbie','bratz','lego','g.i','gi joe','gijoe','muneca'],'Simplemente Alicia':['alicia'],'Tierra de osos':['tierra de osos','brother bear'],'Los padrinos mágicos':['padrinos']};
 const favTopics=P=>{const A=(P&&P.ans)||P||{};const t=['pelicula','serie','juegos','caricatura'].map(k=>String(A[k]||'')).join(' | ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')+' ';return Object.keys(TKW).filter(k=>k!=='Barbie y juguetes'&&TKW[k].some(w=>t.includes(w)))};
 function buildTrivia(chars,favs){
  favs=favs||{};

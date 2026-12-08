@@ -1139,19 +1139,18 @@ const TFAM_H=[
 ['¿Qué se vendía en el restaurante original de «The Bear»?','Sándwiches de carne italiana (Italian beef)','Hot dogs de cerdo','Pizzas de masa gruesa']
 ];
 const TKW={'La Pantera Rosa':['pantera'],'Los Picapiedra':['picapiedra','flintstone'],'Hora de aventura':['hora de aventura','adventure'],'Coraje, el perro cobarde':['coraje'],'Billy y Mandy':['billy','mandy'],'Demon Slayer':['demon','kimetsu'],'The Legend of Zelda':['zelda'],'Clash Royale':['clash'],'Bomberman':['bomberman'],'Call of Duty: Modern Warfare III':['call of duty','warfare','cod '],'The Bear':['the bear','bear'],'Breaking Bad':['breaking'],'Yellowstone':['yellowstone'],'Outlander':['outlander'],'Merlí':['merli'],'Rocky':['rocky'],'Spider-Man':['spider','hombre ara'],'Joker':['joker'],'Hércules (Disney)':['hercules'],'Los juegos del hambre':['hambre','hunger'],'Cuestión de tiempo':['cuestion de tiempo','about time'],'Barbie y juguetes':['barbie','bratz','lego','g.i','gi joe','gijoe','muneca'],'Simplemente Alicia':['alicia']};
-const favTopics=P=>{const A=(P&&P.ans)||P||{};const t=['pelicula','serie','juegos','caricatura','juguete'].map(k=>String(A[k]||'')).join(' | ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')+' ';return Object.keys(TKW).filter(k=>TKW[k].some(w=>t.includes(w)))};
+const favTopics=P=>{const A=(P&&P.ans)||P||{};const t=['pelicula','serie','juegos','caricatura'].map(k=>String(A[k]||'')).join(' | ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')+' ';return Object.keys(TKW).filter(k=>k!=='Barbie y juguetes'&&TKW[k].some(w=>t.includes(w)))};
 function buildTrivia(chars,favs){
  favs=favs||{};
- const sh=a=>a.slice().sort(()=>Math.random()-.5),all=Object.keys(TTOP),order=sh(chars),out=[],used=new Set();
- const lv=[[0,1],[0,1],[2,3],[2,3],[4]];
- const plan={};
- order.forEach(ch=>{const f=favs[ch]||[],tp=[];
-  for(let j=0;j<5;j++){const pool=(j===0||Math.random()<.5)&&f.length?f:all;let c=sh(pool).find(x=>!tp.includes(x));if(!c)c=sh(all).find(x=>!tp.includes(x));tp.push(c)}
-  plan[ch]=tp});
+ const sh=a=>a.slice().sort(()=>Math.random()-.5),all=Object.keys(TTOP).filter(k=>k!=='Barbie y juguetes'),order=sh(chars),out=[],used=new Set();
+ const lv=[[0,1],[0,1],[2,3],[2,3],[4]],plan={};
+ order.forEach(ch=>{const f=(favs[ch]||[]).length?favs[ch]:all,tp=[],cnt={};
+  for(let j=0;j<5;j++){const min=Math.min(...f.map(x=>cnt[x]||0));const c=sh(f.filter(x=>(cnt[x]||0)===min))[0];cnt[c]=(cnt[c]||0)+1;tp.push(c)}
+  plan[ch]=sh(tp)});
  const R=[2,2,4,4,8];
  R.forEach((p,j)=>sh(order).forEach(ch=>{const tp=plan[ch][j];let t=null;
-  for(const ix of sh(lv[j])){const c=TTOP[tp][ix];if(!used.has(c[0])){t=c;break}}
-  if(!t)t=TTOP[tp][sh(lv[j])[0]];used.add(t[0]);
+  for(const ix of sh(lv[j])){const c=TTOP[tp][ix];if(!used.has(ch+'|'+c[0])){t=c;break}}
+  if(!t)t=TTOP[tp][sh(lv[j])[0]];used.add(ch+'|'+t[0]);
   const o=sh([t[1],t[2],t[3]]);out.push({q:t[0],o,a:enc(String(o.indexOf(t[1]))),to:ch,p,tp})}));
  return out;
 }

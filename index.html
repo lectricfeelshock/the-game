@@ -679,8 +679,6 @@ function recapItems(c){
  const me=c.me,F=x=>x==='chelo'?'Chelo':N(x).split(' ')[0],sg=d=>(d>0?'+':d<0?'−':'±')+Math.abs(d)+(Math.abs(d)===1?' punto':' puntos');
  const L=(c.log||[]).filter(x=>x.c===me),by=w=>L.filter(x=>x.w.indexOf(w)===0),it=[],Q=a=>a.length?a.join(', '):'nadie';
  const acc=ACC.includes(CUL(c.st));
- by('ventana').forEach(e=>it.push({l:'la ventana',t:e.w.replace('ventana: ','').replace(/^./,m=>m.toUpperCase()),x:sg(e.d)}));
- by('voto ').forEach(e=>it.push({l:'tu voto',t:e.w.replace(/^voto \d: /,'').replace(/^./,m=>m.toUpperCase()),x:sg(e.d)}));
  by('sondeo').forEach(e=>it.push({l:'antes de la fiesta',t:e.w.replace('sondeo: ',''),x:sg(e.d)}));
  by('decisión previa').forEach(e=>it.push({l:'antes de la fiesta',t:'Decidiste: '+e.w.replace('decisión previa: ','').toLowerCase(),x:sg(e.d)}));
  if(c.g1){const p=(c.mis||{})[me]||0,w=g1w(me,c.mis,c.wn),pr=[];if(p)pr.push('Perdiste '+p+(p===1?' ronda (':' rondas (')+'−'+3*p+')');if(w)pr.push('Ganaste '+w+(w===1?' ronda (+':' rondas (+')+w+')');it.push({l:'la maleta navideña',t:pr.join(' · ')||'Sin rondas marcadas',x:'Total: '+sg(w-3*p)})}
@@ -695,8 +693,9 @@ function recapItems(c){
  if(c.svd&&c.svd[me])it.push({l:'la primera duda',t:'Votaste: '+(c.svd[me]==='h'?(acc?'asesinato':'homicidio'):(acc?'infarto o accidente':'suicidio')),x:''});
  const rd=[['v2res','primera votación',1],['v3res','segunda votación',2],['v4res','votación final',3]];
  const vrnd=(key,nm,n)=>{const vd=c.vd&&c.vd[key];if(!vd)return;const mine=vd[me],rec=Object.keys(vd).filter(x=>vd[x]===me).map(F),pl=by('votación '+n+':')[0];
-  it.push({l:nm,t:(mine?'Votaste por '+F(mine):'No votaste')+' · Votaron por ti: '+Q(rec),x:pl?pl.w.replace('votación '+n+': ','')[0].toUpperCase()+pl.w.replace('votación '+n+': ','').slice(1)+' · '+sg(pl.d):(key==='v4res'&&c.det===me?'Fuiste el más votado: te detuvieron.':'')})};
+  it.push({l:nm,t:(mine?'Votaste por '+F(mine):'No votaste')+' · Votaron por ti: '+Q(rec),x:pl?pl.w.replace('votación '+n+': ','')[0].toUpperCase()+pl.w.replace('votación '+n+': ','').slice(1)+' · '+sg(pl.d):(key==='v4res'&&c.det===me?'Fuiste el más votado: te detuvieron.':'')});by('voto '+n+':').forEach(e=>it.push({l:'tu voto',t:e.w.replace(/^voto \d: /,'').replace(/^./,m=>m.toUpperCase()),x:sg(e.d)}))};
  vrnd(rd[0][0],rd[0][1],rd[0][2]);
+ by('ventana').forEach(e=>it.push({l:'la ventana',t:e.w.replace('ventana: ','').replace(/^./,m=>m.toUpperCase()),x:sg(e.d)}));
  if(c.hdd&&me==='ernesto')it.push({l:'tu decisión',t:c.hdd==='hide'?'Te escondiste: no quisiste ser víctima':'Decidiste ayudar a averiguar qué pasó',x:c.hdd==='hide'?'−5 puntos':'+2 puntos'});
  by('asesino: víctima').forEach(e=>it.push({l:'como asesino',t:e.w.replace('asesino: ','').replace('víctima','Víctima:'),x:sg(e.d)}));
  by('sobreviviste a la primera').forEach(e=>it.push({l:'primera ronda de asesinatos',t:'Sobreviviste',x:sg(e.d)}));
@@ -1139,11 +1138,21 @@ const TFAM_H=[
 ['¿Quién protagoniza «Simplemente Alicia»?','Verónica Orozco','Fernanda Castillo','Sofía Vergara'],
 ['¿Qué se vendía en el restaurante original de «The Bear»?','Sándwiches de carne italiana (Italian beef)','Hot dogs de cerdo','Pizzas de masa gruesa']
 ];
-function buildTrivia(chars){
- const sh=a=>a.slice().sort(()=>Math.random()-.5),tops=sh(Object.keys(TTOP)),order=sh(chars),out=[],tp={};
- order.forEach((ch,i)=>tp[ch]=tops[i%tops.length]);
- const R=[[0,2],[1,2],[2,4],[3,4],[4,8]];
- R.forEach(([ix,p])=>sh(order).forEach(ch=>{const t=TTOP[tp[ch]][ix],o=sh([t[1],t[2],t[3]]);out.push({q:t[0],o,a:enc(String(o.indexOf(t[1]))),to:ch,p,tp:tp[ch]})}));
+const TKW={'La Pantera Rosa':['pantera'],'Los Picapiedra':['picapiedra','flintstone'],'Hora de aventura':['hora de aventura','adventure'],'Coraje, el perro cobarde':['coraje'],'Billy y Mandy':['billy','mandy'],'Demon Slayer':['demon','kimetsu'],'The Legend of Zelda':['zelda'],'Clash Royale':['clash'],'Bomberman':['bomberman'],'Call of Duty: Modern Warfare III':['call of duty','warfare','cod '],'The Bear':['the bear','bear'],'Breaking Bad':['breaking'],'Yellowstone':['yellowstone'],'Outlander':['outlander'],'Merlí':['merli'],'Rocky':['rocky'],'Spider-Man':['spider','hombre ara'],'Joker':['joker'],'Hércules (Disney)':['hercules'],'Los juegos del hambre':['hambre','hunger'],'Cuestión de tiempo':['cuestion de tiempo','about time'],'Barbie y juguetes':['barbie','bratz','lego','g.i','gi joe','muneca'],'Simplemente Alicia':['alicia']};
+const favTopics=P=>{const t=Object.values(P||{}).map(v=>Array.isArray(v)?v.join(' '):String(v||'')).join(' | ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')+' ';return Object.keys(TKW).filter(k=>TKW[k].some(w=>t.includes(w)))};
+function buildTrivia(chars,favs){
+ favs=favs||{};
+ const sh=a=>a.slice().sort(()=>Math.random()-.5),all=Object.keys(TTOP),order=sh(chars),out=[],used=new Set();
+ const lv=[[0,1],[0,1],[2,3],[2,3],[4]];
+ const plan={};
+ order.forEach(ch=>{const f=favs[ch]||[],tp=[];
+  for(let j=0;j<5;j++){const pool=(j===0||Math.random()<.5)&&f.length?f:all;let c=sh(pool).find(x=>!tp.includes(x));if(!c)c=sh(all).find(x=>!tp.includes(x));tp.push(c)}
+  plan[ch]=tp});
+ const R=[2,2,4,4,8];
+ R.forEach((p,j)=>sh(order).forEach(ch=>{const tp=plan[ch][j];let t=null;
+  for(const ix of sh(lv[j])){const c=TTOP[tp][ix];if(!used.has(c[0])){t=c;break}}
+  if(!t)t=TTOP[tp][sh(lv[j])[0]];used.add(t[0]);
+  const o=sh([t[1],t[2],t[3]]);out.push({q:t[0],o,a:enc(String(o.indexOf(t[1]))),to:ch,p,tp})}));
  return out;
 }
 const hashS=s=>String(s).split('').reduce((a,c)=>a+c.charCodeAt(0),0);
@@ -1297,7 +1306,7 @@ function killres1(c){
 }
 function invScreen(c){
  if(c.dead.includes(c.me))return{title:'eres un fantasma',body:['Observas todo en silencio.']};
- if(c.me!==c.lis)return{title:'la noche sigue',body:['Se oyen pasos lejanos entre las paredes.']};
+ if(c.me!==c.lis)return{title:'la noche sigue',body:(c.me==='joaquin'&&c.jbt==='bottle'&&!c.cul?['Fue un trago potente y ahora te sientes un poco mareado.']:[]).concat(['Se oyen pasos lejanos entre las paredes.'])};
  if(c.mine)return{title:'encontraste un cuerpo',body:['En '+LOCof(c.v2)+' yace '+vn(c.v2)+'.','Corre a avisar a la sala.']};
  return{title:'¿qué fue ese ruido?',body:['Escuchas un ruido en '+LOCof(c.v2)+'.'],ui:h('div',{style:'width:100%'},h('button',{class:'opt',onclick:()=>c.act('inv',1)},'investigar'))};
 }
@@ -1922,7 +1931,8 @@ async function startGame(){
  const have=assign.map(x=>x[1]),stories=Object.keys(ST).map(Number).filter(s=>have.includes(CUL(s)));
  if(!stories.length){alert('Con tan pocos jugadores no se puede armar la historia.');return false}
  const st=stories[Math.floor(Math.random()*stories.length)],inn=have.filter(x=>x!==CUL(st)),w=CUL(st)==='valentina'?'':inn[Math.floor(Math.random()*inn.length)];
- const qs=buildTrivia(assign.map(x=>x[1]));
+ const favs={};for(const [u,ch] of assign){try{favs[ch]=favTopics(dataOf(await db.doc('players/'+u).get())||{})}catch(e){favs[ch]=[]}}
+ const qs=buildTrivia(assign.map(x=>x[1]),favs);
  await clearGame();
  for(const [u,ch] of assign)await db.doc('roles/'+u).set({c:enc(ch)});
  const ce0=Math.random()<.35&&CUL(st)!=='valentina';

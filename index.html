@@ -1367,7 +1367,7 @@ function showEvent(ev,c){
     chkTimer=setInterval(()=>{const e=(Date.now()-t0)/1000;
      if(!shown&&e>=o.lateAt){shown=true;late.forEach(x=>w.append(mk(x)))}
      tm.textContent=String(Math.max(0,Math.ceil(o.timer-e)));
-     if(e>=o.timer){clearInterval(chkTimer);w.remove();tm.remove();b.querySelector('.blt').textContent='se acabó el tiempo… y la luz vuelve'}},200);
+     if(e>=o.timer){clearInterval(chkTimer);w.remove();tm.remove();b.querySelector('.blt').textContent='se acabó el tiempo… y la luz vuelve';c.act('done',1)}},200);
    }else o.opts.forEach(x=>w.append(mk(x)));
    b.append(w)}
   if(o.btn){const bb=h('button',{class:'blb',onclick:()=>{c.act('done',1);b.querySelector('.blt').textContent='regresa a la sala antes de que vuelva la luz';bb.remove()}},o.btn);b.append(bb)}
@@ -1381,6 +1381,10 @@ function showEvent(ev,c){
  if(gh)cards.push({l:'fantasma',t:'ya no votas, pero sigues en la historia'});
  cards.forEach(x=>kids.push(cardEl(x)));
  if(o.ui&&!(gh&&o.ui.classList&&o.ui.classList.contains('argw')))kids.push(o.ui);
+ if(c.live&&c.me!=='tv'&&G.state&&G.state.i>=0&&!((o.ui||ev.ty==='coin')&&DECTY.includes(ev.ty))){
+  const my=G.acts[uid]||{},sub=subOf(G.state,ev),mineAny=Object.keys(my).some(k=>k!=='ok'&&k!=='tv'&&my[k]&&my[k].e===c.i),okd=my.ok&&my.ok.e===c.i&&my.ok.v===sub;
+  if(!mineAny)kids.push(h('button',{class:'opt',style:'margin-top:14px'+(okd?';opacity:.7':''),disabled:okd?'disabled':null,onclick:()=>c.act('ok',sub)},okd?'✓ enterado':'enterado'));
+ }
  frameX(ev.th,artEl(ev.ar),...kids);
 }
 
@@ -1759,12 +1763,26 @@ function liveCtx(){
 }
 let showPts=false;
 let dirOpen=false;
+const DECTY=['hide','kill','vote','rate','sv','coin','check','trivia'];
+const subOf=(s,ev)=>ev.k==='g3q'?(s.qi||0):ev.turns?(s.ti||0):0;
+function doneFor(ch,s,ev){
+ const a=G.acts[G.map[ch]]||{},sub=subOf(s,ev);
+ if(a.ok&&a.ok.e===s.i&&a.ok.v===sub)return true;
+ if(ev.k==='g3q'){const q=(s.qs||[])[s.qi||0];if(q&&q.to===ch&&a.tv&&a.tv[s.qi||0]!==undefined)return true}
+ return Object.keys(a).some(k=>k!=='ok'&&k!=='tv'&&a[k]&&a[k].e===s.i);
+}
+function pendNames(){
+ const s=G.state;if(!s||s.i<0)return[];const ev=EV[s.i];if(!ev)return[];
+ return Object.keys(G.map).filter(ch=>!doneFor(ch,s,ev)).map(ch=>G.names[ch]||N(ch).split(' ')[0]);
+}
+let pSig='';
 function dirBar(){
  document.querySelectorAll('.dbar,.dpan,.dbub').forEach(x=>x.remove());
  if(!isAdmin||!G.state)return;
  const s=G.state,ev=EV[s.i];
  const ti=ev?ev.ti+(ev.k==='g3q'?' · pregunta '+((s.qi||0)+1)+'/'+(s.qs||[]).length:ev.turns?' · turno '+((s.ti||0)+1)+'/'+(s.to||[]).length:''):'antes de la fiesta · ▸ abre la fiesta';
- const bar=h('div',{class:'dbar'},TST.on?h('button',{class:'dx',onclick:exitTest},'✕'):null,h('button',{onclick:()=>advX(-1)},'◂'),h('div',null,h('b',null,'director'+(ev?' · '+(s.i+1)+'/'+EV.length:'')),h('br'),ti,ev&&ev.cue?h('div',{class:'dcue'},ev.cue):null),h('button',{onclick:()=>{showPts=!showPts;dirBar()}},'★'),h('button',{onclick:()=>advX(1)},'▸'));
+ const pn=ev?pendNames():[];
+ const bar=h('div',{class:'dbar'},TST.on?h('button',{class:'dx',onclick:exitTest},'✕'):null,h('button',{onclick:()=>advX(-1)},'◂'),h('div',null,h('b',null,'director'+(ev?' · '+(s.i+1)+'/'+EV.length:'')),h('br'),ti,pn.length?h('div',{class:'dcue'},'esperando a: '+pn.join(', ')):(ev?h('div',{class:'dcue'},'todos listos ✓'):null),ev&&ev.cue?h('div',{class:'dcue'},ev.cue):null),h('button',{onclick:()=>{showPts=!showPts;dirBar()}},'★'),h('button',{style:pn.length?'opacity:.55':'',onclick:()=>{if(pn.length&&!confirm('Aún falta: '+pn.join(', ')+'. ¿Avanzar de todos modos?'))return;advX(1)}},'▸'));
  const bub=h('button',{class:'dbub'+(dirOpen?' on':''),onclick:()=>{dirOpen=!dirOpen;if(!dirOpen)showPts=false;dirBar()}},dirOpen?'×':'◐');
  const out=dirOpen?[bar]:[];
  if(dirOpen&&showPts){
@@ -1968,6 +1986,7 @@ async function gameTick(){
  if(has&&G.state.i<0)preLoad();
  const sig=JSON.stringify([has,G.state&&G.state.v,G.state&&G.state.i,ev&&ev.ty==='check'?chkState():'']);
  if(sig!==gSig){gSig=sig;if(has||had)render()}
+ if(isAdmin&&has){const ps=JSON.stringify(pendNames());if(ps!==pSig){pSig=ps;dirBar()}}
  if(isAdmin&&has&&ev&&ev.ty==='check'){
   const k=chkState();
   if(k.res||!k.cur){holdKey=''}
@@ -2101,6 +2120,13 @@ async function botFill(s,ev){
  if(ev.ty==='k2'&&!skip(cul)){const uu=U(cul);if(!hasAct(uu,'k2',i)){const pp=s.pts||{},oth=al.filter(x=>x!==cul).sort((a,b)=>(pp[b]||0)-(pp[a]||0));await tAct(uu,'k2',TST.smart?((pp[oth[0]]||0)>(pp[cul]||0)?oth[0]:'escape'):(Math.random()<.5?'escape':pick(oth)),i)}}
 }
 const uidChar0=()=>G.uidChar[uid];
+async function botNow(){
+ await refreshG(true);const s=G.state;if(!s||s.i<0)return;const ev=EV[s.i]||{};
+ await botFill(s,ev);
+ if(ev.ty==='check'){let k=chkState(),n=0;while(k.cur&&k.cur!==TST.view&&n++<10){await tAct(G.map[k.cur],'chk',Math.random()<.3?'y':'n',s.i);k=chkState()}}
+ for(const ch of Object.keys(G.map)){if(ch===TST.view)continue;if(!doneFor(ch,s,ev))await tAct(G.map[ch],'ok',subOf(s,ev),s.i)}
+ await tFlush();
+}
 async function advX(d){
  if(!TST.on)return advance(d);
  await refreshG(true);const s=G.state;if(!s)return;
@@ -2112,6 +2138,7 @@ async function advX(d){
  }
  if(d>0){await botFill(s,ev);await tFlush()}
  await advance(d);
+ if(d>0){await botNow()}
  TST.last='';
 }
 function tstTruth(){

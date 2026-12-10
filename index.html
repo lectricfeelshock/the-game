@@ -2163,7 +2163,7 @@ async function advance(delta){
     if(s.pc&&!s.ce&&cul!=='pilar'&&w!=='pilar'&&!dead0().includes('pilar')&&pa&&pa.e===EVI('disp1')&&pa.v==='ask'){
      pcx=true;u.pck=true;u.pcx=true;
      if(ps&&ps.e===EVI('disp1')){u.pcs=ps.v;if(ps.v===cul)addp('pilar',3,'chelo: tu sospechoso era el asesino');else addp('pilar',-3,'chelo: tu sospechoso era inocente')}}}
-   const al=alive().filter(x=>x!==cul&&!(pcx&&x==='pilar')&&!(s.ce&&u.jbt==='bottle'&&x==='joaquin'&&w!=='joaquin')),ko=pcx?[]:['chelo'];
+   const al=alive().filter(x=>x!==cul&&!(s.tw&&x==='tomas')&&!(pcx&&x==='pilar')&&!(s.ce&&u.jbt==='bottle'&&x==='joaquin'&&w!=='joaquin')),ko=pcx?[]:['chelo'];
    if(al.includes(w))ko.push(w);
    let rest=shuf(al.filter(x=>!ko.includes(x)&&t3.includes(x)));
    if(!rest.length)rest=shuf(al.filter(x=>!ko.includes(x))).sort((a,b)=>(pts[b]||0)-(pts[a]||0));

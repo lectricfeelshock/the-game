@@ -788,9 +788,16 @@ const EV=[
   if(!c.mine2){o.body=['Te acercas a Chelo y se van a platicar al estudio. Está nerviosa, pero te dice que tiene tres sospechosos.','¿Quién crees que sea?'];o.ui=h('div',{style:'width:100%'},...c.pcl.map(x=>h('button',{class:'opt',onclick:()=>c.act('pcs',x)},vn(x))));return o}
   o.body=['Anotas el nombre en tu cabeza. Chelo te pide que no digas nada y regresan con los demás.'];return o}
  if(c.me==='tomas'&&!c.cul&&c.tw&&!(c.dead||[]).includes('tomas')){
-  o.body=['Estabas investigando los alrededores de la casa y notaste una ventana a medio abrir. ¿Qué habrá dentro?'];o.cards=[];
-  if(c.mine){o.body.push(c.mine==='in'?'Te cuelas por la ventana, con cuidado de no hacer ruido.':'Mejor vuelves con los otros antes de que noten tu ausencia.');if(c.mine==='back')o.cards=[{l:'tu coartada',t:coar(c,2)}];return o}
-  o.ui=h('div',{style:'width:100%'},h('button',{class:'opt',onclick:()=>c.act('tw','in')},'entrar'),h('button',{class:'opt',onclick:()=>c.act('tw','back')},'mejor volver con los otros'));
+  const rm=c.twp==='room',cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+  o.body=[rm?'Recorriendo la hacienda descubres una puerta que no habías visto: una habitación misteriosa, entreabierta. ¿Entras?':'Estabas investigando los alrededores de la casa y notaste una ventana a medio abrir: da al estudio de Don Aurelio. ¿Entras?'];o.cards=[];
+  if(c.mine==='back'){o.body=['Mejor vuelves con los otros antes de que noten tu ausencia.'];o.cards=[{l:'tu coartada',t:coar(c,2)}];return o}
+  if(c.mine==='in'){
+   const its=(c.twi&&c.twi.length?c.twi:[0,1,2]).map(i=>[i,TWI[i]]);
+   if(c.mine2){const it=TWI[c.mine2-1];o.body=['Entras con cuidado, sin hacer ruido.',it?'Te guardas '+it[0]+' y sales sin que nadie te vea.':'Sales con las manos vacías.'];return o}
+   o.body=['Entras con cuidado, sin hacer ruido.','Hay varias cosas a la vista, pero solo te da tiempo de llevarte una. ¿Cuál tomas?'];
+   o.ui=h('div',{style:'width:100%'},...its.map(([i,it])=>h('button',{class:'opt',onclick:()=>c.act('tws',i+1)},cap(it[0]))));
+   return o}
+  o.ui=h('div',{style:'width:100%'},h('button',{class:'opt',onclick:()=>c.act('tw','in')},rm?'entrar a la habitación misteriosa':'entrar al estudio'),h('button',{class:'opt',onclick:()=>c.act('tw','back')},'mejor volver con los otros'));
   return o}
  if(!ernOk(c))return o;
  o.cards=[];
@@ -1588,10 +1595,11 @@ function showEvent(ev,c){
    const mk=([v,t])=>h('button',{class:'blb',onclick:()=>{c.act('k2',v);clearInterval(chkTimer);b.querySelector('.blt').textContent=o.after||'listo';w.remove();if(tm)tm.remove()}},t);
    if(o.timer){
     const first=o.opts.filter(x=>x[0]!=='escape'),late=o.opts.filter(x=>x[0]==='escape');
-    first.forEach(x=>w.append(mk(x)));
+    const ord=first.slice().sort(()=>Math.random()-.5);let nsh=0;
     tm=h('div',{class:'blk-t'},String(o.timer));b.append(tm);
     const t0=Date.now();let shown=false;
     chkTimer=setInterval(()=>{const e=(Date.now()-t0)/1000;
+     while(nsh<ord.length&&e>=nsh+1){w.append(mk(ord[nsh]));nsh++}
      if(!shown&&e>=o.lateAt){shown=true;late.forEach(x=>w.append(mk(x)))}
      tm.textContent=String(Math.max(0,Math.ceil(o.timer-e)));
      if(e>=o.timer){clearInterval(chkTimer);w.remove();tm.remove();b.querySelector('.blt').textContent='se acabó el tiempo… y la luz vuelve';c.act('done',1)}},200);
@@ -1974,7 +1982,7 @@ function chkState(){
  return{cur:null,res:'n',by:''};
 }
 function stateCtx(s){
- return{fl:flagsOf(s),ce:!!s.ce,pc:!!s.pc,pcl:s.pcl||[],pck:!!s.pck,pcsv:s.pcs||'',pcx:!!s.pcx,ms:!!s.ms,tw:!!s.tw,twr:s.twr||'',v1:s.v1||'',nq:!!s.nq,v2:s.v2||'',v3:s.v3||'',lis:s.lis||'',fnd:s.fnd||'',esc:!!s.esc,to:s.to||[],ti:s.ti||0,ko:s.ko||[],top3:s.top3||[],det:s.det||'',mis:s.mis||{},ra:s.ra||{},cim:s.cim||0,ct:s.ct||0,cn:s.cn||{},eh:!!s.eh,jb:!!s.jb,jbt:s.jbt||'',jbm:!!s.jbm,hid:s.hid||'',er:s.er||'',log:s.log||[],wn:s.wn||{},g1:!!s.g1,rtd:s.rtd||{},cd:s.cd||{},svd:s.svd||{},vd:s.vd||{},ivs:!!s.ivs,hdd:s.hdd||''};
+ return{fl:flagsOf(s),ce:!!s.ce,pc:!!s.pc,pcl:s.pcl||[],pck:!!s.pck,pcsv:s.pcs||'',pcx:!!s.pcx,ms:!!s.ms,tw:!!s.tw,twr:s.twr||'',twp:s.twp||'study',twi:s.twi||[],v1:s.v1||'',nq:!!s.nq,v2:s.v2||'',v3:s.v3||'',lis:s.lis||'',fnd:s.fnd||'',esc:!!s.esc,to:s.to||[],ti:s.ti||0,ko:s.ko||[],top3:s.top3||[],det:s.det||'',mis:s.mis||{},ra:s.ra||{},cim:s.cim||0,ct:s.ct||0,cn:s.cn||{},eh:!!s.eh,jb:!!s.jb,jbt:s.jbt||'',jbm:!!s.jbm,hid:s.hid||'',er:s.er||'',log:s.log||[],wn:s.wn||{},g1:!!s.g1,rtd:s.rtd||{},cd:s.cd||{},svd:s.svd||{},vd:s.vd||{},ivs:!!s.ivs,hdd:s.hdd||''};
 }
 function liveCtx(){
  const s=G.state,st=+dec(s.s),me=G.uidChar[uid],dead=s.dead||[],ev=EV[s.i];
@@ -1984,7 +1992,7 @@ function liveCtx(){
  return Object.assign(stateCtx(s),{live:true,st,me,cul:me===CUL(st),w:dec(s.w),i:s.i,dead,br:s.br||'',by:s.by||'',kv:s.kv||'',top:s.top||null,rk:s.rk||[],pts:s.pts||{},qs:s.qs||[],qi:s.qi||0,tv:my.tv||{},
   nm:ch=>G.names[ch]||'',song:pickSong(P.ans&&P.ans.karaoke,(s.started||0)+hashS(uid)),
   chk:ty==='check'?chkState():null,alive:Object.keys(G.map).filter(x=>!dead.includes(x)&&x!==(s.hid||'')),
-  mine2:ty==='hide'&&me==='pilar'?mineAct('pcs'):'',
+  mine2:ty==='hide'&&me==='pilar'?mineAct('pcs'):ty==='hide'&&me==='tomas'?mineAct('tws'):'',
   mine:ty==='hide'?(me==='joaquin'?mineAct('jb'):me==='tomas'?mineAct('tw'):me==='pilar'?mineAct('pc'):mineAct('hd')):ty==='kill'?mineAct('kill'):ty==='vote'?mineAct('vote'):ty==='rate'?mineAct('rt'):ty==='sv'?mineAct('sv'):ty==='inv'?mineAct('inv'):ty==='k2'?mineAct('k2'):ty==='coin'?mineAct('co'):'',
   act:async(k,v)=>{const cur=Object.assign({},G.acts[uid]||{});
    if(k==='tv'){cur.tv=Object.assign({},cur.tv||{});cur.tv[v.q]=v.v}else cur[k]={e:s.i,v,t:Date.now()};
@@ -1996,12 +2004,16 @@ const DECTY=['hide','kill','vote','rate','sv','coin','check','trivia'];
 const subOf=(s,ev)=>ev.k==='g3q'?(s.qi||0):ev.turns?(s.ti||0):0;
 function doneFor(ch,s,ev){
  const a=G.acts[G.map[ch]]||{},sub=subOf(s,ev);
+ if(ev.k==='disp1'&&ch==='tomas'){const p=a.tw;if(p&&p.e===s.i&&p.v==='in')return !!(a.tws&&a.tws.e===s.i)}
  if(ev.k==='disp1'&&ch==='pilar'){const p=a.pc;if(p&&p.e===s.i&&p.v==='ask')return !!(a.pcs&&a.pcs.e===s.i)}
  if(a.ok&&a.ok.e===s.i&&a.ok.v===sub)return true;
  if(ev.k==='g3q'){const q=(s.qs||[])[s.qi||0];if(q&&q.to===ch&&a.tv&&a.tv[s.qi||0]!==undefined)return true}
  return Object.keys(a).some(k=>k!=='ok'&&k!=='tv'&&a[k]&&a[k].e===s.i);
 }
 /* quiénes tienen una decisión que tomar en las alertas "dm" */
+const TWI=[['un reloj de bolsillo',8],['un anillo',5],['un relicario',7],['unos gemelos',2],['una pluma fuente',3],['una tabaquera',5],['un collar',7],['un broche',10],['una pulsera',2],['un llavero',1]];
+const twDraw=pl=>{const ws=TWI.map(x=>x[1]===10&&pl==='room'?2:1),out=[];for(let n=0;n<3;n++){const tot=ws.reduce((a,b)=>a+b,0);let r=Math.random()*tot,j=0;for(;j<ws.length-1;j++){if(r<ws[j])break;r-=ws[j]}out.push(j);ws[j]=0}return out};
+const twSet=()=>{const p=Math.random()<.5?'study':'room';return{twp:p,twi:twDraw(p)}};
 function decWho(s,ev){
  const cul=CUL(+dec(s.s)),dead=s.dead||[],al=ch=>G.map[ch]&&!dead.includes(ch),pts=s.pts||{};
  if(ev.k==='kill1')return al(cul)?[cul]:[];
@@ -2140,8 +2152,9 @@ async function advance(delta){
    {const ta=G.map.tomas&&G.acts[G.map.tomas]&&G.acts[G.map.tomas].tw;
     if(s.tw&&cul!=='tomas'&&!dead0().includes('tomas')&&ta&&ta.e===EVI('disp1')){
      if(ta.v==='back')addp('tomas',3,'ventana: volviste con los otros');
-     else{addp('tomas',-1,'ventana: te colaste');const r=Math.random();
-      if(r<.5){const o=Math.random(),it=o<.5?[2,'una cartera con billetes']:o<.8?[4,'un reloj de oro antiguo']:[6,'una joya de la familia'];u.twr=it[1];addp('tomas',it[0],'ventana: te llevaste '+it[1])}else u.twr='nada'}}}
+     else{const tws=G.acts[G.map.tomas].tws,rm=s.twp==='room';addp('tomas',rm?-1:-3,'ventana: te colaste '+(rm?'en la habitación misteriosa':'al estudio'));
+      const it=tws&&tws.e===EVI('disp1')?TWI[tws.v-1]:null;
+      if(it){u.twr=it[0];addp('tomas',it[1],'ventana: te llevaste '+it[0])}else u.twr='nada'}}}
    const t3=CHIDS.filter(x=>CHIDS.filter(y=>(pts[y]||0)>(pts[x]||0)).length<3);
    const ea=G.map.ernesto&&G.acts[G.map.ernesto]&&G.acts[G.map.ernesto].hd;
    if(s.eh&&ea&&ea.e===EVI('disp1')&&cul!=='ernesto'&&!dead0().includes('ernesto')&&CHIDS.filter(x=>(pts[x]||0)>(pts.ernesto||0)).length<3){u.hdd=ea.v;if(ea.v==='hide'){u.hid='ernesto';addp('ernesto',-5,'te escondiste por miedo')}else addp('ernesto',2,'ayudaste a buscar qué pasó')}
@@ -2215,14 +2228,14 @@ async function startGame(){
  const assign=ros.slice().sort(()=>Math.random()-.5).slice(0,8).map((r,i)=>[r.id,chars[i]]);
  const have=assign.map(x=>x[1]),stories=Object.keys(ST).map(Number).filter(s=>have.includes(CUL(s)));
  if(!stories.length){alert('Con tan pocos jugadores no se puede armar la historia.');return false}
- const st=stories[Math.floor(Math.random()*stories.length)],inn=have.filter(x=>x!==CUL(st)),w=CUL(st)==='valentina'?'':inn[Math.floor(Math.random()*inn.length)];
+ const st=stories[Math.floor(Math.random()*stories.length)],inn=have.filter(x=>x!==CUL(st)),w=CUL(st)==='valentina'?'':(inn.filter(x=>x!=='tomas').length?inn.filter(x=>x!=='tomas'):inn)[Math.floor(Math.random()*(inn.filter(x=>x!=='tomas').length||inn.length))];
  const favs={};for(const [u,ch] of assign){try{favs[ch]=favTopics(dataOf(await db.doc('players/'+u).get())||{})}catch(e){favs[ch]=[]}}
  const qs=buildTrivia(assign.map(x=>x[1]),favs);
  await clearGame();
  for(const [u] of assign){try{await db.doc('data/users/'+u+'/ob').delete()}catch(e){}}
  for(const [u,ch] of assign)await db.doc('roles/'+u).set({c:enc(ch)});
  const ce0=Math.random()<.35&&CUL(st)!=='valentina';
- await db.doc('game/state').set(Object.assign(newState(st,w,qs,ce0,-1),{eh:Math.random()<.4,jb:Math.random()<.3,ct:Math.random()<.5,tw:Math.random()<.3,pc:Math.random()<.25,pcl:shuf([CUL(st)].concat(shuf(have.filter(x=>x!==CUL(st)&&x!=='pilar')).slice(0,2))),hid:'',er:'',ms:CUL(st)==='mauricio'&&!ce0&&Math.random()<.4}));
+ await db.doc('game/state').set(Object.assign(newState(st,w,qs,ce0,-1),{eh:Math.random()<.4,jb:Math.random()<.3,ct:Math.random()<.5,tw:Math.random()<.3,...twSet(),pc:Math.random()<.25,pcl:shuf([CUL(st)].concat(shuf(have.filter(x=>x!==CUL(st)&&x!=='pilar')).slice(0,2))),hid:'',er:'',ms:CUL(st)==='mauricio'&&!ce0&&Math.random()<.4}));
  return true;
 }
 let gTimer=null,gSig='',holdKey='',holdT=0;
@@ -2354,9 +2367,9 @@ async function startTest(){
  for(const ch of chars){if(TST.live&&ch===TST.view)continue;await db.doc('roster/'+tuid(ch)).set({nombre:FAKE[ch],done:true});await db.doc('roles/'+tuid(ch)).set({c:enc(ch)})}
  if(TST.live){await db.doc('roster/'+TST.real.uid).set({nombre:FAKE[TST.view],done:true});await db.doc('roles/'+TST.real.uid).set({c:enc(TST.view)})}
  const kc=TST.killer||chars[Math.floor(Math.random()*chars.length)],st=+Object.keys(ST).find(k=>ST[k].cul===kc);
- const inn=chars.filter(x=>x!==kc),w=kc==='valentina'?'':inn[Math.floor(Math.random()*inn.length)];
+ const inn=chars.filter(x=>x!==kc),w=kc==='valentina'?'':(inn.filter(x=>x!=='tomas').length?inn.filter(x=>x!=='tomas'):inn)[Math.floor(Math.random()*(inn.filter(x=>x!=='tomas').length||inn.length))];
  const ce=kc==='valentina'?false:(TST.ce===''?Math.random()<.35:TST.ce==='1');
- await db.doc('game/state').set(Object.assign(newState(st,w,buildTrivia(chars),ce,-1),{eh:true,jb:true,ct:true,tw:true,pc:true,pcl:shuf([kc].concat(shuf(chars.filter(x=>x!==kc&&x!=='pilar')).slice(0,2))),hid:'',er:'',ms:kc==='mauricio'&&!ce&&Math.random()<.5}));
+ await db.doc('game/state').set(Object.assign(newState(st,w,buildTrivia(chars),ce,-1),{eh:true,jb:true,ct:true,tw:true,...twSet(),pc:true,pcl:shuf([kc].concat(shuf(chars.filter(x=>x!==kc&&x!=='pilar')).slice(0,2))),hid:'',er:'',ms:kc==='mauricio'&&!ce&&Math.random()<.5}));
  G.pre={};G.preOk=0;try{localStorage.removeItem('tgfake')}catch(e){}window._tgf0=0;HM.sub='';HM.op='';
  for(const ch of chars){if(ch===TST.view)continue;const a={};(PRE[ch]?PRE[ch].al:[]).forEach(x=>{if(x.o)a[x.k]={o:Math.floor(Math.random()*x.o.length),t:dAt(x.d,13)}});const dd={a,ob:dAt(11,12),sn:{}};if(Math.random()<.8)dd.ch=dAt(11,14);G.pre[tuid(ch)]=dd;await db.doc('pre/'+tuid(ch)).set(dd)}
  OB.step=0;OB.list=false;OB.fold=false;G.obDone=false;G.obStep=0;OB.rest=1;
@@ -2389,7 +2402,7 @@ async function botFill(s,ev){
    for(const qi of Object.keys(ans)){await tAct(ans[qi][0],'tv',{q:+qi,v:ans[qi][1]},i)}}
  if(ev.k==='g4q'){const set=COINS[(s.cim||0)%COINS.length];for(const ch of CHIDS){if(skip(ch))continue;const uu=U(ch);if(hasAct(uu,'co',i))continue;await tAct(uu,'co',{n:Math.floor(Math.random()*(set.c.length+1)),ids:[]},i)}}
  if(ev.k==='disp1'&&s.pc&&!skip('pilar')&&G.map.pilar){const a=Math.random()<.6;await tAct(U('pilar'),'pc',a?'ask':'no',i);if(a&&s.pcl&&s.pcl.length)await tAct(U('pilar'),'pcs',pick(s.pcl),i)}
- if(ev.k==='disp1'&&!skip('tomas')&&G.map.tomas)await tAct(U('tomas'),'tw',Math.random()<.5?'in':'back',i);
+ if(ev.k==='disp1'&&!skip('tomas')&&G.map.tomas){const inn=Math.random()<.5;await tAct(U('tomas'),'tw',inn?'in':'back',i);if(inn&&s.twi&&s.twi.length)await tAct(U('tomas'),'tws',1+pick(s.twi),i)}
  if(ev.k==='disp1'&&!skip('joaquin')&&G.map.joaquin)await tAct(U('joaquin'),'jb',(TST.smart?Math.random()<.85:Math.random()<.5)?'bottle':'sober',i);
  if(ev.k==='disp1'&&!skip('ernesto')&&G.map.ernesto)await tAct(U('ernesto'),'hd',Math.random()<.5?'hide':'help',i);
  if(ev.ty==='sv'){for(const ch of al){if(skip(ch))continue;const uu=U(ch);if(hasAct(uu,'sv',i))continue;await tAct(uu,'sv',TST.sui?'s':(Math.random()<.75?'h':'s'),i)}}

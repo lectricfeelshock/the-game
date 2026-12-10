@@ -417,20 +417,24 @@ function snowUpd(){let e=document.getElementById('snowadm');const on=isAdmin&&![
  document.body.append(e)}
 let bellBack=false;
 const bellAt=()=>new Date(new Date(PN()).getFullYear(),11,7,10,0,0).getTime();
-let BGM=null,bgmWant=false,bgmTrk='';
+let BGM=null,bgmWant=false,bgmTrk='',HIT=null,hitI=-2;
 function bgmUpd(){
- const ev=G.state&&G.state.i>=0?EV[G.state.i]:null,fin=ev&&(ev.k==='final'||ev.k==='recap');
- const inGame=!!(G.state&&G.state.i>=0);
- const pre=!!(!inGame&&view!=='admin'&&view!=='sim'&&view!=='ob'&&!TST.on&&PN()<dAt(10,0,0));
- const ri=EV.findIndex(e=>e.k==='retire'),fi=EV.findIndex(e=>e.k==='final');
- const story=!!(inGame&&!fin&&view!=='admin'&&view!=='sim'&&view!=='ob'&&G.state.i>=ri&&G.state.i<fi);
- const trk=(fin||pre)?'music.mp3':story?'story.mp3':'',on=!!trk;
+ const st=G.state,ev=st&&st.i>=0?EV[st.i]:null,fin=ev&&(ev.k==='final'||ev.k==='recap');
+ const inGame=!!(st&&st.i>=0),okv=view!=='admin'&&view!=='sim'&&view!=='ob';
+ const pre=!!(!inGame&&okv&&!TST.on&&PN()<dAt(10,0,0));
+ const fi=EV.findIndex(e=>e.k==='final');
+ const dark=!!(ev&&['black','noise','black2'].includes(ev.k));
+ const story=!!(okv&&!fin&&((inGame&&st.i<fi)||(!inGame&&!TST.on&&st&&G.uidChar[uid]&&PN()>=dAt(10,0,0))));
+ const trk=dark?'':(fin||pre)?'music.mp3':story?'story.mp3':'',on=!!trk;
+ if(!HIT){HIT=new Audio('hit.mp3');HIT.preload='auto';HIT.volume=.5}
+ if(dark&&okv){if(st.i!==hitI){hitI=st.i;if(st.ts>0&&Date.now()-st.ts<8000){try{HIT.currentTime=0}catch(e){}const p=HIT.play();if(p&&p.catch)p.catch(()=>{})}}}else if(!dark)hitI=-2;
  bgmWant=on;
  if(!BGM){if(!on)return;BGM=new Audio(trk);bgmTrk=trk;BGM.loop=true;BGM.preload='auto'}
  if(on&&trk!==bgmTrk){bgmTrk=trk;BGM.src=trk}
  BGM.volume=trk==='story.mp3'?.35:.5;
  if(on){if(BGM.paused){const p=BGM.play();if(p&&p.catch)p.catch(()=>{})}}else if(!BGM.paused)BGM.pause();
 }
+document.addEventListener('pointerdown',()=>{if(HIT&&!HIT.ul){HIT.ul=1;HIT.muted=true;const p=HIT.play();if(p&&p.then)p.then(()=>{HIT.pause();HIT.currentTime=0;HIT.muted=false}).catch(()=>{HIT.muted=false});else HIT.muted=false}},true);
 document.addEventListener('pointerdown',()=>{if(bgmWant&&BGM&&BGM.paused){const p=BGM.play();if(p&&p.catch)p.catch(()=>{})}},true);
 document.addEventListener('visibilitychange',()=>{if(!BGM)return;if(document.hidden){if(!BGM.paused)BGM.pause()}else if(bgmWant&&BGM.paused){const p=BGM.play();if(p&&p.catch)p.catch(()=>{})}});
 window.addEventListener('pagehide',()=>{if(BGM&&!BGM.paused)BGM.pause()});
@@ -2046,6 +2050,8 @@ function rPre(){
  const s=G.state,st=+dec(s.s),me=G.uidChar[uid];
  const c={me,st,cul:me===CUL(st),nm:ch=>G.names[ch]||'',days:daysLeft(),redraw:render,fin:()=>{G.obDone=true;try{db.doc('data/users/'+uid+'/ob').set({d:1})}catch(e){}}};
  if(G.obDone&&OB.step<OBEND)OB.step=OBEND;
+ if(!G.obDone&&!OB.rest){OB.rest=1;if(OB.step===0&&G.obStep>0)OB.step=Math.min(G.obStep,OBEND-1)}
+ if(!G.obDone&&OB.step<OBEND&&OB.step!==(G.obStep||0)){G.obStep=OB.step;try{db.doc('data/users/'+uid+'/ob').set({s:OB.step})}catch(e){}}
  drawOb(c);dirBar();
 }
 const shuf=a=>a.slice().sort(()=>Math.random()-.5);
@@ -2201,8 +2207,10 @@ async function clearGame(){
 }
 const newState=(st,w,qs,ce,i)=>({s:enc(String(st)),w:enc(w),i:i,v:1,br:'',by:'',kv:'',dead:[],top:null,chk:null,qs,qi:0,pts:{},rk:[],ce:!!ce,x:false,esc:false,v1:'',v2:'',v3:'',lis:'',fnd:'',to:[],ti:0,ko:[],top3:[],det:'',mis:{},started:Date.now()});
 async function startGame(){
- const ros=(await listDocs('roster')).filter(r=>r.d&&r.d.done);
- if(ros.length<3){alert('Se necesitan al menos 3 personas completas.');return false}
+ const ros=(await listDocs('roster')).filter(r=>r.d);
+ if(ros.length<3){alert('Se necesitan al menos 3 personas registradas.');return false}
+ const inc=ros.filter(r=>!r.d.done).map(r=>r.d.nombre||r.id);
+ if(inc.length&&!confirm('No han terminado su cuestionario: '+inc.join(', ')+'. ¿Asignar personajes de todos modos? (su trivia será de cultura general)'))return false
  const chars=CHIDS.slice().sort(()=>Math.random()-.5);
  const assign=ros.slice().sort(()=>Math.random()-.5).slice(0,8).map((r,i)=>[r.id,chars[i]]);
  const have=assign.map(x=>x[1]),stories=Object.keys(ST).map(Number).filter(s=>have.includes(CUL(s)));
@@ -2211,6 +2219,7 @@ async function startGame(){
  const favs={};for(const [u,ch] of assign){try{favs[ch]=favTopics(dataOf(await db.doc('players/'+u).get())||{})}catch(e){favs[ch]=[]}}
  const qs=buildTrivia(assign.map(x=>x[1]),favs);
  await clearGame();
+ for(const [u] of assign){try{await db.doc('data/users/'+u+'/ob').delete()}catch(e){}}
  for(const [u,ch] of assign)await db.doc('roles/'+u).set({c:enc(ch)});
  const ce0=Math.random()<.35&&CUL(st)!=='valentina';
  await db.doc('game/state').set(Object.assign(newState(st,w,qs,ce0,-1),{eh:Math.random()<.4,jb:Math.random()<.3,ct:Math.random()<.5,tw:Math.random()<.3,pc:Math.random()<.25,pcl:shuf([CUL(st)].concat(shuf(have.filter(x=>x!==CUL(st)&&x!=='pilar')).slice(0,2))),hid:'',er:'',ms:CUL(st)==='mauricio'&&!ce0&&Math.random()<.4}));
@@ -2350,7 +2359,7 @@ async function startTest(){
  await db.doc('game/state').set(Object.assign(newState(st,w,buildTrivia(chars),ce,-1),{eh:true,jb:true,ct:true,tw:true,pc:true,pcl:shuf([kc].concat(shuf(chars.filter(x=>x!==kc&&x!=='pilar')).slice(0,2))),hid:'',er:'',ms:kc==='mauricio'&&!ce&&Math.random()<.5}));
  G.pre={};G.preOk=0;try{localStorage.removeItem('tgfake')}catch(e){}window._tgf0=0;HM.sub='';HM.op='';
  for(const ch of chars){if(ch===TST.view)continue;const a={};(PRE[ch]?PRE[ch].al:[]).forEach(x=>{if(x.o)a[x.k]={o:Math.floor(Math.random()*x.o.length),t:dAt(x.d,13)}});const dd={a,ob:dAt(11,12),sn:{}};if(Math.random()<.8)dd.ch=dAt(11,14);G.pre[tuid(ch)]=dd;await db.doc('pre/'+tuid(ch)).set(dd)}
- OB.step=0;OB.list=false;OB.fold=false;G.obDone=false;
+ OB.step=0;OB.list=false;OB.fold=false;G.obDone=false;G.obStep=0;OB.rest=1;
  G.state=null;G.map={};G.uidChar={};G.names={};G.acts={};G.rolesFor=0;
  uid=TST.live?TST.real.uid:tuid(TST.view);
  await refreshG(true);
@@ -2560,7 +2569,7 @@ async function autoLogin(dbx){try{const l=JSON.parse(localStorage.getItem('tg_lo
   if(!(P.ans&&P.ans.karaoke)&&resume>KIDX)resume=KIDX;
   isAdmin=!!acc.admin;
   if(P.step>=DONE)await loadPost();
-  try{G.obDone=!!dataOf(await db.doc('data/users/'+uid+'/ob').get())}catch(e){}
+  try{const od=dataOf(await db.doc('data/users/'+uid+'/ob').get());G.obDone=!!(od&&od.d);G.obStep=(od&&od.s)||0}catch(e){}
   if(isAdmin&&/prueba/i.test(location.search+location.hash)){db=pfxDb(db,'test/');TST.live=true}
   await refreshG(true);
   if(isAdmin&&/tv/i.test(location.hash+location.search)){openTV();gameLoop();return}

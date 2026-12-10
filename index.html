@@ -1859,8 +1859,8 @@ async function preLoad(force){
 /* hilos de Mensajes */
 function preThreads(me){
  const P0=PRE[me];if(!P0)return{};const d=preDoc(me),sn=d.sn||{},now=PN(),T={},add=(f,it)=>{(T[f]=T[f]||[]).push(it)};
- if(d.ob&&now>=d.ob+6e4){
-  const ta=d.ob+6e4,tauto=Math.max(dAt(11),ta+36e5);
+ if(d.ob&&now>=d.ob+2e4){
+  const ta=d.ob+2e4,tauto=Math.max(dAt(11),ta+36e5);
   add('Chelo',{t:ta,in:CHELO_MSG,un:!sn.ch,chelo:1,pend:!d.ch&&now<tauto});
   if(d.ch)add('Chelo',{t:d.ch,out:P0.ch});else if(now>=tauto)add('Chelo',{t:tauto,out:P0.ch,auto:1});
  }
@@ -1922,6 +1922,7 @@ function rHome(c){
  if(G.preOk){
   if(!preDoc(c.me).ob&&!G.obSet){G.obSet=1;preSaveFn(d=>d.ob?d:Object.assign(d,{ob:PN()}))}
   if(HM.sub===''){const nx=preNext(c.me);if(nx){HM.sub='al';HM.al=nx.id}}
+  {const ob=preDoc(c.me).ob;clearTimeout(HM.tm);if(ob&&PN()<ob+2e4)HM.tm=setTimeout(()=>{if(HM.sub==='')c.redraw()},ob+2e4-PN()+300)}
  }
  preLoad();
  if(HM.sub===''&&G.preOk&&cheloNew(c.me))return preTeaser(c,'Chelo',()=>{preSaveFn(d=>{const s=Object.assign({},d.sn||{});s.ch=s.ch||PN();return Object.assign(d,{sn:s})});HM.sub='thr';HM.f='Chelo';c.redraw()});

@@ -1461,6 +1461,11 @@ function argBtn(c,t){
  const place=cd=>{const k=out.findIndex(o=>o[0]===cd[0]);if(k>=0){out[k]=cd;return}
   for(let q=out.length-1;q>=0;q--)if(out[q][1]!=='h2'){out[q]=cd;return}out.unshift(cd)};
  if(t>=2&&!c.cul&&c.me==='pilar'&&c.pck&&c.pcsv&&(c.alive||[]).includes(c.pcsv))place([c.pcsv,'h2','Hablé con Chelo para averiguar si logró ver algo. De los tres sospechosos que me dio, yo dudo de '+N(c.pcsv).split(' ')[0]+'.']);
+ /* Tomás se coló: Valentina nota que se ausentó (estudio, hecho 1); Ernesto y Mauricio lo vieron salir de un cuarto cerrado (misteriosa, hecho 2) */
+ if(t>=2&&!c.cul&&c.twe&&!(c.dead||[]).includes(c.me)&&(c.alive||[]).includes('tomas')){
+  if(c.twe==='study'&&c.me==='valentina')place(['tomas','h1','Recordaste que Tomás se ausentó unos minutos de la terraza y volvió nervioso, con el abrigo mojado de nieve, sin querer decir dónde estuvo.']);
+  if(c.twe==='room'&&(c.me==='ernesto'||c.me==='mauricio'))place(['tomas','h2','Recordaste que viste a Tomás salir de una habitación que normalmente está cerrada con llave.']);
+ }
  if(t>=2&&!c.cul&&kil){
   const vivos=x=>(c.alive||[]).includes(x);
   if(c.me==='mauricio'&&MEN.includes(kil)&&(kil!=='joaquin'||c.ce)&&vivos('joaquin'))
@@ -1982,7 +1987,7 @@ function chkState(){
  return{cur:null,res:'n',by:''};
 }
 function stateCtx(s){
- return{fl:flagsOf(s),ce:!!s.ce,pc:!!s.pc,pcl:s.pcl||[],pck:!!s.pck,pcsv:s.pcs||'',pcx:!!s.pcx,ms:!!s.ms,tw:!!s.tw,twr:s.twr||'',twp:s.twp||'study',twi:s.twi||[],v1:s.v1||'',nq:!!s.nq,v2:s.v2||'',v3:s.v3||'',lis:s.lis||'',fnd:s.fnd||'',esc:!!s.esc,to:s.to||[],ti:s.ti||0,ko:s.ko||[],top3:s.top3||[],det:s.det||'',mis:s.mis||{},ra:s.ra||{},cim:s.cim||0,ct:s.ct||0,cn:s.cn||{},eh:!!s.eh,jb:!!s.jb,jbt:s.jbt||'',jbm:!!s.jbm,hid:s.hid||'',er:s.er||'',log:s.log||[],wn:s.wn||{},g1:!!s.g1,rtd:s.rtd||{},cd:s.cd||{},svd:s.svd||{},vd:s.vd||{},ivs:!!s.ivs,hdd:s.hdd||''};
+ return{fl:flagsOf(s),ce:!!s.ce,pc:!!s.pc,pcl:s.pcl||[],pck:!!s.pck,pcsv:s.pcs||'',pcx:!!s.pcx,ms:!!s.ms,tw:!!s.tw,twr:s.twr||'',twp:s.twp||'study',twi:s.twi||[],twe:s.twe||'',v1:s.v1||'',nq:!!s.nq,v2:s.v2||'',v3:s.v3||'',lis:s.lis||'',fnd:s.fnd||'',esc:!!s.esc,to:s.to||[],ti:s.ti||0,ko:s.ko||[],top3:s.top3||[],det:s.det||'',mis:s.mis||{},ra:s.ra||{},cim:s.cim||0,ct:s.ct||0,cn:s.cn||{},eh:!!s.eh,jb:!!s.jb,jbt:s.jbt||'',jbm:!!s.jbm,hid:s.hid||'',er:s.er||'',log:s.log||[],wn:s.wn||{},g1:!!s.g1,rtd:s.rtd||{},cd:s.cd||{},svd:s.svd||{},vd:s.vd||{},ivs:!!s.ivs,hdd:s.hdd||''};
 }
 function liveCtx(){
  const s=G.state,st=+dec(s.s),me=G.uidChar[uid],dead=s.dead||[],ev=EV[s.i];
@@ -2152,7 +2157,7 @@ async function advance(delta){
    {const ta=G.map.tomas&&G.acts[G.map.tomas]&&G.acts[G.map.tomas].tw;
     if(s.tw&&cul!=='tomas'&&!dead0().includes('tomas')&&ta&&ta.e===EVI('disp1')){
      if(ta.v==='back')addp('tomas',3,'ventana: volviste con los otros');
-     else{const tws=G.acts[G.map.tomas].tws,rm=s.twp==='room';addp('tomas',rm?-1:-3,'ventana: te colaste '+(rm?'en la habitación misteriosa':'al estudio'));
+     else{const tws=G.acts[G.map.tomas].tws,rm=s.twp==='room';u.twe=rm?'room':'study';addp('tomas',rm?-1:-3,'ventana: te colaste '+(rm?'en la habitación misteriosa':'al estudio'));
       const it=tws&&tws.e===EVI('disp1')?TWI[tws.v-1]:null;
       if(it){u.twr=it[0];addp('tomas',it[1],'ventana: te llevaste '+it[0])}else u.twr='nada'}}}
    const t3=CHIDS.filter(x=>CHIDS.filter(y=>(pts[y]||0)>(pts[x]||0)).length<3);

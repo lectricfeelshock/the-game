@@ -1195,15 +1195,43 @@ const TFAM_H=[
 ];
 const TKW={'La Pantera Rosa':['pantera'],'Los Picapiedra':['picapiedra','flintstone'],'Hora de aventura':['hora de aventura','adventure'],'Coraje, el perro cobarde':['coraje'],'Billy y Mandy':['billy','mandy'],'Demon Slayer':['demon','kimetsu'],'The Legend of Zelda':['zelda'],'Clash Royale':['clash'],'Bomberman':['bomberman'],'Call of Duty: Modern Warfare III':['call of duty','warfare','cod '],'The Bear':['the bear','bear'],'Breaking Bad':['breaking'],'Yellowstone':['yellowstone'],'Outlander':['outlander'],'Merlí':['merli'],'Rocky':['rocky'],'Spider-Man':['spider','hombre ara'],'Joker':['joker'],'Hércules (Disney)':['hercules'],'Los juegos del hambre':['hambre','hunger'],'Cuestión de tiempo':['cuestion de tiempo','about time'],'Barbie y juguetes':['barbie','bratz','lego','g.i','gi joe','gijoe','muneca'],'Simplemente Alicia':['alicia'],'Tierra de osos':['tierra de osos','brother bear'],'Los padrinos mágicos':['padrinos']};
 const favTopics=P=>{const A=(P&&P.ans)||P||{};const t=['pelicula','serie','juegos','caricatura'].map(k=>String(A[k]||'')).join(' | ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')+' ';return Object.keys(TKW).filter(k=>k!=='Barbie y juguetes'&&TKW[k].some(w=>t.includes(w)))};
+/* cultura general: para quien aún no contesta su cuestionario (fáciles, medias, difíciles) */
+const TGEN=[[
+['¿Cuál es el planeta más grande del Sistema Solar?','Júpiter','Saturno','Neptuno'],
+['¿Cuántos colores tiene el arcoíris?','7','6','8'],
+['¿Cuál es el océano más grande del mundo?','Pacífico','Atlántico','Índico'],
+['¿Cuál es la capital de Japón?','Tokio','Kioto','Osaka'],
+['¿Cuántos jugadores hay por equipo en el campo en un partido de fútbol?','11','9','10'],
+['¿Qué gas respiramos para vivir?','Oxígeno','Nitrógeno','Hidrógeno'],
+['¿Cuál es el animal terrestre más grande?','El elefante africano','La jirafa','El rinoceronte']
+],[
+['¿Qué civilización construyó Chichén Itzá?','Los mayas','Los aztecas','Los incas'],
+['¿En qué año llegó el hombre a la Luna?','1969','1959','1975'],
+['¿Cuál es el río más largo de Sudamérica?','El Amazonas','El Orinoco','El Paraná'],
+['¿Quién pintó «La noche estrellada»?','Vincent van Gogh','Claude Monet','Pablo Picasso'],
+['¿Cuál es el país más grande del mundo por superficie?','Rusia','Canadá','China'],
+['¿Qué país ganó el Mundial de fútbol de 2022?','Argentina','Francia','Brasil'],
+['¿Qué elemento químico tiene el símbolo Au?','Oro','Plata','Aluminio'],
+['¿Cuántos huesos tiene el cuerpo de un adulto?','206','186','256']
+],[
+['¿Quién escribió «Cien años de soledad»?','Gabriel García Márquez','Mario Vargas Llosa','Julio Cortázar'],
+['¿Cuál es la capital de Australia?','Canberra','Sídney','Melbourne'],
+['¿En qué año cayó el Muro de Berlín?','1989','1991','1985'],
+['¿Qué metal es líquido a temperatura ambiente?','El mercurio','El plomo','El estaño'],
+['¿Quién formuló la teoría de la relatividad?','Albert Einstein','Isaac Newton','Niels Bohr'],
+['¿Cuál es el desierto cálido más grande del mundo?','El Sahara','El Gobi','El Kalahari']
+]];
 function buildTrivia(chars,favs){
  favs=favs||{};
  const sh=a=>a.slice().sort(()=>Math.random()-.5),all=Object.keys(TTOP).filter(k=>k!=='Barbie y juguetes'),order=sh(chars),out=[],used=new Set();
  const lv=[[0,1],[0,1],[2,3],[2,3],[4]],plan={};
- order.forEach(ch=>{const f=(favs[ch]||[]).length?favs[ch]:all,tp=[],cnt={};
+ order.forEach(ch=>{if(Object.prototype.hasOwnProperty.call(favs,ch)&&!(favs[ch]||[]).length){plan[ch]=[0,1,2,3,4].map(()=>'__gen');return}
+  const f=(favs[ch]||[]).length?favs[ch]:all,tp=[],cnt={};
   for(let j=0;j<5;j++){const min=Math.min(...f.map(x=>cnt[x]||0));const c=sh(f.filter(x=>(cnt[x]||0)===min))[0];cnt[c]=(cnt[c]||0)+1;tp.push(c)}
   plan[ch]=sh(tp)});
  const R=[2,2,4,4,8];
  R.forEach((p,j)=>sh(order).forEach(ch=>{const tp=plan[ch][j];let t=null;
+  if(tp==='__gen'){const tier=TGEN[j<2?0:j<4?1:2];let c=sh(tier).find(x=>!used.has(ch+'|'+x[0]))||sh(tier)[0];used.add(ch+'|'+c[0]);const o=sh([c[1],c[2],c[3]]);out.push({q:c[0],o,a:enc(String(o.indexOf(c[1]))),to:ch,p,tp:'Cultura general'});return}
   for(const ix of sh(lv[j])){const c=TTOP[tp][ix];if(!used.has(ch+'|'+c[0])){t=c;break}}
   if(!t)t=TTOP[tp][sh(lv[j])[0]];used.add(ch+'|'+t[0]);
   const o=sh([t[1],t[2],t[3]]);out.push({q:t[0],o,a:enc(String(o.indexOf(t[1]))),to:ch,p,tp})}));

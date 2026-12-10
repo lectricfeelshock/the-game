@@ -1808,7 +1808,7 @@ const ICON={
 };
 /* ---- alertas previas (11–23 dic): mensajes, decisiones ocultas, reacciones ---- */
 function PN(){try{const f=isAdmin&&localStorage.getItem('tgfake');if(f){const t=Date.parse(f);if(t){if(!window._tgf0)window._tgf0=Date.now();return t+(Date.now()-window._tgf0)}}}catch(e){}return Date.now()}
-try{const q=new URLSearchParams(location.search).get('t');if(q!==null){q?localStorage.setItem('tgfake',q):localStorage.removeItem('tgfake')}}catch(e){}
+try{const q=new URLSearchParams(location.search).get('t');if(q!==null){q?localStorage.setItem('tgfake',q):localStorage.removeItem('tgfake')}else localStorage.removeItem('tgfake')}catch(e){}
 const CHELO_MSG='Soy Chelo. Don Aurelio quiere saber quién viene a la cena del 24. ¿Confirmas que vienes?';
 const PRE={
 mauricio:{ch:'Confirmado, Chelo. Voy a tratar de salir temprano del hospital.',al:[

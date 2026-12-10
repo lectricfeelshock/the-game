@@ -417,13 +417,18 @@ function snowUpd(){let e=document.getElementById('snowadm');const on=isAdmin&&![
  document.body.append(e)}
 let bellBack=false;
 const bellAt=()=>new Date(new Date(PN()).getFullYear(),11,7,10,0,0).getTime();
-let BGM=null,bgmWant=false;
+let BGM=null,bgmWant=false,bgmTrk='';
 function bgmUpd(){
  const ev=G.state&&G.state.i>=0?EV[G.state.i]:null,fin=ev&&(ev.k==='final'||ev.k==='recap');
  const inGame=!!(G.state&&G.state.i>=0);
- const on=!!(fin||(!inGame&&view!=='admin'&&view!=='sim'&&view!=='ob'&&!TST.on&&PN()<dAt(10,0,0)));
+ const pre=!!(!inGame&&view!=='admin'&&view!=='sim'&&view!=='ob'&&!TST.on&&PN()<dAt(10,0,0));
+ const ri=EV.findIndex(e=>e.k==='retire'),fi=EV.findIndex(e=>e.k==='final');
+ const story=!!(inGame&&!fin&&view!=='admin'&&view!=='sim'&&view!=='ob'&&G.state.i>=ri&&G.state.i<fi);
+ const trk=(fin||pre)?'music.mp3':story?'story.mp3':'',on=!!trk;
  bgmWant=on;
- if(!BGM){if(!on)return;BGM=new Audio('music.mp3');BGM.loop=true;BGM.volume=.5;BGM.preload='auto'}
+ if(!BGM){if(!on)return;BGM=new Audio(trk);bgmTrk=trk;BGM.loop=true;BGM.preload='auto'}
+ if(on&&trk!==bgmTrk){bgmTrk=trk;BGM.src=trk}
+ BGM.volume=trk==='story.mp3'?.35:.5;
  if(on){if(BGM.paused){const p=BGM.play();if(p&&p.catch)p.catch(()=>{})}}else if(!BGM.paused)BGM.pause();
 }
 document.addEventListener('pointerdown',()=>{if(bgmWant&&BGM&&BGM.paused){const p=BGM.play();if(p&&p.catch)p.catch(()=>{})}},true);

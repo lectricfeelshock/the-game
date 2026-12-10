@@ -2272,7 +2272,8 @@ async function startGame(){
  const assign=ros.slice().sort(()=>Math.random()-.5).slice(0,8).map((r,i)=>[r.id,chars[i]]);
  const have=assign.map(x=>x[1]),stories=Object.keys(ST).map(Number).filter(s=>have.includes(CUL(s)));
  if(!stories.length){alert('Con tan pocos jugadores no se puede armar la historia.');return false}
- const st=stories[Math.floor(Math.random()*stories.length)],inn=have.filter(x=>x!==CUL(st)),w=CUL(st)==='valentina'?'':(inn.filter(x=>x!=='tomas').length?inn.filter(x=>x!=='tomas'):inn)[Math.floor(Math.random()*(inn.filter(x=>x!=='tomas').length||inn.length))];
+ const uOf=ch=>(assign.find(x=>x[1]===ch)||[])[0],pool0=Math.random()<.6?stories.filter(x=>!['yes','gerardo','dali'].includes(uOf(CUL(x)))):stories,pool=pool0.length?pool0:stories;
+ const st=pool[Math.floor(Math.random()*pool.length)],inn=have.filter(x=>x!==CUL(st)),w=CUL(st)==='valentina'?'':(inn.filter(x=>x!=='tomas').length?inn.filter(x=>x!=='tomas'):inn)[Math.floor(Math.random()*(inn.filter(x=>x!=='tomas').length||inn.length))];
  const favs={};for(const [u,ch] of assign){try{favs[ch]=favTopics(dataOf(await db.doc('players/'+u).get())||{})}catch(e){favs[ch]=[]}}
  const qs=buildTrivia(assign.map(x=>x[1]),favs);
  await clearGame();

@@ -421,10 +421,10 @@ let BGM=null,bgmWant=false,bgmTrk='',HIT=null,hitI=-2;
 function bgmUpd(){
  const st=G.state,ev=st&&st.i>=0?EV[st.i]:null,fin=ev&&(ev.k==='final'||ev.k==='recap');
  const inGame=!!(st&&st.i>=0),okv=view!=='admin'&&view!=='sim'&&view!=='ob';
- const pre=!!(!inGame&&okv&&!TST.on&&PN()<dAt(10,0,0));
+ const pre=!!(!inGame&&okv&&!TST.on&&PN()<dAt(9,0,0));
  const fi=EV.findIndex(e=>e.k==='final');
  const dark=!!(ev&&['black','noise','black2'].includes(ev.k));
- const story=!!(okv&&!fin&&((inGame&&st.i<fi)||(!inGame&&!TST.on&&st&&G.uidChar[uid]&&PN()>=dAt(10,0,0))));
+ const story=!!(okv&&!fin&&((inGame&&st.i<fi)||(!inGame&&!TST.on&&st&&G.uidChar[uid]&&PN()>=dAt(9,0,0))));
  const trk=dark?'':(fin||pre)?'music.mp3':story?'story.mp3':'',on=!!trk;
  if(!HIT){HIT=new Audio('hit.mp3');HIT.preload='auto';HIT.volume=.5}
  if(dark&&okv){if(st.i!==hitI){hitI=st.i;if(st.ts>0&&Date.now()-st.ts<8000){try{HIT.currentTime=0}catch(e){}const p=HIT.play();if(p&&p.catch)p.catch(()=>{})}}}else if(!dark)hitI=-2;
@@ -450,7 +450,7 @@ function render0(){
  if(view==='sim')return renderSim();
  if(view==='ob')return renderObPrev();
  if(view==='admin')return renderAdmin();
- if(!pv&&G.state&&G.uidChar[uid]){if(G.state.i>=0)return rGame();if(daysLeft()<=14||TST.on)return rPre()}
+ if(!pv&&G.state&&G.uidChar[uid]){if(G.state.i>=0)return rGame();if(daysLeft()<=15||TST.on)return rPre()}
  if(!pv&&!bellBack&&P.step<DONE&&PN()>=bellAt())return rBell(((P.reg||{}).nombre||'').split(' ')[0],h('div',{class:'foot'}),true);
  const s=S[P.step];
  if(s.t==='intro')return rIntro();
@@ -1998,7 +1998,7 @@ function rHome(c){
  const pd=G.preOk?prePending(c.me):[],un=G.preOk?preUnread(c.me):0;
  return frameX(2,'',cdEl(c.days)||'',h('h1',{style:'font-size:46px;margin:6px 0 24px'},'the',h('br'),'game'),h('div',{class:'tiles two'},tile('env','Invitación de Don Aurelio','inv'),tile('me','Quién soy','me'),tile('fam','La familia','fam'),(()=>{const b=tile('msg','Mensajes','msg');if(un)b.append(h('span',{class:'bdg'},String(un)));return b})()),pd.length?h('button',{class:'plus',onclick:()=>{HM.sub='al';HM.al=pd[0].id;c.redraw()}},'Tienes una decisión pendiente'):'');
 }
-const cdEl=d=>{d=d===undefined?daysLeft():d;if(d<0||d>14)return null;return h('div',{class:'cd'},cdTxt(d))};
+const cdEl=d=>{d=d===undefined?daysLeft():d;if(d<0||d>15)return null;return h("div",{class:"cd"},cdTxt(d))};
 function daysLeft(){const n=new Date(PN()),a=new Date(n.getFullYear(),n.getMonth(),n.getDate()),t=new Date(n.getFullYear(),11,24);return Math.round((t-a)/864e5)}
 
 /* ---- estado en vivo ---- */

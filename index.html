@@ -761,7 +761,7 @@ function lobbyDet(c){
 }
 const scoreCards=c=>{const p=c.pts||{};return CHIDS.map(x=>[x,p[x]||0]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([x,v],i)=>({l:(i+1)+'° lugar',t:N(x),x:v+' puntos'+(c.nm&&c.nm(x)?' · '+c.nm(x):'')}))};
 const EV=[
-{k:'camino',tm:'10:00 pm',ti:'Vas en camino',th:4,ar:16,f:c=>({title:'vas en camino',body:['La hacienda ya te espera. Don Aurelio abrió el portón.'],cards:[{l:'esta noche eres',t:CH[c.me].n,x:CH[c.me].r+'.'}]})},
+{k:'camino',tm:'10:15 pm',ti:'Vas en camino',th:4,ar:16,f:c=>({title:'vas en camino',body:['La hacienda ya te espera. Don Aurelio abrió el portón.'],cards:[{l:'esta noche eres',t:CH[c.me].n,x:CH[c.me].r+'.'}]})},
 {k:'lobby',tm:'8:15 pm',ti:'Bienvenida y fichas',th:0,ar:0,f:c=>({title:'Nochebuena en Hacienda Escarcha',body:['Parras, Coahuila. 24 de diciembre. Don Aurelio Montalvo reunió a su familia y a su gente de confianza para una noche que nadie va a olvidar.','Afuera nieva sobre los viñedos y las velas tiemblan con cada corriente de aire. Chelo reparte copas; todos sonríen, pero nadie se mira de frente.'],cards:[{l:'tu personaje',t:CH[c.me].n,x:CH[c.me].r+'.'}],ui:lobbyDet(c)})},
 {k:'g1',tm:'8:40 pm',ti:'Juego 1: la maleta navideña (memoria)',th:1,ar:2,f:c=>({title:'juego 1 · la maleta navideña',body:['Don Aurelio, copa en mano: «Aquí no hay invitados, todos son familia. ¡A jugar!»'],cards:[{l:'reglas',t:'Por turnos: «en mi maleta navideña llevo…»',x:'Repitan todo lo anterior y agreguen un objeto. Son tres vueltas.'}]})},
 {k:'g1res',tm:'8:50 pm',ti:'Maleta: cuenta los errores de cada quien',th:2,ar:7,f:c=>g1Screen(c)},
@@ -2453,7 +2453,7 @@ function gameLoop(){if(gTimer)return;gTimer=setInterval(gameTick,2500)}
 async function autoStart(){
  if(!db||TST.on||TST.live||pv)return;
  const s=G.state;if(!s||s.i>=2)return;
- const n=new Date(),y=n.getFullYear(),T=[[22,0],[22,15],[22,40]].map(x=>new Date(y,11,24,x[0],x[1]));
+ const n=new Date(),y=n.getFullYear(),T=[[22,15],[22,30],[22,55]].map(x=>new Date(y,11,24,x[0],x[1]));
  let tg=-1;T.forEach((t,i)=>{if(n>=t)tg=i});
  if(tg>s.i){try{await db.doc('game/state').set(Object.assign({},s,{i:tg,ts:Date.now(),v:(s.v||0)+1}));await refreshG(true)}catch(e){}}
 }

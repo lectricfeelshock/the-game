@@ -2721,6 +2721,7 @@ function renderTV0(){
   const art=h('div',{class:'tvart'});artBuild(ar,art);
   const txt=h('div',{class:'tvtxt'},h('h2',null,title),body.map(p=>h('p',null,p)),ui||'',h('div',{class:'tvcards'},cards.map(cardEl)));
   const cd=!s?cdEl():null;if(cd)txt.append(cd);
+  if(!s||s.i<=0)txt.append(h('div',{style:'margin-top:2.5vh;text-align:center'},h('img',{src:'img/qr.png',style:'height:34vh;border-radius:2vh'}),h('p',{style:'font-size:2.2vh;opacity:.85'},'escanea para entrar · the-game-tan.vercel.app')));
   if(ev&&ev.k==='g4res'){const set=COINS[(s.cim||0)%COINS.length],im=h('div',{class:'tvci',style:'height:auto;width:50vw;flex:none'},h('img',{src:set.src}));
    set.c.forEach(p=>im.append(h('div',{class:'cv-m miss',style:'left:'+p[0]*100+'%;top:'+p[1]*100+'%;width:3vw;height:3vw;margin:-1.5vw 0 0 -1.5vw;border-width:.3vw'})));
    wrap.append(im,txt)}

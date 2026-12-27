@@ -574,8 +574,7 @@ async function renderAdmin(){
  else gb.append(h('button',{class:'ab',onclick:async()=>{if(await startGame()){await refreshG(true);renderAdmin()}}},'asignar personajes'));
  if(G.state&&G.uidChar[uid])gb.append(h('button',{class:'ab',onclick:()=>{NYP.step=0;view='nyp';render()}},'preview new years Eve'));
  if(G.state)gb.append(h('button',{class:'ab',onclick:async()=>{const on=!G.state.ny;if(!confirm(on?'¿Cerrar la Nochebuena y mostrar el cierre y New Year\'s Eve a TODOS los jugadores?':'¿Quitar el cierre de New Year\'s Eve?'))return;try{await db.doc('game/state').set(Object.assign({},G.state,{ny:on,v:(G.state.v||0)+1}));await refreshG(true)}catch(e){alert('no se pudo')}renderAdmin()}},G.state.ny?'New Year\'s Eve: activo (tocar para quitar)':'cerrar Nochebuena → New Year\'s Eve (a todos)'));
- if(G.state)gb.append(h('button',{class:'ab',onclick:async()=>{const on=!G.state.chp;if(!confirm(on?'¿Activar a Chelo (Alejo viene)?':'¿Desactivar a Chelo (Alejo no viene)?'))return;alert(await patchGame(on));await refreshG(true);renderAdmin()}},G.state.chp?'Alejo/Chelo: activa (tocar para quitar)':'Alejo viene (activar a Chelo)'));
- gb.append(h('button',{class:'ab',onclick:openTV},'modo tele (proyectar)'),h('button',{class:'ab',onclick:openSim},'simulador de alertas'),h('button',{class:'ab',onclick:openOb},'cuenta regresiva (vista previa)'),h('button',{class:'ab',onclick:()=>openTest()},'partida de prueba (bots)'),h('button',{class:'ab',onclick:()=>openTest(true)},'prueba en vivo (cel + tele)'));
+ gb.append(h('button',{class:'ab',onclick:openTV},'modo tele (proyectar)'),h('button',{class:'ab',onclick:()=>openTest()},'partida de prueba (bots)'),h('button',{class:'ab',onclick:()=>openTest(true)},'prueba en vivo (cel + tele)'));
  wrap.append(gb);
  rows.sort((a,b)=>((a.d.reg&&a.d.reg.nombre)||'').localeCompare((b.d.reg&&b.d.reg.nombre)||'')).forEach(({d:r})=>{
   const a=r.ans||{},g=r.reg||{};
@@ -2290,8 +2289,7 @@ function rNY(prev){
  if(st===2){const k=me===kil&&NYK[me];
   return frameX(0,artEl(0),tag,h('h2',null,'así terminó la Nochebuena'),
    P('La Nochebuena en Hacienda Escarcha transcurrió bajo una calma engañosa. Don Aurelio, de un humor que nadie le conocía, brindó, bromeó y recorrió la sala con la copa en alto. Eran los demás quienes no sabían dónde poner las manos: cada sonrisa llevaba un cálculo y cada silencio, un miedo. Chelo, con las manos inquietas, retiraba platos que nadie había terminado.'),
-   P('Llegó la cena y, con ella, sus palabras. Se hizo un silencio denso; hasta las velas parecieron contener el aliento. Pero Don Aurelio no acusó ni reveló nada. Habló de la casa, del año y de la familia, y entre una frase y otra dejó caer, para cada uno, una insinuación tan precisa como imposible de reclamar. Nadie pudo protestar. Nadie, tampoco, quedó tranquilo.'),
-   NYH[me]?cardEl({l:'lo que te dijo Don Aurelio',t:'«'+NYH[me]+'»',x:'Al decirlo, sus ojos se detuvieron en ti un instante de más.'}):'',
+   P('Llegó la cena y, con ella, sus palabras. Se hizo un silencio denso; hasta las velas parecieron contener el aliento. Pero Don Aurelio no acusó ni reveló nada. Habló de la casa, del año y de la familia, y nadie, pese al alivio, quedó tranquilo.'),
    P('Al despedir la noche, alzó la copa por última vez: «Los espero el 31, en la parrillada de fin de año. Y que sea más temprano.»'),
    k?cardEl({l:'solo tú lo sabes',tone:'k',t:'tu noche',x:k+' Don Aurelio sigue vivo, y el 31 ofrece otra oportunidad.'}):'',foot(false,next))}
  if(st===3){theme(0);return frameX(0,'',h('div',{style:'text-align:center;padding:70px 0 40px'},h('h1',{style:'font-size:64px;line-height:1'},'the',h('br'),'game'),h('p',{class:'hint big',style:'letter-spacing:.35em;text-transform:uppercase;margin-top:18px'},'new years eve')),foot(false,next))}

@@ -1901,14 +1901,14 @@ const relRole=k=>k==='aurelio'?'dueño de Hacienda Escarcha':k==='chelo'?'ama de
 const relRows=c=>relKeys(c).map(k=>h('div',{class:'ccard'},h('div',{class:'cl'},relName(k)+nmS(c,k)),h('div',{class:'cx',style:'margin:0;font-size:16px'},REL[c.me][k])));
 const meCard=c=>h('div',{class:'ccard'},h('div',{class:'cl'},'tu personaje'),h('div',{class:'ct'},CH[c.me].n),h('div',{class:'cx'},CH[c.me].d));
 const NYI={
- pilar:'El piano suena distinto cuando afuera huele a carbón. Ven con las manos listas: la parrilla no tiene música sin ti.',
- joaquin:'Guardé el mejor corte del año para ti. Sin prisas: lo que haya que hablar puede esperar a la sobremesa.',
- mauricio:'La parrilla se prende a las siete y te guardé el asiento junto al mío. Por esta vez, sin guardias ni llamadas.',
- renata:'Este año quiero fotos, no entrevistas. Trae tu cámara y tus recuerdos: el humo de la parrilla suelta las lenguas.',
- ernesto:'Dejemos los papeles en el cajón. Hay carne, vino y una tarde larga entre hermanos para cerrar el año.',
- sofia:'Trae tu buen ojo y tu mejor sonrisa. Hay una pieza nueva en el salón que quiero que veas antes del brindis.',
- valentina:'Tu lugar en la mesa sigue siendo el de siempre. Trae a quien quieras; quien cena en mi casa debe acostumbrarse a mí.',
- tomas:'La mesa es larga y siempre cabe uno más. Trae hambre y buenos modos: el año nuevo da segundas oportunidades.'
+ pilar:'El piano no suena igual desde la última vez. Vuelve a tocarlo mientras se enciende la parrilla: la tarde pide música.',
+ joaquin:'Reservé el mejor corte del año para mi amigo más antiguo. Hay conversaciones que merecen sobremesa, y la nuestra lleva demasiado tiempo esperando.',
+ mauricio:'Te guardé el asiento junto al mío. Por una tarde deja el hospital en su sitio: hay demasiados años de prisa entre nosotros.',
+ renata:'Trae la cámara y deja la libreta. Quiero que mires la casa sin buscar nada en ella, aunque el humo, dicen, suelta las lenguas.',
+ ernesto:'Deja los papeles en el cajón, hermano. Habrá carne, vino y una tarde larga para decir lo que tantos años de silencio no han dicho.',
+ sofia:'Hay una pieza nueva en el salón y solo tu ojo sabrá darle su valor. Ven con tu mejor sonrisa: la tarde promete.',
+ valentina:'Tu lugar sigue puesto en mi mesa, como siempre. Trae a quien quieras: quien cena en mi casa debe aprender a conocerme.',
+ tomas:'La mesa es larga y siempre cabe uno más. Ven con hambre y buenos modos: el año nuevo suele conceder segundas oportunidades.'
 };
 const invPaper=(c,extra)=>{const m=CH[c.me];if(G.state&&G.state.ny)return h('div',{class:'paper'+(extra||'')},h('div',{class:'lb'},'parrillada de fin de año'),h('h2',null,'Para '+m.n.split(' ')[0]),h('p',null,NYI[c.me]||''),h('p',{style:'margin-top:12px'},'31 de diciembre · 7 p.m. · Hacienda Escarcha.'),h('b',null,'— Don Aurelio'));return h('div',{class:'paper'+(extra||'')},h('div',{class:'lb'},'invitación de don aurelio'),h('h2',null,(m.f?'Querida ':'Querido ')+m.n.split(' ')[0]),h('p',null,(G.state&&G.state.ny)?(NYI[c.me]||m.inv.replace(/esta noche/g,'ese día')):m.inv),h('p',{style:'margin-top:12px'},(G.state&&G.state.ny)?'Te espero el 31 de diciembre, a las 7 p.m., en Hacienda Escarcha, para la parrillada de fin de año.':'Te espero el 24 de diciembre en Hacienda Escarcha.'),h('b',null,'— Aurelio Montalvo'))};
 const drawOb=c=>{storyMode=true;return OB.step<OBEND?renderOb(c):rHome(c)};
@@ -2254,24 +2254,24 @@ function rGame(){const c=liveCtx(),ev=EV[G.state.i];showEvent(ev,c);app.classLis
 
 /* ---- cierre de Nochebuena → New Year's Eve ---- */
 const NYK={
- sofia:'Mauricio no se despegó de ti en toda la noche. Buscaste el momento para quedarte a solas con Don Aurelio, pero nunca llegó.',
- mauricio:'Entre las llamadas del trabajo y Sofía pegada a ti, nunca encontraste el momento para quedarte a solas con tu padre.',
- valentina:'Don Aurelio estuvo de buen humor y rodeado de gente toda la noche. Por más que lo buscaste, no hubo manera de quedarte a solas con él.',
- tomas:'Chelo estuvo pendiente de ti toda la noche: cada vez que te quedabas solo, ella aparecía con una charola o un pretexto. Era casi sorprendente.',
- joaquin:'Los nervios te ganaron y bebiste de más. No estabas en tus cinco sentidos para arriesgarte a algo que podía salir muy mal.',
- ernesto:'Don Aurelio te endulzó el oído y te movió algo por dentro. Al final es tu hermano, es familia, y entraste en duda: no lo hiciste.',
- renata:'Encontraste un álbum de fotos de tu mamá con Don Aurelio y te dio remordimiento: ella lo quería demasiado. Ya no estabas segura de que lo que ibas a hacer fuera correcto.',
- pilar:'Todos te observaban y casi no te despegaste del piano. No encontraste cómo hablar a solas con Don Aurelio.'
+ sofia:'Mauricio no te soltó en toda la noche: su mano en tu espalda, su sombra sobre la tuya. Esperaste el instante de quedarte a solas con Don Aurelio, pero ese instante nunca llegó.',
+ mauricio:'Las llamadas del trabajo y Sofía, aferrada a tu brazo, te fueron robando cada oportunidad. Buscaste un momento a solas con tu padre y el reloj te lo negó.',
+ valentina:'Don Aurelio no se separó de la gente ni un instante: su buen humor era un muro de testigos. Lo buscaste con la mirada toda la noche, pero jamás se quedó solo.',
+ tomas:'Chelo parecía adivinar tus pasos. Cada vez que te quedabas solo aparecía con una charola, una excusa o una pregunta. Era casi inquietante la puntualidad de su vigilancia.',
+ joaquin:'El miedo te empujó a la copa, y la copa te quitó la lucidez. Con la mente nublada no era hora de jugártelo todo; tuviste que dejarlo pasar.',
+ ernesto:'Las palabras de Aurelio, dulces como nunca, te tomaron desprevenido. Es tu hermano, y la sangre habló más fuerte que el rencor: la duda te detuvo.',
+ renata:'Encontraste un álbum de fotografías y, en ellas, a tu madre mirándolo con una ternura que no esperabas. El remordimiento te alcanzó: ya no estabas segura de que lo que ibas a hacer fuera justo.',
+ pilar:'Los ojos de la familia te siguieron toda la noche y el piano te ató a su banco. Cada vez que intentaste acercarte a Don Aurelio, había alguien mirando.'
 };
 const NYH={
- pilar:'Hay quien toca de memoria una canción que nadie le enseñó. Algún día sabrá quién se la cantaba.',
- joaquin:'Los buenos socios llevan las cuentas claras. Y los libros, tarde o temprano, siempre se abren.',
- mauricio:'Hay firmas que pesan más que una herencia.',
- renata:'Hay quien busca la verdad en los lugares equivocados. La mía la contaré cuando yo quiera.',
- ernesto:'Hay hermanos que guardan papeles que otros prefieren no volver a leer.',
- sofia:'Todo en esta casa tiene dueño, aunque no todo el que lo vende lo sea. Y las promesas duran lo que dura un brindis.',
- valentina:'Quien quiere irse lejos debería despedirse primero de quien lo vio nacer.',
- tomas:'A mí me gusta saber quién se sienta a mi mesa, con qué nombre y de dónde viene.'
+ pilar:'Hay melodías que se aprenden sin que nadie las enseñe. Quien las toca, tarde o temprano, pregunta quién las cantaba.',
+ joaquin:'Un buen socio sabe que las cuentas, por mucho que se escondan, siempre acaban sobre la mesa.',
+ mauricio:'Hay firmas que pesan más que cualquier herencia, y no todas se estampan con tinta.',
+ renata:'Hay verdades que se pierden buscándolas en los cajones equivocados. La mía la diré cuando yo decida.',
+ ernesto:'Los hermanos heredan un apellido y unos cuantos silencios. A veces los silencios pesan más.',
+ sofia:'En esta casa todo tiene dueño, aunque no siempre sea quien lo vende. Y las promesas, como el vino, se avinagran si se guardan mal.',
+ valentina:'Quien planea marcharse debería despedirse antes de quien la vio nacer, y no por la puerta de atrás.',
+ tomas:'Prefiero saber quién se sienta a mi mesa: con qué nombre llegó y qué dejó atrás.'
 };
 const NYP={step:0};
 const nyDone=u=>{try{return localStorage.getItem('tgny_'+u)==='1'}catch(e){return false}};
@@ -2289,11 +2289,11 @@ function rNY(prev){
   return frameX(1,artEl(0),tag,h('h2',null,'tu puesto'),h('h1',{style:'font-size:64px;margin:8px 0'},r.pos+'.º'),P('lugar de '+r.n+' jugadores'),cardEl({l:'tus puntos',t:r.v+(Math.abs(r.v)===1?' punto':' puntos'),x:'Estos puntos se conservan para la noche del 31.'}),foot(false,next))}
  if(st===2){const k=me===kil&&NYK[me];
   return frameX(0,artEl(0),tag,h('h2',null,'así terminó la Nochebuena'),
-   P('Don Aurelio estuvo animado y de buen humor toda la fiesta. Los incómodos eran los demás: se removían en sus sillas, con miedo de que soltara sus secretos frente a todos. Chelo, un poco nerviosa, iba y venía de la cocina.'),
-   P('En la cena pidió unas palabras y la tensión se podía cortar con cuchillo. Pero no reveló nada: solo lanzó indirectas, una para cada uno, tan veladas que solo quien las entendía sabía que hablaban de él.'),
-   NYH[me]?cardEl({l:'lo que te dijo Don Aurelio',t:'«'+NYH[me]+'»',x:'Levantó la copa y te miró un segundo de más.'}):'',
-   P('Antes de despedirse, levantó la copa una vez más: «Los espero el 31 para la parrillada de fin de año. Y que sea más temprano.»'),
-   k?cardEl({l:'solo tú lo sabes',tone:'k',t:'tu noche',x:k+' Pero Don Aurelio sigue vivo y el 31 habrá otra oportunidad.'}):'',foot(false,next))}
+   P('La Nochebuena en Hacienda Escarcha transcurrió bajo una calma engañosa. Don Aurelio, de un humor que nadie le conocía, brindó, bromeó y recorrió la sala con la copa en alto. Eran los demás quienes no sabían dónde poner las manos: cada sonrisa llevaba un cálculo y cada silencio, un miedo. Chelo, con las manos inquietas, retiraba platos que nadie había terminado.'),
+   P('Llegó la cena y, con ella, sus palabras. Se hizo un silencio denso; hasta las velas parecieron contener el aliento. Pero Don Aurelio no acusó ni reveló nada. Habló de la casa, del año y de la familia, y entre una frase y otra dejó caer, para cada uno, una insinuación tan precisa como imposible de reclamar. Nadie pudo protestar. Nadie, tampoco, quedó tranquilo.'),
+   NYH[me]?cardEl({l:'lo que te dijo Don Aurelio',t:'«'+NYH[me]+'»',x:'Al decirlo, sus ojos se detuvieron en ti un instante de más.'}):'',
+   P('Al despedir la noche, alzó la copa por última vez: «Los espero el 31, en la parrillada de fin de año. Y que sea más temprano.»'),
+   k?cardEl({l:'solo tú lo sabes',tone:'k',t:'tu noche',x:k+' Don Aurelio sigue vivo, y el 31 ofrece otra oportunidad.'}):'',foot(false,next))}
  if(st===3){theme(0);return frameX(0,'',h('div',{style:'text-align:center;padding:70px 0 40px'},h('h1',{style:'font-size:64px;line-height:1'},'the',h('br'),'game'),h('p',{class:'hint big',style:'letter-spacing:.35em;text-transform:uppercase;margin-top:18px'},'new years eve')),foot(false,next))}
  if(st===4){const env=h('div',{class:'env'},h('div',{class:'bk'}),h('div',{class:'lt'}),h('div',{class:'fr'}),h('div',{class:'fl'}),h('div',{class:'sl'}));env.onclick=()=>{if(env.classList.contains('open'))return;env.classList.add('open');setTimeout(next,1300)};return frameX(2,h('div',{class:'art',style:'margin-top:46px'},env),h('h2',{style:'margin-top:14px'},'una invitación de Don Aurelio'),h('p',{class:'hint'},'tócala para abrirla'))}
  if(st===5){const paper=invPaper(c,NYP.fold?' fold':'');const f=foot(false,()=>{if(NYP.fold)return;NYP.fold=true;render();setTimeout(()=>{NYP.fold=false;fin()},950)},'Guardar invitación');return frameX(4,'',paper,f)}

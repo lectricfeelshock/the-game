@@ -2263,6 +2263,16 @@ const NYK={
  renata:'Encontraste un álbum de fotos de tu mamá con Don Aurelio y te dio remordimiento: ella lo quería demasiado. Ya no estabas segura de que lo que ibas a hacer fuera correcto.',
  pilar:'Todos te observaban y casi no te despegaste del piano. No encontraste cómo hablar a solas con Don Aurelio.'
 };
+const NYH={
+ pilar:'Hay quien toca de memoria una canción que nadie le enseñó. Algún día sabrá quién se la cantaba.',
+ joaquin:'Los buenos socios llevan las cuentas claras. Y los libros, tarde o temprano, siempre se abren.',
+ mauricio:'Hay firmas que pesan más que una herencia.',
+ renata:'Hay quien busca la verdad en los lugares equivocados. La mía la contaré cuando yo quiera.',
+ ernesto:'Hay hermanos que guardan papeles que otros prefieren no volver a leer.',
+ sofia:'Todo en esta casa tiene dueño, aunque no todo el que lo vende lo sea. Y las promesas duran lo que dura un brindis.',
+ valentina:'Quien quiere irse lejos debería despedirse primero de quien lo vio nacer.',
+ tomas:'A mí me gusta saber quién se sienta a mi mesa, con qué nombre y de dónde viene.'
+};
 const NYP={step:0};
 const nyDone=u=>{try{return localStorage.getItem('tgny_'+u)==='1'}catch(e){return false}};
 function nyRank(c){const p=c.pts||{},me=c.me,v=p[me]||0,pos=1+CHIDS.filter(x=>(p[x]||0)>v).length;return{pos,v,n:CHIDS.length}}
@@ -2279,9 +2289,10 @@ function rNY(prev){
   return frameX(1,artEl(0),tag,h('h2',null,'tu puesto'),h('h1',{style:'font-size:64px;margin:8px 0'},r.pos+'.º'),P('lugar de '+r.n+' jugadores'),cardEl({l:'tus puntos',t:r.v+(Math.abs(r.v)===1?' punto':' puntos'),x:'Estos puntos se conservan para la noche del 31.'}),foot(false,next))}
  if(st===2){const k=me===kil&&NYK[me];
   return frameX(0,artEl(0),tag,h('h2',null,'así terminó la Nochebuena'),
-   P('La Nochebuena fue muy tranquila, casi demasiado seria. Don Aurelio, solemne y callado, apenas probó bocado. Chelo, un poco nerviosa, iba y venía de la cocina.'),
-   P('Aun así, todo salió como de costumbre: los brindis, las copas y las sobremesas. Nadie notó nada fuera de lugar.'),
-   P('Antes de despedirse, Don Aurelio levantó la copa: «Los espero el 31 para la parrillada de fin de año. Y que sea más temprano.»'),
+   P('Don Aurelio estuvo animado y de buen humor toda la fiesta. Los incómodos eran los demás: se removían en sus sillas, con miedo de que soltara sus secretos frente a todos. Chelo, un poco nerviosa, iba y venía de la cocina.'),
+   P('En la cena pidió unas palabras y la tensión se podía cortar con cuchillo. Pero no reveló nada: solo lanzó indirectas, una para cada uno, tan veladas que solo quien las entendía sabía que hablaban de él.'),
+   NYH[me]?cardEl({l:'lo que te dijo Don Aurelio',t:'«'+NYH[me]+'»',x:'Levantó la copa y te miró un segundo de más.'}):'',
+   P('Antes de despedirse, levantó la copa una vez más: «Los espero el 31 para la parrillada de fin de año. Y que sea más temprano.»'),
    k?cardEl({l:'solo tú lo sabes',tone:'k',t:'tu noche',x:k+' Pero Don Aurelio sigue vivo y el 31 habrá otra oportunidad.'}):'',foot(false,next))}
  if(st===3){theme(0);return frameX(0,'',h('div',{style:'text-align:center;padding:70px 0 40px'},h('h1',{style:'font-size:64px;line-height:1'},'the',h('br'),'game'),h('p',{class:'hint big',style:'letter-spacing:.35em;text-transform:uppercase;margin-top:18px'},'new years eve')),foot(false,next))}
  if(st===4){const env=h('div',{class:'env'},h('div',{class:'bk'}),h('div',{class:'lt'}),h('div',{class:'fr'}),h('div',{class:'fl'}),h('div',{class:'sl'}));env.onclick=()=>{if(env.classList.contains('open'))return;env.classList.add('open');setTimeout(next,1300)};return frameX(2,h('div',{class:'art',style:'margin-top:46px'},env),h('h2',{style:'margin-top:14px'},'una invitación de Don Aurelio'),h('p',{class:'hint'},'tócala para abrirla'))}

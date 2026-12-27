@@ -1596,7 +1596,7 @@ function pickList(c,onPick,label){
   b.onclick=()=>{sel.v=ch;box.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));b.classList.add('on');btn.disabled=false};box.append(b)});
  return h('div',{style:'width:100%'},box,f);
 }
-function argBtn(c,t){
+function argBtn(c,t,raw){
  t=t||1;
  const wrap=h('div',{class:'argw',style:'width:100%;margin-bottom:10px'}),panel=h('div',{style:'display:none;margin-top:8px'}),p=c.pts||{};
  const ch1=c.me==='chelo'&&c.chp,pw=!!c.cul||(ch1&&!!c.cc),kil0=c.st?CUL(c.st):'';
@@ -1671,6 +1671,7 @@ function argBtn(c,t){
   if(c.me==='mauricio'&&(c.alive||[]).includes('tomas'))place(['tomas','h1','Al entrar al estudio notaste un olor químico fuerte, de esos que reconoces del hospital. Y Tomás es de los que no te cuadran.']);
   if(c.me==='tomas'&&(c.alive||[]).includes('mauricio'))place(['mauricio','h1','Al entrar al estudio notaste un olor químico fuerte, como de hospital. Y Mauricio es médico: él sabría de estas cosas.']);
  }
+ if(raw)return KALL?out:out.slice(0,ch1&&!c.cc?5:3);
  out=(KALL?out:out.slice(0,ch1&&!c.cc?5:3)).map(o=>card(o[0],o[1],o[2]));
  panel.append(h('div',{class:'hint',style:'margin:2px 0 10px'},'Revisa estos argumentos y piensa en quién elegir como sospechoso.'));
  out.forEach(e=>panel.append(e));
@@ -1699,10 +1700,24 @@ function g1Screen(c){
  CHIDS.forEach(ch=>{const f=g1f(ch,mis,wn);box.append(h('div',{class:'mrow'},h('span',{style:'min-width:78px'},N(ch).split(' ')[0]),h('span',{style:'display:flex;gap:8px;align-items:center'},cnt(ch,'m',mis[ch]||0),cnt(ch,'w',g1w(ch,mis,wn)),h('b',{style:'min-width:34px;text-align:right'},(f>0?'+':f<0?'−':'')+Math.abs(f)))))});
  return Object.assign(base,{ui:box});
 }
+function botSay(c,cur){
+ const k=(EV[c.i]||{}).k,kil=CUL(c.st),b=Object.assign({},c,{me:cur,cul:cur===kil,mine:''}),nm=N(cur).split(' ')[0];
+ if(k==='turns1')return[nm+' cuenta su coartada:','«'+(cur===kil?ST[c.st].fal:((cur==='chelo'&&c.ce?CHPUB1_CE:PUB1[cur])||(CH[cur]||{}).al))+'»'];
+ if(k==='turns2')return[nm+' cuenta su coartada:','«'+pubAl(b)+'»'];
+ const tm={v2turn:1,v3turn:2,v4turn:3}[k];
+ if(!tm)return null;
+ let L=[];try{L=argBtn(b,tm,true)||[]}catch(e){}
+ if(!L.length)return null;
+ TST.said=TST.said||{};const key=k+':'+cur;
+ const ix=(String(c.started||0)+key).split('').reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7)%L.length,[x,ty,txt]=L[ix];
+ TST.said[key]=x;
+ return[nm+' sospecha de '+N(x)+'.','Su argumento: «'+txt.replace(/^Recordaste que /,'Recuerda que ')+'»'];
+}
 function turnScreen(c,o){
  const to=c.to||[],ti=c.ti||0,cur=to[ti];
  if(!cur)return{title:o.title,body:['…']};
  if(cur===c.me)return{title:'es tu turno',body:[o.my],cards:o.cards||[],ui:o.ui};
+ if(TST.on){let sp=null;try{sp=botSay(c,cur)}catch(e){}if(sp)return{title:'turno de '+N(cur)+(c.nm&&c.nm(cur)?' ('+c.nm(cur)+')':''),body:sp.concat('turno '+(ti+1)+' de '+to.length),ui:o.ui}}
  return{title:'turno de '+N(cur)+(c.nm&&c.nm(cur)?' ('+c.nm(cur)+')':''),body:[o.other,'turno '+(ti+1)+' de '+to.length],ui:o.ui};
 }
 function svScreen(c){
@@ -2709,7 +2724,7 @@ async function botFill(s,ev){
    if(hh[0])v+=2;if(x===cul&&hh[1]&&!(ch==='sofia'&&x==='joaquin'&&s.ce))v+=5
    return v}),t=w.reduce((q,y)=>q+y,0);let r=Math.random()*t;
   for(let k=0;k<cands.length;k++){r-=w[k];if(r<=0)return cands[k]}return cands[cands.length-1]};
- if(ev.ty==='vote'){for(const ch of al){if(skip(ch))continue;const uu=U(ch);if(hasAct(uu,'vote',i))continue;await tAct(uu,'vote',sus(ch,al.filter(x=>x!==ch)),i)}}
+ if(ev.ty==='vote'){const tk={v2:'v2turn',v3:'v3turn',v4:'v4turn'}[ev.k];for(const ch of al){if(skip(ch))continue;const uu=U(ch);if(hasAct(uu,'vote',i))continue;const cd=al.filter(x=>x!==ch),sd=tk&&TST.said&&TST.said[tk+':'+ch];await tAct(uu,'vote',sd&&cd.includes(sd)&&Math.random()<.85?sd:sus(ch,cd),i)}}
  if(ev.ty==='kill'&&!skip(cul)){const uu=U(cul);if(!hasAct(uu,'kill',i)){await tAct(uu,'kill',(TST.smart?(s.ko||[]).slice().sort((a,b)=>((s.pts||{})[b]||0)-((s.pts||{})[a]||0)):shuf((s.ko||[]).slice())).slice(0,2),i)}}
  if(ev.ty==='inv'){const uu=s.lis&&U(s.lis);if(uu&&!skip(s.lis)&&!hasAct(uu,'inv',i))await tAct(uu,'inv',1,i)}
  if(ev.ty==='k2'&&!skip(cul)){const uu=U(cul);if(!hasAct(uu,'k2',i)){const pp=s.pts||{},oth=al.filter(x=>x!==cul).sort((a,b)=>(pp[b]||0)-(pp[a]||0));await tAct(uu,'k2',TST.smart?((pp[oth[0]]||0)>(pp[cul]||0)?oth[0]:'escape'):(Math.random()<.5?'escape':pick(oth)),i)}}

@@ -1901,16 +1901,16 @@ const relRole=k=>k==='aurelio'?'dueño de Hacienda Escarcha':k==='chelo'?'ama de
 const relRows=c=>relKeys(c).map(k=>h('div',{class:'ccard'},h('div',{class:'cl'},relName(k)+nmS(c,k)),h('div',{class:'cx',style:'margin:0;font-size:16px'},REL[c.me][k])));
 const meCard=c=>h('div',{class:'ccard'},h('div',{class:'cl'},'tu personaje'),h('div',{class:'ct'},CH[c.me].n),h('div',{class:'cx'},CH[c.me].d));
 const NYI={
- pilar:'El piano se quedó con ganas de más. Toca para mí otra vez en la parrillada; todavía me quedan cosas por decirte.',
- joaquin:'Amigo viejo, trae carbón y tu mejor mezcal. Lo que quedó pendiente entre nosotros no va a esperar al año nuevo.',
- mauricio:'Hijo, esta vez apaga el teléfono. Antes de que termine el año quiero hablarte con calma de la hacienda.',
- renata:'Hija, otra vez sin libreta ni grabadora. Hay cosas del pasado que prefiero que escuches de mí.',
- ernesto:'Hermano, trae tus papeles y tu paciencia. Con más calma, el 31 sí vamos a hablar de la hacienda.',
- sofia:'Sofía, tu ojo para las antigüedades me hace falta: quiero que veas una pieza antes de que acabe el año. Y tu compañía, supongo.',
- valentina:'Mi consentida, ven otra vez con quien quieras. Tengo algo que contarte antes de que empiece el año.',
- tomas:'Joven, la cena pasó mejor de lo que esperaba. Ven temprano a la parrillada y, esta vez también, compórtate.'
+ pilar:'El piano suena distinto cuando afuera huele a carbón. Ven con las manos listas: la parrilla no tiene música sin ti.',
+ joaquin:'Guardé el mejor corte del año para ti. Sin prisas: lo que haya que hablar puede esperar a la sobremesa.',
+ mauricio:'La parrilla se prende a las siete y te guardé el asiento junto al mío. Por esta vez, sin guardias ni llamadas.',
+ renata:'Este año quiero fotos, no entrevistas. Trae tu cámara y tus recuerdos: el humo de la parrilla suelta las lenguas.',
+ ernesto:'Dejemos los papeles en el cajón. Hay carne, vino y una tarde larga entre hermanos para cerrar el año.',
+ sofia:'Trae tu buen ojo y tu mejor sonrisa. Hay una pieza nueva en el salón que quiero que veas antes del brindis.',
+ valentina:'Tu lugar en la mesa sigue siendo el de siempre. Trae a quien quieras; quien cena en mi casa debe acostumbrarse a mí.',
+ tomas:'La mesa es larga y siempre cabe uno más. Trae hambre y buenos modos: el año nuevo da segundas oportunidades.'
 };
-const invPaper=(c,extra)=>{const m=CH[c.me];return h('div',{class:'paper'+(extra||'')},h('div',{class:'lb'},'invitación de don aurelio'),h('h2',null,(m.f?'Querida ':'Querido ')+m.n.split(' ')[0]),h('p',null,(G.state&&G.state.ny)?(NYI[c.me]||m.inv.replace(/esta noche/g,'ese día')):m.inv),h('p',{style:'margin-top:12px'},(G.state&&G.state.ny)?'Te espero el 31 de diciembre, a las 7 p.m., en Hacienda Escarcha, para la parrillada de fin de año.':'Te espero el 24 de diciembre en Hacienda Escarcha.'),h('b',null,'— Aurelio Montalvo'))};
+const invPaper=(c,extra)=>{const m=CH[c.me];if(G.state&&G.state.ny)return h('div',{class:'paper'+(extra||'')},h('div',{class:'lb'},'parrillada de fin de año'),h('h2',null,'Para '+m.n.split(' ')[0]),h('p',null,NYI[c.me]||''),h('p',{style:'margin-top:12px'},'31 de diciembre · 7 p.m. · Hacienda Escarcha.'),h('b',null,'— Don Aurelio'));return h('div',{class:'paper'+(extra||'')},h('div',{class:'lb'},'invitación de don aurelio'),h('h2',null,(m.f?'Querida ':'Querido ')+m.n.split(' ')[0]),h('p',null,(G.state&&G.state.ny)?(NYI[c.me]||m.inv.replace(/esta noche/g,'ese día')):m.inv),h('p',{style:'margin-top:12px'},(G.state&&G.state.ny)?'Te espero el 31 de diciembre, a las 7 p.m., en Hacienda Escarcha, para la parrillada de fin de año.':'Te espero el 24 de diciembre en Hacienda Escarcha.'),h('b',null,'— Aurelio Montalvo'))};
 const drawOb=c=>{storyMode=true;return OB.step<OBEND?renderOb(c):rHome(c)};
 function renderOb(c){
  const m=CH[c.me],nx=()=>{OB.step++;OB.list=false;c.redraw()};

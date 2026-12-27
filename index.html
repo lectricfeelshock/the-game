@@ -717,9 +717,10 @@ function recapItems(c){
  by('decisión previa').forEach(e=>it.push({l:'antes de la fiesta',t:'Decidiste: '+e.w.replace('decisión previa: ','').toLowerCase(),x:sg(e.d)}));
  if(c.g1){const p=(c.mis||{})[me]||0,w=g1w(me,c.mis,c.wn),pr=[];if(p)pr.push('Perdiste '+p+(p===1?' ronda (':' rondas (')+'−'+3*p+')');if(w)pr.push('Ganaste '+w+(w===1?' ronda (+':' rondas (+')+w+')');it.push({l:'la maleta navideña',t:pr.join(' · ')||'Sin rondas marcadas',x:'Total: '+sg(w-3*p)})}
  const k=by('karaoke')[0];
- if(k){const av=(c.ra||{})[me],mine=(c.rtd||{})[me],st=mine?Object.keys(mine).map(x=>F(x)+' '+mine[x]+'★').join(', '):'';it.push({l:'el karaoke',t:(av!==undefined?'Tu promedio: '+av+' ★ · ':'')+k.w.replace('karaoke: ',''),x:sg(k.d)+(st?' · Tú calificaste: '+st:'')})}
- (c.qs||[]).forEach((q,qi)=>{if(q.to!==me)return;const a=c.tv&&c.tv[qi],right=+dec(q.a);
-  it.push({l:'la trivia',t:q.q,x:a===right?'✓ elegiste «'+q.o[right]+'» · +'+(q.p||5)+' puntos':(a===undefined?'No respondiste. Era: '+q.o[right]:'✗ elegiste «'+q.o[a]+'». Era: '+q.o[right])})});
+ if(k){const av=(c.ra||{})[me],mine=(c.rtd||{})[me],st=mine?Object.keys(mine).map(x=>F(x)+' '+mine[x]+'★').join(', '):'';it.push({l:'el karaoke',t:(av!==undefined?'Tu promedio: '+av+' ★ · ':'')+k.w.replace('karaoke: ',''),x:sg(k.d)+' (el 1.º lugar gana 3 puntos, el 2.º gana 2, el 3.º gana 1 y los demás pierden 1)'+(st?' · Tú calificaste: '+st:'')})}
+ const myq=(c.qs||[]).map((q,qi)=>({q,qi})).filter(x=>x.q.to===me);
+ myq.forEach(({q,qi},j)=>{const a=c.tv&&c.tv[qi],right=+dec(q.a),tema=(q.tp||'').replace(/\s*\(.*\)/,''),lab='la trivia · pregunta '+(j+1)+' de '+myq.length+(tema?' · '+tema:''),pp=(q.p||5);
+  it.push({l:lab,t:q.q,x:a===undefined?'No respondiste a tiempo · 0 puntos. La respuesta correcta era «'+q.o[right]+'».':a===right?'✓ Respuesta correcta: «'+q.o[right]+'» · ganaste +'+pp+' puntos':'✗ Respondiste «'+q.o[a]+'», pero la correcta era «'+q.o[right]+'» · 0 puntos'})});
  by('asesino: volviste').forEach(e=>it.push({l:'como asesino',t:'Volviste a la sala sin levantar sospechas',x:sg(e.d)}));
  if(c.cd&&c.cd[me]!==undefined)it.push({l:'el estudio de Aurelio',t:c.cd[me]==='y'?'Decidiste ir a revisar a Don Aurelio':'Decidiste no ir a revisar',x:c.cd[me]==='y'?'Tú descubriste lo que pasó.':''});
  if(c.cn&&c.cn[me]!==undefined&&by('monedas')[0])it.push({l:'las monedas',t:'Encontraste '+c.cn[me]+(c.cn[me]===1?' moneda':' monedas'),x:by('monedas')[0].w.replace('monedas: ','').replace(/ \(.*/,'')+' · '+sg(by('monedas')[0].d)});
@@ -747,6 +748,7 @@ function recapItems(c){
  by('te asesinaron en la segunda').forEach(e=>it.push({l:'tu noche',t:'Fuiste víctima y quedaste fuera de juego',x:sg(e.d)+' · Desde aquí solo observas.'}));
  vrnd(rd[2][0],rd[2][1],rd[2][2]);
  if(c.det)it.push({l:'la policía',t:c.det===me?'Te detuvieron':'La policía detuvo a '+F(c.det),x:''});
+ if(c.nyr)return it;
  const pts=(c.pts||{})[me]||0,rk=CHIDS.slice().sort((a,b)=>((c.pts||{})[b]||0)-((c.pts||{})[a]||0)).indexOf(me)+1;
  it.push({l:'al final',t:(pts<0?'−':'')+Math.abs(pts)+(Math.abs(pts)===1?' punto':' puntos'),x:'Lugar '+rk+' de '+CHIDS.length});
  return it;
@@ -2257,20 +2259,20 @@ function nyRank(c){const p=c.pts||{},me=c.me,v=p[me]||0,pos=1+CHIDS.filter(x=>(p
 function rNY(prev){
  const s=G.state,me=G.uidChar[uid];
  if(!s||!me){view='admin';return render()}
- const c=liveCtx(),st=NYP.step,kil=CUL(+dec(s.s));
+ const c=Object.assign(liveCtx(),{nyr:true}),st=NYP.step,kil=CUL(+dec(s.s));
  const next=()=>{NYP.step++;render()};
  const fin=()=>{if(prev){NYP.step=0;view='admin';return render()}try{localStorage.setItem('tgny_'+uid,'1');db.doc('data/users/'+uid+'/ny').set({d:1})}catch(e){}NYP.step=0;G.obDone=true;render()};
  const tag=prev?h('div',{class:'atag'},h('i'),'preview · '+N(me).split(' ')[0]):h('div',{class:'atag'},h('i'),'nueva alerta');
  const P=t=>h('p',{class:'hint big'},t);
  if(st===0)return frameX(2,artEl(11),tag,h('h2',null,'así fue tu Nochebuena'),P('Esto fue lo que pasó en la hacienda hasta que terminó la cena, '+N(me).split(' ')[0]+'.'),...recapItems(c).map(cardEl),foot(false,next));
- if(st===1){const k=me===kil&&NYK[me];
-  return frameX(0,artEl(0),tag,h('h2',null,'una cena tranquila'),
+ if(st===1){const r=nyRank(c);
+  return frameX(1,artEl(0),tag,h('h2',null,'tu puesto'),h('h1',{style:'font-size:64px;margin:8px 0'},r.pos+'.º'),P('lugar de '+r.n+' jugadores'),cardEl({l:'tus puntos',t:r.v+(Math.abs(r.v)===1?' punto':' puntos'),x:'Estos puntos se conservan para la noche del 31.'}),foot(false,next))}
+ if(st===2){const k=me===kil&&NYK[me];
+  return frameX(0,artEl(0),tag,h('h2',null,'así terminó la Nochebuena'),
    P('La Nochebuena fue muy tranquila, casi demasiado seria. Don Aurelio, solemne y callado, apenas probó bocado. Chelo, un poco nerviosa, iba y venía de la cocina.'),
    P('Aun así, todo salió como de costumbre: los brindis, las copas y las sobremesas. Nadie notó nada fuera de lugar.'),
    P('Antes de despedirse, Don Aurelio levantó la copa: «Los espero el 31 para la parrillada de fin de año. Y que sea más temprano.»'),
    k?cardEl({l:'solo tú lo sabes',tone:'k',t:'tu noche',x:k+' Pero Don Aurelio sigue vivo y el 31 habrá otra oportunidad.'}):'',foot(false,next))}
- if(st===2){const r=nyRank(c);
-  return frameX(1,artEl(0),tag,h('h2',null,'tu puesto'),h('h1',{style:'font-size:64px;margin:8px 0'},r.pos+'.º'),P('lugar de '+r.n+' jugadores'),cardEl({l:'tus puntos',t:r.v+(Math.abs(r.v)===1?' punto':' puntos'),x:'Los puntos se conservan para la noche del 31.'}),foot(false,next))}
  if(st===3){theme(0);return frameX(0,'',h('div',{style:'text-align:center;padding:70px 0 40px'},h('h1',{style:'font-size:64px;line-height:1'},'the',h('br'),'game'),h('p',{class:'hint big',style:'letter-spacing:.35em;text-transform:uppercase;margin-top:18px'},'new years eve')),foot(false,fin))}
  NYP.step=0;render();
 }

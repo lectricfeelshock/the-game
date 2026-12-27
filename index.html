@@ -450,7 +450,8 @@ function render0(){
  if(view==='sim')return renderSim();
  if(view==='ob')return renderObPrev();
  if(view==='admin')return renderAdmin();
- if(!pv&&G.state&&G.uidChar[uid]){if(G.state.i>=0&&!(uid==='alejo'&&!G.obDone))return rGame();if(daysLeft()<=15||TST.on||G.state.i>=0)return rPre()}
+ if(view==='nyp')return rNY(true);
+ if(!pv&&G.state&&G.uidChar[uid]){if(G.state.ny&&!nyDone(uid))return rNY(false);if(G.state.i>=0&&!G.state.ny&&!(uid==='alejo'&&!G.obDone))return rGame();if(daysLeft()<=15||TST.on||G.state.i>=0)return rPre()}
  if(!pv&&!bellBack&&P.step<DONE&&PN()>=bellAt())return rBell(((P.reg||{}).nombre||'').split(' ')[0],h('div',{class:'foot'}),true);
  const s=S[P.step];
  if(s.t==='intro')return rIntro();
@@ -571,6 +572,8 @@ async function renderAdmin(){
  const gb=h('div',{style:'width:100%;margin-bottom:12px'});
  if(G.state){const pre=G.state.i<0;gb.append(h('p',{class:'hint'},pre?'personajes asignados · aún antes de la fiesta':'partida en curso · '+(G.state.i+1)+'/'+EV.length+' · '+EV[G.state.i].ti),h('button',{class:'ab',onclick:async()=>{if(pre){await advance(1)}view='game';render()}},pre?'abrir la fiesta (empezar)':'ir a la partida (director)'),h('button',{class:'ab',onclick:async()=>{if(confirm('Se borra la partida actual.')){await clearGame();G.state=null;G.uidChar={};G.map={};G.acts={};renderAdmin()}}},'terminar partida'))}
  else gb.append(h('button',{class:'ab',onclick:async()=>{if(await startGame()){await refreshG(true);renderAdmin()}}},'asignar personajes'));
+ if(G.state&&G.uidChar[uid])gb.append(h('button',{class:'ab',onclick:()=>{NYP.step=0;view='nyp';render()}},'preview new years Eve'));
+ if(G.state)gb.append(h('button',{class:'ab',onclick:async()=>{const on=!G.state.ny;if(!confirm(on?'¿Cerrar la Nochebuena y mostrar el cierre y New Year\'s Eve a TODOS los jugadores?':'¿Quitar el cierre de New Year\'s Eve?'))return;try{await db.doc('game/state').set(Object.assign({},G.state,{ny:on,v:(G.state.v||0)+1}));await refreshG(true)}catch(e){alert('no se pudo')}renderAdmin()}},G.state.ny?'New Year\'s Eve: activo (tocar para quitar)':'cerrar Nochebuena → New Year\'s Eve (a todos)'));
  if(G.state)gb.append(h('button',{class:'ab',onclick:async()=>{const on=!G.state.chp;if(!confirm(on?'¿Activar a Chelo (Alejo viene)?':'¿Desactivar a Chelo (Alejo no viene)?'))return;alert(await patchGame(on));await refreshG(true);renderAdmin()}},G.state.chp?'Alejo/Chelo: activa (tocar para quitar)':'Alejo viene (activar a Chelo)'));
  gb.append(h('button',{class:'ab',onclick:openTV},'modo tele (proyectar)'),h('button',{class:'ab',onclick:openSim},'simulador de alertas'),h('button',{class:'ab',onclick:openOb},'cuenta regresiva (vista previa)'),h('button',{class:'ab',onclick:()=>openTest()},'partida de prueba (bots)'),h('button',{class:'ab',onclick:()=>openTest(true)},'prueba en vivo (cel + tele)'));
  wrap.append(gb);
@@ -1895,7 +1898,7 @@ const relName=k=>k==='aurelio'?'Don Aurelio Montalvo':k==='chelo'?'Chelo':CH[k].
 const relRole=k=>k==='aurelio'?'dueño de Hacienda Escarcha':k==='chelo'?'ama de llaves':CH[k].r;
 const relRows=c=>relKeys(c).map(k=>h('div',{class:'ccard'},h('div',{class:'cl'},relName(k)+nmS(c,k)),h('div',{class:'cx',style:'margin:0;font-size:16px'},REL[c.me][k])));
 const meCard=c=>h('div',{class:'ccard'},h('div',{class:'cl'},'tu personaje'),h('div',{class:'ct'},CH[c.me].n),h('div',{class:'cx'},CH[c.me].d));
-const invPaper=(c,extra)=>{const m=CH[c.me];return h('div',{class:'paper'+(extra||'')},h('div',{class:'lb'},'invitación de don aurelio'),h('h2',null,(m.f?'Querida ':'Querido ')+m.n.split(' ')[0]),h('p',null,m.inv),h('p',{style:'margin-top:12px'},'Te espero el 24 de diciembre en Hacienda Escarcha.'),h('b',null,'— Aurelio Montalvo'))};
+const invPaper=(c,extra)=>{const m=CH[c.me];return h('div',{class:'paper'+(extra||'')},h('div',{class:'lb'},'invitación de don aurelio'),h('h2',null,(m.f?'Querida ':'Querido ')+m.n.split(' ')[0]),h('p',null,(G.state&&G.state.ny)?m.inv.replace(/esta noche/g,'ese día'):m.inv),h('p',{style:'margin-top:12px'},(G.state&&G.state.ny)?'Te espero el 31 de diciembre, a las 7 p.m., en Hacienda Escarcha, para la parrillada de fin de año.':'Te espero el 24 de diciembre en Hacienda Escarcha.'),h('b',null,'— Aurelio Montalvo'))};
 const drawOb=c=>{storyMode=true;return OB.step<OBEND?renderOb(c):rHome(c)};
 function renderOb(c){
  const m=CH[c.me],nx=()=>{OB.step++;OB.list=false;c.redraw()};
@@ -2130,7 +2133,7 @@ function rHome(c){
  return frameX(2,'',cdEl(c.days)||'',h('h1',{style:'font-size:46px;margin:6px 0 24px'},'the',h('br'),'game'),h('div',{class:'tiles two'},tile('env','Invitación de Don Aurelio','inv'),tile('me','Quién soy','me'),tile('fam','La familia','fam'),(()=>{const b=tile('msg','Mensajes','msg');if(un)b.append(h('span',{class:'bdg'},String(un)));return b})()),pd.length?h('button',{class:'plus',onclick:()=>{HM.sub='al';HM.al=pd[0].id;c.redraw()}},'Tienes una decisión pendiente'):'',bellFoot());
 }
 const cdEl=d=>{d=d===undefined?daysLeft():d;if(d<0||d>15)return null;return h("div",{class:"cd"},cdTxt(d))};
-function daysLeft(){const n=new Date(PN()),a=new Date(n.getFullYear(),n.getMonth(),n.getDate()),t=new Date(n.getFullYear(),11,24);return Math.round((t-a)/864e5)}
+function daysLeft(){const n=new Date(PN()),a=new Date(n.getFullYear(),n.getMonth(),n.getDate()),t=new Date(n.getFullYear(),11,(G.state&&G.state.ny)?31:24);return Math.round((t-a)/864e5)}
 
 /* ---- estado en vivo ---- */
 const G={state:null,map:{},uidChar:{},names:{},acts:{},rolesFor:0,obDone:false,pre:{},preOk:0};
@@ -2236,6 +2239,41 @@ async function setPts(ch,d){
  await refreshG();dirBar();
 }
 function rGame(){const c=liveCtx(),ev=EV[G.state.i];showEvent(ev,c);app.classList.toggle('drunk',!!(c.me==='joaquin'&&c.jbt==='bottle'&&!c.cul&&G.state.i>=EVI('body2')&&G.state.i<EVI('light2')));dirBar();app.style.paddingTop=''}
+
+/* ---- cierre de Nochebuena → New Year's Eve ---- */
+const NYK={
+ sofia:'Mauricio no se despegó de ti en toda la noche. Buscaste el momento para quedarte a solas con Don Aurelio, pero nunca llegó.',
+ mauricio:'Entre las llamadas del trabajo y Sofía pegada a ti, nunca encontraste el momento para quedarte a solas con tu padre.',
+ valentina:'Don Aurelio estuvo de buen humor y rodeado de gente toda la noche. Por más que lo buscaste, no hubo manera de quedarte a solas con él.',
+ tomas:'Chelo estuvo pendiente de ti toda la noche: cada vez que te quedabas solo, ella aparecía con una charola o un pretexto. Era casi sorprendente.',
+ joaquin:'Los nervios te ganaron y bebiste de más. No estabas en tus cinco sentidos para arriesgarte a algo que podía salir muy mal.',
+ ernesto:'Don Aurelio te endulzó el oído y te movió algo por dentro. Al final es tu hermano, es familia, y entraste en duda: no lo hiciste.',
+ renata:'Encontraste un álbum de fotos de tu mamá con Don Aurelio y te dio remordimiento: ella lo quería demasiado. Ya no estabas segura de que lo que ibas a hacer fuera correcto.',
+ pilar:'Todos te observaban y casi no te despegaste del piano. No encontraste cómo hablar a solas con Don Aurelio.'
+};
+const NYP={step:0};
+const nyDone=u=>{try{return localStorage.getItem('tgny_'+u)==='1'}catch(e){return false}};
+function nyRank(c){const p=c.pts||{},me=c.me,v=p[me]||0,pos=1+CHIDS.filter(x=>(p[x]||0)>v).length;return{pos,v,n:CHIDS.length}}
+function rNY(prev){
+ const s=G.state,me=G.uidChar[uid];
+ if(!s||!me){view='admin';return render()}
+ const c=liveCtx(),st=NYP.step,kil=CUL(+dec(s.s));
+ const next=()=>{NYP.step++;render()};
+ const fin=()=>{if(prev){NYP.step=0;view='admin';return render()}try{localStorage.setItem('tgny_'+uid,'1');db.doc('data/users/'+uid+'/ny').set({d:1})}catch(e){}NYP.step=0;G.obDone=true;render()};
+ const tag=prev?h('div',{class:'atag'},h('i'),'preview · '+N(me).split(' ')[0]):h('div',{class:'atag'},h('i'),'nueva alerta');
+ const P=t=>h('p',{class:'hint big'},t);
+ if(st===0)return frameX(2,artEl(11),tag,h('h2',null,'así fue tu Nochebuena'),P('Esto fue lo que pasó en la hacienda hasta que terminó la cena, '+N(me).split(' ')[0]+'.'),...recapItems(c).map(cardEl),foot(false,next));
+ if(st===1){const k=me===kil&&NYK[me];
+  return frameX(0,artEl(0),tag,h('h2',null,'una cena tranquila'),
+   P('La Nochebuena fue muy tranquila, casi demasiado seria. Don Aurelio, solemne y callado, apenas probó bocado. Chelo, un poco nerviosa, iba y venía de la cocina.'),
+   P('Aun así, todo salió como de costumbre: los brindis, las copas y las sobremesas. Nadie notó nada fuera de lugar.'),
+   P('Antes de despedirse, Don Aurelio levantó la copa: «Los espero el 31 para la parrillada de fin de año. Y que sea más temprano.»'),
+   k?cardEl({l:'solo tú lo sabes',tone:'k',t:'tu noche',x:k+' Pero Don Aurelio sigue vivo y el 31 habrá otra oportunidad.'}):'',foot(false,next))}
+ if(st===2){const r=nyRank(c);
+  return frameX(1,artEl(0),tag,h('h2',null,'tu puesto'),h('h1',{style:'font-size:64px;margin:8px 0'},r.pos+'.º'),P('lugar de '+r.n+' jugadores'),cardEl({l:'tus puntos',t:r.v+(Math.abs(r.v)===1?' punto':' puntos'),x:'Los puntos se conservan para la noche del 31.'}),foot(false,next))}
+ if(st===3){theme(0);return frameX(0,'',h('div',{style:'text-align:center;padding:70px 0 40px'},h('h1',{style:'font-size:64px;line-height:1'},'the',h('br'),'game'),h('p',{class:'hint big',style:'letter-spacing:.35em;text-transform:uppercase;margin-top:18px'},'new years eve')),foot(false,fin))}
+ NYP.step=0;render();
+}
 function rPre(){
  const s=G.state,st=+dec(s.s),me=G.uidChar[uid];
  const c={me,st,cul:me===CUL(st),cc:me==='chelo'&&!!s.cc,kil:CUL(st),nm:ch=>G.names[ch]||'',days:daysLeft(),redraw:render,fin:()=>{G.obDone=true;try{db.doc('data/users/'+uid+'/ob').set({d:1})}catch(e){}}};
@@ -2707,6 +2745,7 @@ function renderTV0(){
   }
   if(s.i<0){title='la fiesta está por comenzar';body=[]}
  }else if(s&&s.i<0){title='la fiesta está por comenzar';body=['the game · christmas time']}
+ if(s&&s.ny&&!TVP.on){title='the game';body=['new years eve','31 de diciembre · 7:00 pm'];cards=[];ui=null;black=false}
  theme(th);
  clearInterval(TVC.tm);TVC.tm=null;
  const wrap=h('div',{class:'tv'+(black?' tvblack':'')});

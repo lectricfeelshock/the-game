@@ -1900,7 +1900,17 @@ const relName=k=>k==='aurelio'?'Don Aurelio Montalvo':k==='chelo'?'Chelo':CH[k].
 const relRole=k=>k==='aurelio'?'dueño de Hacienda Escarcha':k==='chelo'?'ama de llaves':CH[k].r;
 const relRows=c=>relKeys(c).map(k=>h('div',{class:'ccard'},h('div',{class:'cl'},relName(k)+nmS(c,k)),h('div',{class:'cx',style:'margin:0;font-size:16px'},REL[c.me][k])));
 const meCard=c=>h('div',{class:'ccard'},h('div',{class:'cl'},'tu personaje'),h('div',{class:'ct'},CH[c.me].n),h('div',{class:'cx'},CH[c.me].d));
-const invPaper=(c,extra)=>{const m=CH[c.me];return h('div',{class:'paper'+(extra||'')},h('div',{class:'lb'},'invitación de don aurelio'),h('h2',null,(m.f?'Querida ':'Querido ')+m.n.split(' ')[0]),h('p',null,(G.state&&G.state.ny)?m.inv.replace(/esta noche/g,'ese día'):m.inv),h('p',{style:'margin-top:12px'},(G.state&&G.state.ny)?'Te espero el 31 de diciembre, a las 7 p.m., en Hacienda Escarcha, para la parrillada de fin de año.':'Te espero el 24 de diciembre en Hacienda Escarcha.'),h('b',null,'— Aurelio Montalvo'))};
+const NYI={
+ pilar:'El piano se quedó con ganas de más. Toca para mí otra vez en la parrillada; todavía me quedan cosas por decirte.',
+ joaquin:'Amigo viejo, trae carbón y tu mejor mezcal. Lo que quedó pendiente entre nosotros no va a esperar al año nuevo.',
+ mauricio:'Hijo, esta vez apaga el teléfono. Antes de que termine el año quiero hablarte con calma de la hacienda.',
+ renata:'Hija, otra vez sin libreta ni grabadora. Hay cosas del pasado que prefiero que escuches de mí.',
+ ernesto:'Hermano, trae tus papeles y tu paciencia. Con más calma, el 31 sí vamos a hablar de la hacienda.',
+ sofia:'Sofía, tu ojo para las antigüedades me hace falta: quiero que veas una pieza antes de que acabe el año. Y tu compañía, supongo.',
+ valentina:'Mi consentida, ven otra vez con quien quieras. Tengo algo que contarte antes de que empiece el año.',
+ tomas:'Joven, la cena pasó mejor de lo que esperaba. Ven temprano a la parrillada y, esta vez también, compórtate.'
+};
+const invPaper=(c,extra)=>{const m=CH[c.me];return h('div',{class:'paper'+(extra||'')},h('div',{class:'lb'},'invitación de don aurelio'),h('h2',null,(m.f?'Querida ':'Querido ')+m.n.split(' ')[0]),h('p',null,(G.state&&G.state.ny)?(NYI[c.me]||m.inv.replace(/esta noche/g,'ese día')):m.inv),h('p',{style:'margin-top:12px'},(G.state&&G.state.ny)?'Te espero el 31 de diciembre, a las 7 p.m., en Hacienda Escarcha, para la parrillada de fin de año.':'Te espero el 24 de diciembre en Hacienda Escarcha.'),h('b',null,'— Aurelio Montalvo'))};
 const drawOb=c=>{storyMode=true;return OB.step<OBEND?renderOb(c):rHome(c)};
 function renderOb(c){
  const m=CH[c.me],nx=()=>{OB.step++;OB.list=false;c.redraw()};
@@ -2273,7 +2283,9 @@ function rNY(prev){
    P('Aun así, todo salió como de costumbre: los brindis, las copas y las sobremesas. Nadie notó nada fuera de lugar.'),
    P('Antes de despedirse, Don Aurelio levantó la copa: «Los espero el 31 para la parrillada de fin de año. Y que sea más temprano.»'),
    k?cardEl({l:'solo tú lo sabes',tone:'k',t:'tu noche',x:k+' Pero Don Aurelio sigue vivo y el 31 habrá otra oportunidad.'}):'',foot(false,next))}
- if(st===3){theme(0);return frameX(0,'',h('div',{style:'text-align:center;padding:70px 0 40px'},h('h1',{style:'font-size:64px;line-height:1'},'the',h('br'),'game'),h('p',{class:'hint big',style:'letter-spacing:.35em;text-transform:uppercase;margin-top:18px'},'new years eve')),foot(false,fin))}
+ if(st===3){theme(0);return frameX(0,'',h('div',{style:'text-align:center;padding:70px 0 40px'},h('h1',{style:'font-size:64px;line-height:1'},'the',h('br'),'game'),h('p',{class:'hint big',style:'letter-spacing:.35em;text-transform:uppercase;margin-top:18px'},'new years eve')),foot(false,next))}
+ if(st===4){const env=h('div',{class:'env'},h('div',{class:'bk'}),h('div',{class:'lt'}),h('div',{class:'fr'}),h('div',{class:'fl'}),h('div',{class:'sl'}));env.onclick=()=>{if(env.classList.contains('open'))return;env.classList.add('open');setTimeout(next,1300)};return frameX(2,h('div',{class:'art',style:'margin-top:46px'},env),h('h2',{style:'margin-top:14px'},'una invitación de Don Aurelio'),h('p',{class:'hint'},'tócala para abrirla'))}
+ if(st===5){const paper=invPaper(c,NYP.fold?' fold':'');const f=foot(false,()=>{if(NYP.fold)return;NYP.fold=true;render();setTimeout(()=>{NYP.fold=false;fin()},950)},'Guardar invitación');return frameX(4,'',paper,f)}
  NYP.step=0;render();
 }
 function rPre(){

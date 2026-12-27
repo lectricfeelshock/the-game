@@ -1979,6 +1979,7 @@ const ICON={
  msg:'<svg viewBox="0 0 80 80" width="64" height="64" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><path d="M10 16h60v38H36L20 68V54H10z"/></svg>',
  env:'<svg viewBox="0 0 80 80" width="64" height="64" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><rect x="8" y="18" width="64" height="46" rx="4"/><path d="M8 22l32 24 32-24"/></svg>',
  me:'<svg viewBox="0 0 80 80" width="64" height="64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><circle cx="40" cy="28" r="14"/><path d="M12 70c4-18 14-24 28-24s24 6 28 24"/></svg>',
+ rec:'<svg viewBox="0 0 80 80" width="64" height="64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="10" width="48" height="60" rx="6"/><path d="M28 28h24M28 40h24M28 52h14"/></svg>',
  fam:'<svg viewBox="0 0 80 80" width="64" height="64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><rect x="8" y="14" width="64" height="48" rx="4"/><circle cx="28" cy="34" r="6"/><circle cx="52" cy="34" r="6"/><path d="M18 56c2-8 6-10 10-10s8 2 10 10M42 56c2-8 6-10 10-10s8 2 10 10"/></svg>'
 };
 /* ---- alertas previas (11–23 dic): mensajes, decisiones ocultas, reacciones ---- */
@@ -2155,6 +2156,7 @@ function preThread(c,k){
  return h('div',{class:'thr'},...els);
 }
 function rHome(c){
+ const NYH=!!((G.state&&G.state.ny)||view==='nyp');
  const back=h('div',{class:'foot'},h('button',{class:'plus',onclick:()=>{HM.sub=HM.sub==='thr'?'msg':'';c.redraw()}},'← volver'));
  if(G.preOk){
   if(!preDoc(c.me).ob&&!G.obSet){G.obSet=1;preSaveFn(d=>d.ob?d:Object.assign(d,{ob:PN()}))}
@@ -2169,10 +2171,11 @@ function rHome(c){
  if(HM.sub==='inv')return frameX(4,'',invPaper(c),back);
  if(HM.sub==='me')return frameX(5,'',h('h2',null,'quién soy'),meCard(c),h('div',{class:'ccard k'},h('div',{class:'cl'},'tu secreto'),h('div',{class:'ct'},CH[c.me].sec)),back);
  if(HM.sub==='fam')return frameX(1,'',h('h2',{style:'font-size:26px;margin-bottom:12px'},'la familia'),...relRows(c),back);
+ if(HM.sub==='rec')return frameX(2,artEl(11),h('h2',{style:'font-size:26px;margin-bottom:12px'},'tu Nochebuena'),...recapItems(Object.assign({},c,{nyr:true})).map(cardEl),back);
  const tile=(k,t,sub)=>{const b=h('button',{class:'tile',onclick:()=>{HM.sub=sub;c.redraw()}});b.innerHTML=ICON[k]+'<span>'+t+'</span>';return b};
 
  const pd=G.preOk?prePending(c.me):[],un=G.preOk?preUnread(c.me):0;
- return frameX(2,'',cdEl(c.days)||'',h('h1',{style:'font-size:46px;margin:6px 0 24px'},'the',h('br'),'game'),h('div',{class:'tiles two'},tile('env','Invitación de Don Aurelio','inv'),tile('me','Quién soy','me'),tile('fam','La familia','fam'),(()=>{const b=tile('msg','Mensajes','msg');if(un)b.append(h('span',{class:'bdg'},String(un)));return b})()),pd.length?h('button',{class:'plus',onclick:()=>{HM.sub='al';HM.al=pd[0].id;c.redraw()}},'Tienes una decisión pendiente'):'',bellFoot());
+ return frameX(2,'',cdEl(c.days)||'',h('h1',{style:'font-size:46px;margin:6px 0 '+(NYH?'8px':'24px')},'the',h('br'),'game'),NYH?h('div',{style:'font-family:var(--f2,inherit);letter-spacing:.32em;text-transform:uppercase;font-size:13px;opacity:.85;margin-bottom:22px'},'new years eve'):'',h('div',{class:'tiles two'},tile('env','Invitación de Don Aurelio','inv'),tile('me','Quién soy','me'),tile('fam','La familia','fam'),NYH?tile('rec','Tu Nochebuena','rec'):'',(()=>{const b=tile('msg','Mensajes','msg');if(un)b.append(h('span',{class:'bdg'},String(un)));return b})()),pd.length?h('button',{class:'plus',onclick:()=>{HM.sub='al';HM.al=pd[0].id;c.redraw()}},'Tienes una decisión pendiente'):'',bellFoot());
 }
 const cdEl=d=>{d=d===undefined?daysLeft():d;if(d<0||d>15)return null;return h("div",{class:"cd"},cdTxt(d))};
 function daysLeft(){const n=new Date(PN()),a=new Date(n.getFullYear(),n.getMonth(),n.getDate()),t=new Date(n.getFullYear(),11,(G.state&&G.state.ny)?31:24);return Math.round((t-a)/864e5)}
@@ -2327,9 +2330,10 @@ function rNY(prev){
  if(!s||!me){view='admin';return render()}
  const c=Object.assign(liveCtx(),{nyr:true}),T=NYT[me],st=NYP.step,kil=CUL(+dec(s.s));
  const next=()=>{NYP.step++;render()};
- const fin=()=>{if(prev){NYP.step=0;view='admin';return render()}try{localStorage.setItem('tgny_'+uid,'1');db.doc('data/users/'+uid+'/ny').set({d:1})}catch(e){}NYP.step=0;G.obDone=true;render()};
+ const fin=()=>{if(prev){NYP.step=7;HM.sub='';return render()}try{localStorage.setItem('tgny_'+uid,'1');db.doc('data/users/'+uid+'/ny').set({d:1})}catch(e){}NYP.step=0;G.obDone=true;render()};
  const tag=prev?h('div',{class:'atag'},h('i'),'preview · '+N(me).split(' ')[0]):h('div',{class:'atag'},h('i'),'nueva alerta');
  const P=t=>h('p',{class:'hint big'},t);
+ if(st===7){const ex=h('div',{class:'foot'},h('button',{class:'plus',onclick:()=>{NYP.step=0;HM.sub='';view='admin';render()}},'salir del preview'));rHome(Object.assign(c,{redraw:render}));const sp=app.querySelector('.step');if(sp)sp.append(ex);return}
  if(st===0)return frameX(2,artEl(11),tag,h('h2',null,'así fue tu Nochebuena'),P('Esto fue lo que pasó en la hacienda hasta que terminó la cena, '+N(me).split(' ')[0]+'.'),...recapItems(c).map(cardEl),foot(false,next));
  if(st===1){const r=nyRank(c);
   return frameX(1,artEl(0),tag,h('h2',null,'tu puesto'),h('h1',{style:'font-size:64px;margin:8px 0'},r.pos+'.º'),P('lugar de '+r.n+' jugadores'),cardEl({l:'tus puntos',t:r.v+(Math.abs(r.v)===1?' punto':' puntos'),x:'Estos puntos se conservan para la noche del 31.'}),foot(false,next))}

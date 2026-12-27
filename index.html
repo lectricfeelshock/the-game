@@ -1930,7 +1930,17 @@ const NYI={
  valentina:'Tu lugar sigue puesto en mi mesa, como siempre. Trae a Tomás: me cayó bien, y quien cena en mi casa merece que lo conozca como se debe.',
  tomas:'La mesa es larga y siempre cabe uno más. Me caíste bien, muchacho: ven con hambre y convive más con la familia, que el año nuevo suele dar segundas oportunidades.'
 };
-const invPaper=(c,extra)=>{const m=CH[c.me];if(G.state&&G.state.ny)return h('div',{class:'paper ny'+(extra||'')},h('div',{class:'fire'},'🔥'),h('div',{class:'lb'},'parrillada de fin de año'),h('h2',null,'Para '+m.n.split(' ')[0]),h('p',null,NYI[c.me]||''),h('p',{style:'margin-top:12px'},'31 de diciembre · 7 p.m. · Hacienda Escarcha.'),h('b',null,'— Don Aurelio'));return h('div',{class:'paper'+(extra||'')},h('div',{class:'lb'},'invitación de don aurelio'),h('h2',null,(m.f?'Querida ':'Querido ')+m.n.split(' ')[0]),h('p',null,(G.state&&G.state.ny)?(NYI[c.me]||m.inv.replace(/esta noche/g,'ese día')):m.inv),h('p',{style:'margin-top:12px'},(G.state&&G.state.ny)?'Te espero el 31 de diciembre, a las 7 p.m., en Hacienda Escarcha, para la parrillada de fin de año.':'Te espero el 24 de diciembre en Hacienda Escarcha.'),h('b',null,'— Aurelio Montalvo'))};
+const NYIK={
+ pilar:'Esta vez no tienes que tocar nada. Ven como una invitada más; aunque, con lo bien que escondes lo que sientes detrás de las teclas, me pregunto qué harás con las manos libres.',
+ joaquin:'Reservé el mejor corte del año para mi amigo más antiguo. Trae tu sed de siempre: a estas alturas, eres de las pocas costumbres mías que no han cambiado.',
+ mauricio:'Te guardé el asiento junto al mío, donde puedo verte bien. Ven sin prisa: si algo sé de ti, es que siempre llegas justo a tiempo para lo que importa.',
+ renata:'Sé que viajas y que siempre tienes otro lugar al que llegar. Aun así, quiero verte en mi mesa, presente y sonriendo; aunque sospecho que tu sonrisa saldrá tan ensayada como la mía.',
+ ernesto:'Habrá carne, vino y una tarde larga junto al fuego, hermano. Ven a disfrutarla; tú, que tanto sabes de papeles, verás que hay cosas que no se firman.',
+ sofia:'Llegó una pieza nueva al salón y nadie como tú sabrá ponerle precio. Ven con la sonrisa que reservas para las vitrinas: la tarde trae sorpresas, y a ti, dicen, te gustan.',
+ valentina:'Tu lugar sigue puesto en mi mesa, como siempre. Trae a Tomás, me cayó bien; es bueno tener a alguien cerca, aunque algún día descubras lo poco que dura la compañía.',
+ tomas:'La mesa es larga y siempre cabe uno más. Me caíste bien, muchacho: ven con hambre y convive más con la familia, que a una mesa se le perdona más de lo que uno cree.'
+};
+const invPaper=(c,extra)=>{const m=CH[c.me];if(G.state&&G.state.ny)return h('div',{class:'paper ny'+(extra||'')},h('div',{class:'fire'},'🔥'),h('div',{class:'lb'},'parrillada de fin de año'),h('h2',null,'Para '+m.n.split(' ')[0]),h('p',null,(c.cul&&NYIK[c.me])||NYI[c.me]||''),h('p',{style:'margin-top:12px'},'31 de diciembre · 7 p.m. · Hacienda Escarcha.'),h('b',null,'— Don Aurelio'));return h('div',{class:'paper'+(extra||'')},h('div',{class:'lb'},'invitación de don aurelio'),h('h2',null,(m.f?'Querida ':'Querido ')+m.n.split(' ')[0]),h('p',null,(G.state&&G.state.ny)?(NYI[c.me]||m.inv.replace(/esta noche/g,'ese día')):m.inv),h('p',{style:'margin-top:12px'},(G.state&&G.state.ny)?'Te espero el 31 de diciembre, a las 7 p.m., en Hacienda Escarcha, para la parrillada de fin de año.':'Te espero el 24 de diciembre en Hacienda Escarcha.'),h('b',null,'— Aurelio Montalvo'))};
 const drawOb=c=>{storyMode=true;return OB.step<OBEND?renderOb(c):rHome(c)};
 function renderOb(c){
  const m=CH[c.me],nx=()=>{OB.step++;OB.list=false;c.redraw()};

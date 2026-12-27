@@ -1921,14 +1921,14 @@ const relRole=k=>k==='aurelio'?'dueño de Hacienda Escarcha':k==='chelo'?'ama de
 const relRows=c=>relKeys(c).map(k=>h('div',{class:'ccard'},h('div',{class:'cl'},relName(k)+nmS(c,k)),h('div',{class:'cx',style:'margin:0;font-size:16px'},REL[c.me][k])));
 const meCard=c=>h('div',{class:'ccard'},h('div',{class:'cl'},'tu personaje'),h('div',{class:'ct'},CH[c.me].n),h('div',{class:'cx'},CH[c.me].d));
 const NYI={
- pilar:'El piano no suena igual desde la última vez. Vuelve a tocarlo mientras se enciende la parrilla: la tarde pide música.',
+ pilar:'Esta vez no tienes que sentarte al piano. Ven como una invitada más, con una copa en la mano, y disfruta de la tarde: te lo has ganado.',
  joaquin:'Reservé el mejor corte del año para mi amigo más antiguo. Hay conversaciones que merecen sobremesa, y la nuestra lleva demasiado tiempo esperando.',
- mauricio:'Te guardé el asiento junto al mío. Por una tarde deja el hospital en su sitio: hay demasiados años de prisa entre nosotros.',
- renata:'Trae la cámara y deja la libreta. Quiero que mires la casa sin buscar nada en ella, aunque el humo, dicen, suelta las lenguas.',
+ mauricio:'Te guardé el asiento junto al mío. Ven sin prisa: hay carne en la parrilla, buen vino y una sobremesa larga que lleva años esperándote.',
+ renata:'Sé que tu vida te pide viajar y que el tiempo nunca alcanza. Aun así, quiero verte en mi mesa, presente y con una sonrisa: esta casa te ha extrañado más de lo que crees.',
  ernesto:'Deja los papeles en el cajón, hermano. Habrá carne, vino y una tarde larga para decir lo que tantos años de silencio no han dicho.',
- sofia:'Hay una pieza nueva en el salón y solo tu ojo sabrá darle su valor. Ven con tu mejor sonrisa: la tarde promete.',
- valentina:'Tu lugar sigue puesto en mi mesa, como siempre. Trae a quien quieras: quien cena en mi casa debe aprender a conocerme.',
- tomas:'La mesa es larga y siempre cabe uno más. Ven con hambre y buenos modos: el año nuevo suele conceder segundas oportunidades.'
+ sofia:'Llegó una pieza nueva al salón y nadie como tú sabrá apreciarla. Ven con tu mejor sonrisa: la tarde viene con sorpresas.',
+ valentina:'Tu lugar sigue puesto en mi mesa, como siempre. Trae a Tomás: me cayó bien, y quien cena en mi casa merece que lo conozca como se debe.',
+ tomas:'La mesa es larga y siempre cabe uno más. Me caíste bien, muchacho: ven con hambre y convive más con la familia, que el año nuevo suele dar segundas oportunidades.'
 };
 const invPaper=(c,extra)=>{const m=CH[c.me];if(G.state&&G.state.ny)return h('div',{class:'paper ny'+(extra||'')},h('div',{class:'fire'},'🔥'),h('div',{class:'lb'},'parrillada de fin de año'),h('h2',null,'Para '+m.n.split(' ')[0]),h('p',null,NYI[c.me]||''),h('p',{style:'margin-top:12px'},'31 de diciembre · 7 p.m. · Hacienda Escarcha.'),h('b',null,'— Don Aurelio'));return h('div',{class:'paper'+(extra||'')},h('div',{class:'lb'},'invitación de don aurelio'),h('h2',null,(m.f?'Querida ':'Querido ')+m.n.split(' ')[0]),h('p',null,(G.state&&G.state.ny)?(NYI[c.me]||m.inv.replace(/esta noche/g,'ese día')):m.inv),h('p',{style:'margin-top:12px'},(G.state&&G.state.ny)?'Te espero el 31 de diciembre, a las 7 p.m., en Hacienda Escarcha, para la parrillada de fin de año.':'Te espero el 24 de diciembre en Hacienda Escarcha.'),h('b',null,'— Aurelio Montalvo'))};
 const drawOb=c=>{storyMode=true;return OB.step<OBEND?renderOb(c):rHome(c)};

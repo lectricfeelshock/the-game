@@ -1022,38 +1022,24 @@ function irScreen(c){
  return{title:r.caught?'¡lo descubrieron!':'el impostor se salió con la suya',body:[r.caught?'Todos menos el impostor ganan 2 puntos; el impostor pierde 2.':'El impostor gana 3 puntos y todos los demás pierden 1.'],cards};
 }
 function wcScreen(c){
- const w=c.wc;if(!w)return{title:'cadena de palabras',body:['…']};
+ const w=c.wc;
  clearInterval(window._wct);
- const cur=w.o[w.i],L=(w.l||'a').toUpperCase(),pl=isPl(c);
- const rest=w.o.map(x=>(x===cur&&!w.fin?'▶ ':'')+N(x).split(' ')[0]).join(' · ');
- const cards=[{l:w.fin?'ganadores':'turno de',t:w.fin?w.o.map(x=>N(x).split(' ')[0]).join(' y '):nmTag(c,cur),x:w.fin?'+2 puntos para cada uno':'Palabra que empiece con: '+L}];
- cards.push({l:'siguen en la ronda',t:rest});
- if(w.el.length)cards.push({l:'eliminados (−1)',t:w.el.map(x=>N(x).split(' ')[0]).join(' · ')});
- const last=w.h&&w.h.length?w.h[w.h.length-1]:null;
- if(last&&last.w)cards.push({l:'la última palabra',t:last.w});
- const ui=h('div',{style:'width:100%'});
- if(!w.fin){
-  if(pl&&cur===c.me)ui.append(h('p',{class:'hint big'},'¡Es tu turno! Di una palabra con '+L+'.'));
-  if(isAdmin&&c.me!=='tv'){
-   if(TST.on&&cur!==TST.view){const key=w.t+':'+cur;if(WCB.key!==key){WCB.key=key;setTimeout(()=>botWc(key),1300)}}
-   else{
-    ui.append(h('div',{class:'hint',style:'margin:8px 0'},(TST.on&&cur===TST.view?'Tu turno: di tu palabra en voz alta y toca la letra con la que termina.':'Director: toca la letra con la que terminó la palabra que dijo '+N(cur).split(' ')[0]+'.')));
-    const kp=h('div',{class:'kpad'});'abcdefghijklmnopqrstuvwxyz'.split('').forEach(l=>kp.append(h('button',{onclick:()=>wcOk(l)},l.toUpperCase())));
-    ui.append(kp,h('button',{class:'opt',style:'margin-top:10px',onclick:wcFail},'falló / se acabó el tiempo'))}
-  }
+ const rules=['Empieza con la letra A. Cada quien dice en voz alta una palabra que empiece con la última letra de la anterior (árbol → limón → nube…).','Tienen 5 segundos para responder. El director cuenta el tiempo en voz alta.','Quien falle o se pase de tiempo pierde 1 punto y queda fuera. Siguen hasta que queden dos ganadores: +2 puntos para cada uno.'];
+ const cards=[],ui=h('div',{style:'width:100%'});
+ if(w&&w.fin)cards.push({l:'ganadores',t:w.o.map(x=>N(x).split(' ')[0]).join(' y '),x:'+2 puntos para cada uno'});
+ if(w&&isAdmin&&c.me==='tv'===false&&!w.fin){
+  ui.append(h('div',{class:'hint',style:'margin:8px 0'},'Director: toca a quien falle o se pase de tiempo.'));
+  w.o.forEach(x=>ui.append(h('button',{class:'opt',onclick:()=>wcOut(x)},'falló: '+N(x).split(' ')[0]+(c.nm&&c.nm(x)?' ('+c.nm(x)+')':''))));
+  if(w.el.length)ui.append(h('div',{class:'hint',style:'margin-top:8px'},'Fuera: '+w.el.map(x=>N(x).split(' ')[0]).join(' · ')));
+  if(TST.on&&!WCB.on){WCB.on=1;setTimeout(wcBotTick,2500)}
  }
- return{title:'cadena de palabras',body:[w.fin?'Quedan dos ganadores.':'Cuenta el director: 5 segundos por turno.'],cards,ui};
+ return{title:'cadena de palabras',body:w&&w.fin?['Quedan dos ganadores.']:rules,cards,ui};
 }
 const WCB={key:''};
 async function wcSave(fn){await refreshG(true);const s=G.state;if(!s||!s.wc)return;const w=JSON.parse(JSON.stringify(s.wc));const ex=fn(w,s)||{};await db.doc('game/state').set(Object.assign({},s,{wc:w},ex,{v:(s.v||0)+1}));await refreshG(true);render()}
-const wcOk=(l,word)=>wcSave(w=>{if(w.fin)return;w.h.push({c:w.o[w.i],l,w:word||''});if(w.h.length>40)w.h.shift();w.i=(w.i+1)%w.o.length;w.l=l;w.t=Date.now()});
-const wcFail=()=>wcSave((w,s)=>{if(w.fin)return;const x=w.o[w.i];w.el.push(x);w.o.splice(w.i,1);if(w.i>=w.o.length)w.i=0;w.t=Date.now();if(w.o.length<=2)w.fin=true;const pts=Object.assign({},s.pts||{});pts[x]=(pts[x]||0)-1;return{pts,log:(s.log||[]).concat([{c:x,d:-1,w:'cadena de palabras: eliminado'}])}});
-function botWord(l){const ok=(WBY[l]||[]).filter(w=>(WBY[wLast(w)]||[]).length);return ok.length?ok[Math.floor(Math.random()*ok.length)]:null}
-async function botWc(key,force){
- await refreshG(true);const s=G.state,w=s&&s.wc;if(!w||w.fin)return;const cur=w.o[w.i];if(!force&&(w.t+':'+cur!==key||cur===TST.view))return;
- const wd=botWord(w.l||'a');if(!wd||Math.random()<.1)return wcFail();return wcOk(wLast(wd),wd);
-}
-async function wcAuto(){for(let n=0;n<200;n++){await refreshG(true);const w=G.state&&G.state.wc;if(!w||w.fin)return;await botWc('',true)}}
+const wcOut=x=>wcSave((w,s)=>{if(w.fin||!w.o.includes(x))return;w.el.push(x);w.o.splice(w.o.indexOf(x),1);if(w.o.length<=2)w.fin=true;const pts=Object.assign({},s.pts||{});pts[x]=(pts[x]||0)-1;return{pts,log:(s.log||[]).concat([{c:x,d:-1,w:'cadena de palabras: eliminado'}])}});
+async function wcBotTick(){WCB.on=0;await refreshG(true);const w=G.state&&G.state.wc;if(!w||w.fin||!TST.on)return;const c=w.o.filter(x=>x!==TST.view);if(c.length)await wcOut(c[Math.floor(Math.random()*c.length)])}
+async function wcAuto(){for(let n=0;n<200;n++){await refreshG(true);const w=G.state&&G.state.wc;if(!w||w.fin)return;const c=w.o.filter(x=>x!==TST.view);await wcOut(c.length?c[0]:w.o[0])}}
 const NYC=(c)=>{const m=isPl(c)&&CH[c.me];if(!m)return{title:'vas en camino',body:['31 de diciembre. La hacienda ya los espera.']};
  const f=m.f===1,cards=[{l:'esta noche eres',t:m.n,x:m.r+'.'}];
  if(c.cul)cards.push({l:'solo tú lo sabes',tone:'k',t:'esta vez no vas a perder la oportunidad',x:'Don Aurelio sigue vivo y tú también sigues aquí. Hoy sí.'});

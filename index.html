@@ -1930,6 +1930,15 @@ const NYI={
  valentina:'Tu lugar sigue puesto en mi mesa, como siempre. Trae a Tomás: me cayó bien, y quien cena en mi casa merece que lo conozca como se debe.',
  tomas:'La mesa es larga y siempre cabe uno más. Me caíste bien, muchacho: ven con hambre y convive más con la familia, que el año nuevo suele dar segundas oportunidades.'
 };
+const NYS={
+ joaquin:'Aurelio se quedó con las tierras de tu padre hace 40 años y desde entonces vives endeudado. La desesperación te llevó a acercarte a gente peligrosa, y para pagarles desfalcaste la vinícola. Por suerte, en la Nochebuena Aurelio no sacó a relucir que fuiste tú quien se llevó ese dinero. Pero la parrillada puede ser distinta, y no sabes si esta vez callará.',
+ mauricio:'Llevas años esperando heredar el negocio, y te carcome la envidia: Aurelio siempre trató a Joaquín y a Ernesto con una confianza que a ti nunca te dio. Firmaste el acta médica que dejó sin tratamiento a tu madre Elena, y Aurelio lo sabe. Por suerte, en la Nochebuena no se la entregó a Renata ni te desheredó. Pero la parrillada puede ser distinta, y no sabes si esta vez se atreverá.',
+ ernesto:'Aurelio se quedó con la hacienda que creías tuya, y años atrás te hizo cómplice de encubrir legalmente el asunto médico de Elena. Estás convencido de que la mereces más que él. Por suerte, en la Nochebuena no anunció que se la dejará a alguien más. Pero la parrillada puede ser distinta, y no sabes si esta vez lo hará.',
+ sofia:'Le fuiste infiel a Mauricio una vez, y Aurelio lo descubrió; desde entonces te mira como si esperara el momento justo. Además llevas años vendiendo piezas de la colección de la hacienda por debajo del agua, y él, que conoce el valor de cada una, ha notado los huecos en las vitrinas. Por suerte, en la Nochebuena no le contó nada a tu esposo. Pero la parrillada puede ser distinta, y no sabes si esta vez guardará silencio.',
+ valentina:'Hace meses planeas irte lejos con Tomás y Aurelio lo sospecha. Pensabas pedirle su bendición y algo de dinero; sabes que quizá se niegue y amenace con contárselo a tu papá. Por suerte, en la Nochebuena no lo hizo. Pero la parrillada puede ser distinta, y no sabes si esta vez lo dirá.',
+ tomas:'Tu pasado no es limpio: usaste otro nombre y dejaste atrás una estafa que arruinó a gente que confió en ti. Aurelio mandó investigarte y ahora conoce tu verdadero nombre y lo que hiciste. Sabes que Valentina no sabe nada de eso. Por suerte, en la Nochebuena no lo dijo delante de todos ni llamó a la policía. Pero la parrillada puede ser distinta, y no sabes si esta vez callará.'
+};
+const secOf=m=>(((G.state&&G.state.ny)||view==='nyp')&&NYS[m])||CH[m].sec;
 const NYIK={
  pilar:'Esta vez no tienes que tocar nada. Ven como una invitada más; aunque, con lo bien que escondes lo que sientes detrás de las teclas, me pregunto qué harás con las manos libres.',
  joaquin:'Reservé el mejor corte del año para mi amigo más antiguo. Trae tu sed de siempre: a estas alturas, eres de las pocas costumbres mías que no han cambiado.',
@@ -2169,7 +2178,7 @@ function rHome(c){
  if(HM.sub==='msg')return frameX(1,'',h('h2',{style:'font-size:26px;margin-bottom:12px'},'mensajes'),...preMsgList(c),back);
  if(HM.sub==='thr')return frameX(1,'',h('h2',{style:'font-size:26px;margin-bottom:8px'},HM.f),preThread(c,HM.f),back);
  if(HM.sub==='inv')return frameX(4,'',invPaper(c),back);
- if(HM.sub==='me')return frameX(5,'',h('h2',null,'quién soy'),meCard(c),h('div',{class:'ccard k'},h('div',{class:'cl'},'tu secreto'),h('div',{class:'ct'},CH[c.me].sec)),back);
+ if(HM.sub==='me')return frameX(5,'',h('h2',null,'quién soy'),meCard(c),h('div',{class:'ccard k'},h('div',{class:'cl'},'tu secreto'),h('div',{class:'ct'},secOf(c.me))),back);
  if(HM.sub==='fam')return frameX(1,'',h('h2',{style:'font-size:26px;margin-bottom:12px'},'la familia'),...relRows(c),back);
  if(HM.sub==='rec')return frameX(2,artEl(11),h('h2',{style:'font-size:26px;margin-bottom:12px'},'tu Nochebuena'),...recapItems(Object.assign({},c,{nyr:true})).map(cardEl),back);
  const tile=(k,t,sub)=>{const b=h('button',{class:'tile',onclick:()=>{HM.sub=sub;c.redraw()}});b.innerHTML=ICON[k]+'<span>'+t+'</span>';return b};

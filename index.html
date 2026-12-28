@@ -1033,15 +1033,11 @@ function wcScreen(c){
  if(last&&last.w)cards.push({l:'la última palabra',t:last.w});
  const ui=h('div',{style:'width:100%'});
  if(!w.fin){
-  const bar=h('div',{class:'kqbar wcb'},h('i',{style:'animation-duration:5s;animation-delay:-'+Math.min(5,(Date.now()-w.t)/1000).toFixed(2)+'s'}));ui.append(bar);
   if(pl&&cur===c.me)ui.append(h('p',{class:'hint big'},'¡Es tu turno! Di una palabra con '+L+'.'));
   if(isAdmin&&c.me!=='tv'){
    if(TST.on&&cur!==TST.view){const key=w.t+':'+cur;if(WCB.key!==key){WCB.key=key;setTimeout(()=>botWc(key),1300)}}
-   else if(TST.on&&cur===TST.view){
-    const inp=h('input',{type:'text',placeholder:'escribe tu palabra con '+L,style:'width:100%;padding:12px;border-radius:14px;border:3px solid var(--fg);background:none;color:var(--fg);font:700 18px "DM Sans";margin-bottom:8px'});
-    ui.append(inp,h('button',{class:'opt',onclick:()=>{const v=inp.value.trim();if(!v||wNorm(v)[0]!==(w.l||'a')){alert('La palabra debe empezar con '+L);return}wcOk(wLast(v),v)}},'enviar'),h('button',{class:'opt',onclick:wcFail},'no supe / se acabó el tiempo'))}
    else{
-    ui.append(h('div',{class:'hint',style:'margin:8px 0'},'Director: toca la letra con la que terminó la palabra que dijo '+N(cur).split(' ')[0]+'.'));
+    ui.append(h('div',{class:'hint',style:'margin:8px 0'},(TST.on&&cur===TST.view?'Tu turno: di tu palabra en voz alta y toca la letra con la que termina.':'Director: toca la letra con la que terminó la palabra que dijo '+N(cur).split(' ')[0]+'.')));
     const kp=h('div',{class:'kpad'});'abcdefghijklmnopqrstuvwxyz'.split('').forEach(l=>kp.append(h('button',{onclick:()=>wcOk(l)},l.toUpperCase())));
     ui.append(kp,h('button',{class:'opt',style:'margin-top:10px',onclick:wcFail},'falló / se acabó el tiempo'))}
   }

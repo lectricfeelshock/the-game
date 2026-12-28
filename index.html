@@ -114,6 +114,7 @@ h1{cursor:default}
 .ccard.arg.h1{border-color:#fff;background:linear-gradient(135deg,#f4f6f8,#b9c0c8 55%,#e8ecf0);color:#111;box-shadow:0 0 18px rgba(235,242,255,.75)}
 .ccard.arg.h2{border-color:#fff3b0;background:linear-gradient(135deg,#ffe58a,#d9a521 55%,#ffd96b);color:#111;box-shadow:0 0 20px rgba(255,205,80,.85)}
 .ccard.arg.h1 .cl,.ccard.arg.h1 .cx,.ccard.arg.h2 .cl,.ccard.arg.h2 .cx{color:#111;opacity:1}
+.rreal{flex:none;font:800 13px "DM Sans";letter-spacing:.14em;text-transform:uppercase;padding:5px 12px;border-radius:99px;background:var(--fg);color:var(--bg)}
 .rsec{width:100%;max-width:380px;font:800 12px "DM Sans";letter-spacing:.32em;text-transform:uppercase;opacity:.85;margin:14px 0 8px;padding-bottom:6px;border-bottom:2px solid currentColor;text-align:left}
 .rc .rtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.rc .rtop .cl{margin:0}
 .rchip{flex:none;font:800 13px "DM Sans";padding:4px 11px;border-radius:99px;color:#fff}.rchip.pos{background:#2f9e5a}.rchip.neg{background:#d23b43}.rchip.zero{background:rgba(120,120,120,.75)}
@@ -1950,7 +1951,7 @@ const nmS=(c,ch)=>c.nm&&c.nm(ch)?' · '+c.nm(ch):'';
 const relKeys=c=>(c.me==='chelo'?['aurelio']:['aurelio','chelo']).concat(CHIDS.filter(x=>x!==c.me&&x!=='chelo'));
 const relName=k=>k==='aurelio'?'Don Aurelio Montalvo':k==='chelo'?'Chelo':CH[k].n;
 const relRole=k=>k==='aurelio'?'dueño de Hacienda Escarcha':k==='chelo'?'ama de llaves':CH[k].r;
-const relRows=c=>relKeys(c).map(k=>h('div',{class:'ccard'},h('div',{class:'cl'},relName(k)+nmS(c,k)),h('div',{class:'cx',style:'margin:0;font-size:16px'},REL[c.me][k])));
+const relRows=c=>relKeys(c).map(k=>h('div',{class:'ccard'},h('div',{class:'rtop',style:'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px'},h('div',{class:'ct',style:'font-size:21px'},relName(k)),c.nm&&c.nm(k)?h('span',{class:'rreal'},c.nm(k)):''),h('div',{class:'cx',style:'margin:0;font-size:16px'},REL[c.me][k])));
 const meCard=c=>h('div',{class:'ccard'},h('div',{class:'cl'},'tu personaje'),h('div',{class:'ct'},CH[c.me].n),h('div',{class:'cx'},CH[c.me].d));
 const NYI={
  pilar:'Esta vez no tienes que sentarte al piano. Ven como una invitada más, con una copa en la mano, y disfruta de la tarde: te lo has ganado.',

@@ -2960,6 +2960,13 @@ async function startTest(){
  if(TST.live)await advX(1);
  render();
 }
+async function tstToNY(){
+ try{G.obDone=true;OB.step=OBEND}catch(e){}
+ const g=EVI('g3res');let n=0;
+ while(n++<150&&G.state&&G.state.i<g&&!G.state.ny)await advX(1);
+ await db.doc('game/state').set(Object.assign({},G.state,{ny:true,v:(G.state.v||0)+1}));
+ await refreshG(true);render();
+}
 async function exitTest(){
  try{localStorage.removeItem('tgfake')}catch(e){}window._tgf0=0;
  const r=TST.real;TST.on=false;TST.live=false;TST.real=null;
@@ -3035,7 +3042,7 @@ function tstBar(){
  document.querySelectorAll('.tstbar').forEach(x=>x.remove());
  return;
  const rows=[h('div',{class:'simrow'},h('span',{class:'simlb'},'ver como'),CHIDS.map(x=>chipEl(CH[x].n.split(' ')[0],TST.view===x,()=>{TST.view=x;uid=tuid(x);render()}))),
-  h('div',{class:'simrow'},h('span',{class:'simlb'},'prueba'),chipEl('verdad oculta',TST.truth,()=>{TST.truth=!TST.truth;render()}),chipEl('todos votan suicidio',TST.sui,()=>{TST.sui=!TST.sui;render()}),chipEl('reiniciar',false,()=>startTest()),chipEl('salir',false,exitTest))];
+  h('div',{class:'simrow'},h('span',{class:'simlb'},'prueba'),chipEl('verdad oculta',TST.truth,()=>{TST.truth=!TST.truth;render()}),chipEl('todos votan suicidio',TST.sui,()=>{TST.sui=!TST.sui;render()}),chipEl('reiniciar',false,()=>startTest()),chipEl('saltar a año nuevo',false,tstToNY),chipEl('salir',false,exitTest))];
  const bar=h('div',{class:'simhead tstbar'},...rows);
  if(TST.truth){const t=tstTruth();if(t)bar.append(h('div',{class:'tsttruth'},t.map(([a,b])=>h('div',null,h('b',null,a+': '),b))))}
  document.body.append(bar);

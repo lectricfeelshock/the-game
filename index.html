@@ -2956,6 +2956,7 @@ async function startTest(){
  OB.step=0;OB.list=false;OB.fold=false;G.obDone=false;G.obStep=0;OB.rest=1;
  G.state=null;G.map={};G.uidChar={};G.names={};G.acts={};G.rolesFor=0;
  uid=TST.live?TST.real.uid:tuid(TST.view);
+ try{localStorage.removeItem('tgny_'+uid)}catch(e){}
  await refreshG(true);
  if(TST.live)await advX(1);
  render();
@@ -2963,9 +2964,7 @@ async function startTest(){
 async function tstToNY(){
  try{G.obDone=true;OB.step=OBEND}catch(e){}
  const g=EVI('g3res');let n=0;
- while(n++<150&&G.state&&G.state.i<g&&!G.state.ny)await advX(1);
- await db.doc('game/state').set(Object.assign({},G.state,{ny:true,v:(G.state.v||0)+1}));
- await refreshG(true);render();
+ while(n++<150&&G.state&&G.state.i<g)await advX(1);await advX(1);render();
 }
 async function exitTest(){
  try{localStorage.removeItem('tgfake')}catch(e){}window._tgf0=0;
@@ -3024,6 +3023,10 @@ async function advX(d){
  await refreshG(true);const s=G.state;if(!s)return;
  if(d>0&&s.i<0){const now=PN(),nx=[11,14,17,20,22,23].find(x=>dAt(x,12)>now);if(nx){try{await Promise.all(preList(uidChar0()).filter(a=>a.t0<=now).map(a=>preSee(a.id)))}catch(e){}const y=preY(),f=y+'-12-'+String(nx).padStart(2,'0')+'T12:30:00';try{localStorage.setItem('tgfake',f)}catch(e){}window._tgf0=0;HM.sub='';HM.op='';G.preT=0;await preLoad(true);return render()}}
  const ev=EV[s.i]||{};
+ if(d>0&&ev.k==='g3res'){
+  if(!s.ny){try{localStorage.removeItem('tgny_'+uid)}catch(e){}NYP.step=0;G.obDone=true;await db.doc('game/state').set(Object.assign({},s,{ny:true,v:(s.v||0)+1}));await refreshG(true);return render()}
+  if(!G.state.nyg&&!nyDone(uid))return alert('Primero termina el cierre de la Nochebuena (recap, invitación y Home).');
+ }
  if(d>0&&ev.ty==='check'){
   const k=chkState();
   if(k.cur){const uu=G.map[k.cur];await tAct(uu,'chk',Math.random()<.3?'y':'n',s.i);await tFlush();await refreshG(true);return render()}
@@ -3042,7 +3045,7 @@ function tstBar(){
  document.querySelectorAll('.tstbar').forEach(x=>x.remove());
  return;
  const rows=[h('div',{class:'simrow'},h('span',{class:'simlb'},'ver como'),CHIDS.map(x=>chipEl(CH[x].n.split(' ')[0],TST.view===x,()=>{TST.view=x;uid=tuid(x);render()}))),
-  h('div',{class:'simrow'},h('span',{class:'simlb'},'prueba'),chipEl('verdad oculta',TST.truth,()=>{TST.truth=!TST.truth;render()}),chipEl('todos votan suicidio',TST.sui,()=>{TST.sui=!TST.sui;render()}),chipEl('reiniciar',false,()=>startTest()),chipEl('saltar a año nuevo',false,tstToNY),chipEl('salir',false,exitTest))];
+  h('div',{class:'simrow'},h('span',{class:'simlb'},'prueba'),chipEl('verdad oculta',TST.truth,()=>{TST.truth=!TST.truth;render()}),chipEl('todos votan suicidio',TST.sui,()=>{TST.sui=!TST.sui;render()}),chipEl('reiniciar',false,()=>startTest()),chipEl('saltar al cierre',false,tstToNY),chipEl('salir',false,exitTest))];
  const bar=h('div',{class:'simhead tstbar'},...rows);
  if(TST.truth){const t=tstTruth();if(t)bar.append(h('div',{class:'tsttruth'},t.map(([a,b])=>h('div',null,h('b',null,a+': '),b))))}
  document.body.append(bar);

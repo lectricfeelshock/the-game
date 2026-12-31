@@ -12,6 +12,7 @@ html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--fg);font-family:"DM Sans",system-ui,sans-serif;transition:background .5s,color .5s;overflow-x:hidden}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 #app{position:relative;min-height:100vh;min-height:100dvh;max-width:520px;margin:0 auto;padding:18px 26px 26px;display:flex;flex-direction:column}
+.gear{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;z-index:60;width:42px;height:42px;border-radius:50%;border:2px solid var(--fg);background:rgba(0,0,0,.35);color:var(--fg);font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:30px}
 .dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
 .dots i{width:6px;height:6px;border-radius:50%;background:var(--fg);opacity:.2}
@@ -462,7 +463,7 @@ function render0(){
  if(!window._ps){window._ps=1;setTimeout(()=>{try{pushSub()}catch(e){}},2500)}
  storyMode=false;setTimeout(snowUpd,0);clearInterval(window._wct);
  {const ce=G.state&&G.state.i>=0?EV[G.state.i]:null;if(!(ce&&ce.ty==='coin'&&view==='game'))coinClose()}
- document.querySelectorAll('.blk,.dbar,.dpan,.dbub,.simhead,.simbar').forEach(x=>x.remove());
+ document.querySelectorAll('.blk,.dbar,.dpan,.dbub,.simhead,.simbar,.gear').forEach(x=>x.remove());
  if(view==='tv')return renderTV();
  document.querySelectorAll('.tv').forEach(x=>x.remove());
  if(view!=='sim'&&view!=='ob'){app.style.paddingTop='';app.style.paddingBottom=''}
@@ -470,6 +471,7 @@ function render0(){
  if(view==='ob')return renderObPrev();
  if(view==='admin')return renderAdmin();
  if(view==='nyp')return rNY(true);
+ if(window._hmg&&!pv&&G.state&&G.uidChar[uid]&&G.state.i>=0&&(!G.state.ny||G.state.nyg))return rHomeGame();
  if(!pv&&G.state&&G.uidChar[uid]){if(G.state.ny&&!G.state.nyg&&!nyDone(uid))return rNY(false);if(G.state.i>=0&&(!G.state.ny||G.state.nyg)&&!(uid==='alejo'&&!G.obDone))return rGame();if(daysLeft()<=15||TST.on||G.state.i>=0)return rPre()}
  if(!pv&&!bellBack&&P.step<DONE&&PN()>=bellAt())return rBell(((P.reg||{}).nombre||'').split(' ')[0],h('div',{class:'foot'}),true);
  const s=S[P.step];
@@ -2535,7 +2537,15 @@ async function setPts(ch,d){
  try{await db.doc('game/state').set(Object.assign({},s,{pts:p,v:(s.v||0)+1}))}catch(e){}
  await refreshG();dirBar();
 }
-function rGame(){const c=liveCtx(),ev=EV[G.state.i];showEvent(ev,c);app.classList.toggle('drunk',!!(c.me==='joaquin'&&c.jbt==='bottle'&&!c.cul&&G.state.i>=EVI('body2')&&G.state.i<EVI('light2')));dirBar();app.style.paddingTop=''}
+function rHomeGame(){
+ const s=G.state,st=+dec(s.s),me=G.uidChar[uid];
+ const c={me,st,cul:me===CUL(st),cc:me==='chelo'&&!!s.cc,kil:CUL(st),nm:ch=>G.names[ch]||'',days:daysLeft(),redraw:render,fin:()=>{}};
+ storyMode=true;rHome(c);
+ const stp=app.querySelector('.step');
+ if(stp&&!HM.sub)stp.append(h('div',{class:'foot'},h('button',{class:'go wide',onclick:()=>{window._hmg=false;HM.sub='';HM.fk='';render()}},'volver al juego')));
+ const tp=app.querySelector('.top');
+}
+function rGame(){const c=liveCtx(),ev=EV[G.state.i];showEvent(ev,c);if(c.me&&c.me!=='tv'&&view==='game'&&!pv)document.body.append(h('button',{class:'gear','aria-label':'Home',onclick:()=>{window._hmg=true;HM.sub='';HM.fk='';render()}},'⚙'));app.classList.toggle('drunk',!!(c.me==='joaquin'&&c.jbt==='bottle'&&!c.cul&&G.state.i>=EVI('body2')&&G.state.i<EVI('light2')));dirBar();app.style.paddingTop=''}
 
 /* ---- cierre de Nochebuena → New Year's Eve ---- */
 const NYK={

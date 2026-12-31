@@ -65,6 +65,7 @@ input:focus{outline:none}
 .env .fr{position:absolute;inset:0;z-index:2;background:linear-gradient(160deg,var(--ac),color-mix(in srgb,var(--ac) 78%,#000));clip-path:polygon(0 100%,0 12%,50% 64%,100% 12%,100% 100%);border-radius:0 0 8px 8px}
 .env .fl{position:absolute;left:0;top:0;width:100%;height:62%;z-index:3;transform-origin:top;transition:transform .7s,z-index 0s .35s;background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 88%,#fff),var(--ac));clip-path:polygon(0 0,100% 0,50% 100%)}
 .env .sl{position:absolute;left:50%;top:52%;width:34px;height:34px;margin:-17px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a7a,#c0261b);z-index:4;box-shadow:0 3px 6px rgba(0,0,0,.35);transition:opacity .3s}
+.env.ny .bk{background:linear-gradient(160deg,#7b2d8e,#c2185b)}.env.ny .fr{background:linear-gradient(160deg,#ff8f3d,#e0521f)}.env.ny .fl{background:linear-gradient(180deg,#ffd166,#ffa62b)}.env.ny .sl{background:radial-gradient(circle at 35% 30%,#5eead4,#0f9d8a)}
 .env.open .fl{transform:rotateX(180deg);z-index:0}
 .env.open .lt{transform:translateY(-38%)}
 .env.open .sl{opacity:0}
@@ -347,7 +348,8 @@ const artEl=i=>{const d=h('div',{class:'art'});artBuild(i,d);return d};
 function setBg(u){let L=document.getElementById('bgl');if(!L){L=h('div',{id:'bgl'});L.innerHTML='<i></i><i></i>';document.body.prepend(L);L.dataset.k='0';L.dataset.u=''}
  if(L.dataset.u===u)return;L.dataset.u=u;const k=1-(+L.dataset.k);L.dataset.k=String(k);const el=L.children[k];el.style.backgroundImage='url('+u+')';el.style.opacity=1;L.children[1-k].style.opacity=0}
 setTimeout(()=>{[...THEMES,...STHEMES].forEach(t=>{const m=new Image();m.src=t.img})},1500);
-function theme(i){const T=storyMode?STHEMES:THEMES,t=T[i%T.length],r=document.documentElement.style;r.setProperty('--bg',t.bg);r.setProperty('--fg',t.fg);r.setProperty('--ac',t.ac);if(t.img)setBg(t.img);let m=document.querySelector('meta[name=theme-color]');if(!m){m=h('meta',{name:'theme-color'});document.head.append(m)}m.content=t.bg}
+const NYTH=[{img:'bg/fuegoa.webp',bg:'#2a1410',fg:'#ffe9cf',ac:'#ff9a4d'},{img:'bg/fuegob.webp',bg:'#3a1810',fg:'#ffe9cf',ac:'#ffb25b'},{img:'bg/auroraa.webp',bg:'#2e1a0e',fg:'#ffe9cf',ac:'#ff9a4d'},{img:'bg/fuegoa.webp',bg:'#3b1a12',fg:'#ffe3c2',ac:'#ffc46b'},{img:'bg/fuegob.webp',bg:'#2a1410',fg:'#ffe9cf',ac:'#ff8a4d'}];
+function theme(i){const T=storyMode?(((G.state&&G.state.ny)||view==='nyp')?NYTH:STHEMES):THEMES,t=T[i%T.length],r=document.documentElement.style;r.setProperty('--bg',t.bg);r.setProperty('--fg',t.fg);r.setProperty('--ac',t.ac);if(t.img)setBg(t.img);let m=document.querySelector('meta[name=theme-color]');if(!m){m=h('meta',{name:'theme-color'});document.head.append(m)}m.content=t.bg}
 
 /* ---------- movimiento al inclinar ---------- */
 let tgt={x:0,y:0},cur={x:0,y:0},gyro=false,rot={x:0,y:0};
@@ -2371,9 +2373,42 @@ function preThread(c,k){
  if(chelo&&chelo.pend){const b=h('button',{class:'opt'},P0.ch);b.onclick=()=>{b.disabled=true;preChelo();c.redraw()};els.push(h('div',{class:'thrdec'},b))}
  return h('div',{class:'thr'},...els);
 }
+
+function pairNight(c0,k){
+ const me=c0.me,c=Object.assign(liveCtx(),{me}),F=x=>x==='chelo'?'Chelo':N(x).split(' ')[0],out=[];
+ if(k==='aurelio'){
+  const ch=(c.log||[]).filter(x=>x.c===me&&/aurelio/i.test(x.w));
+  if(c.cd&&c.cd[me]!==undefined)out.push(c.cd[me]==='y'?'Cuando se fue la luz, fuiste a revisar a Don Aurelio.':'Cuando volvió la luz, decidiste no ir a revisar a Don Aurelio.');
+  return out}
+ if(k==='chelo'){
+  (c.log||[]).filter(x=>x.c===me&&x.w.indexOf('chelo:')===0).forEach(e=>out.push('Hablaste con Chelo: '+e.w.replace('chelo: ','')+'.'));
+  return out}
+ const rt=c.rtd||{};
+ if(rt[me]&&rt[me][k]!==undefined)out.push('En el karaoke le diste '+rt[me][k]+' ★ a '+F(k)+'.');
+ if(rt[k]&&rt[k][me]!==undefined)out.push('En el karaoke, '+F(k)+' te dio '+rt[k][me]+' ★.');
+ [['v2res','primera votación'],['v3res','segunda votación'],['v4res','votación final']].forEach(([key,nm])=>{const vd=c.vd&&c.vd[key];if(!vd)return;
+  if(vd[me]===k)out.push('En la '+nm+' votaste por '+F(k)+'.');
+  if(vd[k]===me)out.push('En la '+nm+', '+F(k)+' votó por ti.')});
+ try{const T=preThreads(me)[F(k)];if(T)T.filter(x=>x.in||x.out).forEach(x=>{if(x.in)out.push('Antes de la fiesta, '+F(k)+' te escribió: «'+x.in+'»');if(x.out)out.push('Antes de la fiesta le escribiste a '+F(k)+': «'+x.out+'»')})}catch(e){}
+ return out}
+function famScr(c,back){
+ const h2=t=>h('h2',{style:'font-size:26px;margin-bottom:12px'},t);
+ if(!HM.fk){
+  const box=h('div',{style:'width:100%;display:flex;flex-direction:column;gap:10px'});
+  relKeys(c).forEach(k=>box.append(h('button',{class:'opt',onclick:()=>{HM.fk=k;c.redraw()}},relName(k))));
+  return frameX(1,'',h2('elige para saber más'),box,back)}
+ const k=HM.fk,rn=c.nm&&c.nm(k),night=pairNight(c,k);
+ const kids=[h('div',{class:'rtop',style:'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px'},h('div',{class:'ct',style:'font-size:24px'},relName(k)),rn?h('span',{class:'rreal'},rn):''),
+  h('div',{class:'cx',style:'margin:0 0 10px;opacity:.8'},relRole(k).replace(/^./,m=>m.toUpperCase()))];
+ if(CH[k]&&CH[k].d)kids.push(h('div',{class:'cx',style:'margin-bottom:12px'},CH[k].d));
+ kids.push(h('div',{class:'cl'},'tu relación'),h('div',{class:'cx',style:'font-size:16px;margin-bottom:12px'},REL[c.me][k]));
+ kids.push(h('div',{class:'cl'},'tu Nochebuena con '+(k==='aurelio'?'Don Aurelio':relName(k).split(' ')[0])));
+ if(night.length)night.forEach(t=>kids.push(h('div',{class:'cx',style:'font-size:15px;line-height:1.45;margin-top:6px'},t)));
+ else kids.push(h('div',{class:'cx',style:'font-size:15px;margin-top:6px'},'No hubo mucho entre ustedes dos en la noche: cada quien estuvo en lo suyo.'));
+ return frameX(1,'',h('div',{class:'ccard'},...kids),back)}
 function rHome(c){
  const NYH=!!((G.state&&G.state.ny)||view==='nyp');
- const back=h('div',{class:'foot'},h('button',{class:'plus',onclick:()=>{HM.sub=HM.sub==='thr'?'msg':'';c.redraw()}},'← volver'));
+ const back=h('div',{class:'foot'},h('button',{class:'plus',onclick:()=>{if(HM.sub==='fam'&&HM.fk)HM.fk='';else HM.sub=HM.sub==='thr'?'msg':'';c.redraw()}},'← volver'));
  if(G.preOk){
   if(!preDoc(c.me).ob&&!G.obSet){G.obSet=1;preSaveFn(d=>d.ob?d:Object.assign(d,{ob:PN()}))}
   if(HM.sub===''){const nx=preNext(c.me);if(nx){HM.sub='al';HM.al=nx.id}}
@@ -2386,7 +2421,7 @@ function rHome(c){
  if(HM.sub==='thr')return frameX(1,'',h('h2',{style:'font-size:26px;margin-bottom:8px'},HM.f),preThread(c,HM.f),back);
  if(HM.sub==='inv')return frameX(4,'',invPaper(c),back);
  if(HM.sub==='me'){const m=CH[c.me],rn=c.nm&&c.nm(c.me),R=REL[c.me]||{},sec=(t,x,st)=>[h('div',{style:'height:1px;background:currentColor;opacity:.25;margin:14px 0 12px'}),h('div',{class:'cl'},t),h('div',{class:'cx',style:st||'font-size:15px;line-height:1.45'},x)];return frameX(5,'',h('h2',null,'quién soy'),h('div',{class:'ccard'},h('div',{class:'cl'},'tu personaje'),h('div',{class:'ct'},m.n),h('div',{class:'cx',style:'margin-bottom:6px'},m.r.charAt(0).toUpperCase()+m.r.slice(1)+(rn?' · lo interpretas tú, '+rn:'')),h('div',{class:'cx'},m.d),...(BIO[c.me]?sec('tu historia',BIO[c.me]):[]),...(R.aurelio?sec('con don aurelio',R.aurelio):[]),...(R.chelo?sec('con chelo',R.chelo):[]),...(m.song?sec('tu canción del karaoke','«'+m.song+'»'):[]),...sec('tu secreto',secOf(c.me))),back)}
- if(HM.sub==='fam')return frameX(1,'',h('h2',{style:'font-size:26px;margin-bottom:12px'},'la familia'),...relRows(c),back);
+ if(HM.sub==='fam')return famScr(c,back);
  if(HM.sub==='rec')return frameX(2,artEl(11),h('h2',{style:'font-size:26px;margin-bottom:12px'},'tu Nochebuena'),...recapRich(Object.assign(liveCtx(),{nyr:true,me:c.me})),back);
  const tile=(k,t,sub)=>{const b=h('button',{class:'tile',onclick:()=>{HM.sub=sub;c.redraw()}});b.innerHTML=ICON[k]+'<span>'+t+'</span>';return b};
 
@@ -2562,7 +2597,7 @@ function rNY(prev){
    T?P(T[kk?1:0]):'',
    kk&&NYK[me]?cardEl({l:'solo tú lo sabes',tone:'k',t:'por qué no pudiste actuar',x:NYK[me]+' Don Aurelio sigue vivo, y el 31 ofrece otra oportunidad.'}):'',foot(false,next))}
  if(st===4){theme(0);return frameX(0,'',h('div',{style:'text-align:center;padding:70px 0 40px'},h('h1',{style:'font-size:64px;line-height:1'},'the',h('br'),'game'),h('p',{class:'hint big',style:'letter-spacing:.35em;text-transform:uppercase;margin-top:18px'},'new years eve')),foot(false,next))}
- if(st===5){const env=h('div',{class:'env'},h('div',{class:'bk'}),h('div',{class:'lt'}),h('div',{class:'fr'}),h('div',{class:'fl'}),h('div',{class:'sl'}));env.onclick=()=>{if(env.classList.contains('open'))return;env.classList.add('open');setTimeout(next,1300)};return frameX(2,h('div',{class:'art',style:'margin-top:46px'},env),h('h2',{style:'margin-top:14px'},'una invitación de Don Aurelio'),h('p',{class:'hint'},'tócala para abrirla'))}
+ if(st===5){const env=h('div',{class:'env ny'},h('div',{class:'bk'}),h('div',{class:'lt'}),h('div',{class:'fr'}),h('div',{class:'fl'}),h('div',{class:'sl'}));env.onclick=()=>{if(env.classList.contains('open'))return;env.classList.add('open');setTimeout(next,1300)};return frameX(2,h('div',{class:'art',style:'margin-top:46px'},env),h('h2',{style:'margin-top:14px'},'una invitación de Don Aurelio'),h('p',{class:'hint'},'tócala para abrirla'))}
  if(st===6){const paper=invPaper(c,NYP.fold?' fold':'');const f=foot(false,()=>{if(NYP.fold)return;NYP.fold=true;render();setTimeout(()=>{NYP.fold=false;fin()},950)},'Guardar invitación');return frameX(4,'',paper,f)}
  NYP.step=0;render();
 }

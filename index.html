@@ -2384,7 +2384,7 @@ function rHome(c){
  if(HM.sub==='inv')return frameX(4,'',invPaper(c),back);
  if(HM.sub==='me')return frameX(5,'',h('h2',null,'quién soy'),meCard(c),h('div',{class:'ccard k'},h('div',{class:'cl'},'tu secreto'),h('div',{class:'ct'},secOf(c.me))),back);
  if(HM.sub==='fam')return frameX(1,'',h('h2',{style:'font-size:26px;margin-bottom:12px'},'la familia'),...relRows(c),back);
- if(HM.sub==='rec')return frameX(2,artEl(11),h('h2',{style:'font-size:26px;margin-bottom:12px'},'tu Nochebuena'),...recapRich(Object.assign({},c,{nyr:true})),back);
+ if(HM.sub==='rec')return frameX(2,artEl(11),h('h2',{style:'font-size:26px;margin-bottom:12px'},'tu Nochebuena'),...recapRich(Object.assign(liveCtx(),{nyr:true,me:c.me})),back);
  const tile=(k,t,sub)=>{const b=h('button',{class:'tile',onclick:()=>{HM.sub=sub;c.redraw()}});b.innerHTML=ICON[k]+'<span>'+t+'</span>';return b};
 
  const pd=G.preOk?prePending(c.me):[],un=G.preOk?preUnread(c.me):0;

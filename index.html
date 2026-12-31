@@ -732,6 +732,7 @@ function recapItems(c){
  let rich=0;
  {const aa=((typeof preDoc==='function'?preDoc(me):null)||{}).a||{};
   ((PRE[me]||{}).al||[]).forEach(al=>{
+   if(al.d>24)return;
    if(al.o){const sel=aa[al.k]&&aa[al.k].o!==undefined?al.o[aa[al.k].o]:null;if(!sel&&!by('decisión previa').length)return;rich++;
     it.push({g:'antes de la fiesta',l:al.f?'te escribió '+al.f:'una situación',q:al.m||al.x,a:sel?sel[0]:'No respondiste',r:sel&&sel[2]?sel[2]:'',d:sel?sel[1]:0})}
    else if(al.f&&al.m){rich++;it.push({g:'antes de la fiesta',l:'te escribió '+al.f,q:al.m,note:'Solo lo leíste: no había nada que responder.',d:null})}
@@ -1003,7 +1004,7 @@ const botI=(ch,n,x,io)=>{const k=((io||CHIDS).indexOf(ch)+(n-1)*3)%6;return x.ip
 function iTurnScreen(c,n){
  const x=iWord(c),pl=isPl(c),io=c.io||[];
  const cards=[{l:'orden de la ronda '+n,t:io.map((y,i)=>(i+1)+'. '+N(y).split(' ')[0]+(c.nm&&c.nm(y)?' ('+c.nm(y)+')':'')).join('\n')}];
- if(TST.on&&isAdmin&&c.me!=='tv'){cards.push({l:'lo que dicen los bots (ronda '+n+')',t:io.filter(y=>y!==TST.view).map(y=>N(y).split(' ')[0]+': '+botI(y,n,x,io)).join('\n'),x:io.includes(TST.view)?'Tú también hablas: di tu palabra en voz alta (no hace falta escribirla).':''})}
+ if(TST.on&&TST.dbg&&isAdmin&&c.me!=='tv'){cards.push({l:'lo que dicen los bots (ronda '+n+')',t:io.filter(y=>y!==TST.view).map(y=>N(y).split(' ')[0]+': '+botI(y,n,x,io)).join('\n'),x:io.includes(TST.view)?'Tú también hablas: di tu palabra en voz alta (no hace falta escribirla).':''})}
  if(pl)cards.push(x.imp?{l:'recuerda: eres el impostor',tone:'k',t:'Tu pista: «'+x.w.h+'»'}:{l:'tu palabra',t:x.w.w});
  return{title:'ronda '+n+' de 3',body:['En ese orden, cada quien dice en voz alta una palabra relacionada con la palabra secreta.','Cuidado: el impostor también va a hablar.'],cards};
 }
@@ -1031,7 +1032,7 @@ function wcScreen(c){
   ui.append(h('div',{class:'hint',style:'margin:8px 0'},'Director: toca a quien falle o se pase de tiempo.'));
   w.o.forEach(x=>ui.append(h('button',{class:'opt',onclick:()=>wcOut(x)},'falló: '+N(x).split(' ')[0]+(c.nm&&c.nm(x)?' ('+c.nm(x)+')':''))));
   if(w.el.length)ui.append(h('div',{class:'hint',style:'margin-top:8px'},'Fuera: '+w.el.map(x=>N(x).split(' ')[0]).join(' · ')));
-  if(TST.on&&!WCB.on){WCB.on=1;setTimeout(wcBotTick,2500)}
+  if(TST.on&&TST.auto&&!WCB.on){WCB.on=1;setTimeout(wcBotTick,2500)}
  }
  return{title:'cadena de palabras',body:w&&w.fin?['Quedan dos ganadores.']:rules,cards,ui};
 }
@@ -2269,6 +2270,7 @@ const M22=[
 ];
 const preY=()=>new Date(PN()).getFullYear();
 const dAt=(d,hh,mm,ss)=>new Date(preY(),11,d,hh===undefined?12:hh,mm||0,ss||0).getTime();
+try{const CM31={"pilar": "Buenos días, Pilar. Soy Chelo. Don Aurelio pregunta si hoy sí vas a poder venir a la carne asada. Sin piano ni obligaciones: solo a disfrutar. No lo olvides.", "joaquin": "Buenos días, Joaquín. Soy Chelo. Don Aurelio ya mandó prender el asador y quiere saber si hoy sí vas a poder venir a la carne asada. No se te vaya a olvidar.", "mauricio": "Buenos días, Mauricio. Soy Chelo. ¿Vas a poder venir hoy a la carne asada? Don Aurelio te guardó lugar. Si tienes guardia, trata de zafarte. No lo olvides.", "renata": "Buenos días, Renata. Soy Chelo. Sé que andas con mil cosas, pero don Aurelio pregunta si hoy sí vas a poder venir a la carne asada. Ojalá que sí. No lo olvides.", "ernesto": "Buenos días, Ernesto. Soy Chelo. Hoy es la carne asada en la hacienda. ¿Vas a poder venir? Don Aurelio cuenta contigo. No lo olvides.", "sofia": "Buenos días, Sofía. Soy Chelo. Hoy es la carne asada. ¿Vas a poder venir? Don Aurelio dice que hay algo nuevo en el salón para que lo veas. No lo olvides.", "valentina": "Buenos días, Valentina. Soy Chelo. ¿Sí vas a poder venir hoy a la carne asada? Don Aurelio preguntó si traes a Tomás. No lo olvides.", "tomas": "Buenos días, Tomás. Soy Chelo. Don Aurelio pregunta si hoy vas a poder venir a la carne asada con Valentina. Eres bienvenido. No lo olvides."};Object.keys(CM31).forEach(m=>{if(PRE[m]&&!PRE[m].al.some(x=>x.d===31))PRE[m].al.push({d:31,k:'s3',t0:dAt(31,9),x:CM31[m],f:'Chelo',m:CM31[m]})})}catch(e){}
 const preDoc=ch=>(ch&&G.map&&G.map[ch]&&G.pre[G.map[ch]])||{};
 const preDfl=o=>{const i=o.findIndex(x=>x[1]===0);return i<0?0:i};
 const preDl=al=>dAt(al.d+1,23,59,59);

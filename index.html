@@ -826,8 +826,9 @@ const EPCAT=[
  ['Otros',/./,'Otros momentos de la noche.']];
 const epiRecap=c=>{const me=c.me,lg=(c.log||[]).filter(e=>e.c===me),pts=(c.pts||{})[me]||0,sg=d=>(d>0?'+':d<0?'−':'')+Math.abs(d),cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
  const gr=EPCAT.map(x=>({n:x[0],r:x[1],e:x[2],it:[]}));lg.forEach(e=>{const g=gr.find(z=>z.r.test(e.w));g.it.push(e)});
- const sum=lg.reduce((a,e)=>a+e.d,0),gan=lg.filter(e=>e.d>0).reduce((a,e)=>a+e.d,0),per=lg.filter(e=>e.d<0).reduce((a,e)=>a+e.d,0),adj=pts-sum;
+ const g1=(c.g1p||{})[me]||0,er=(c.mis||{})[me]||0,sum=lg.reduce((a,e)=>a+e.d,0)+g1,gan=lg.filter(e=>e.d>0).reduce((a,e)=>a+e.d,0)+(g1>0?g1:0),per=lg.filter(e=>e.d<0).reduce((a,e)=>a+e.d,0)+(g1<0?g1:0),adj=pts-sum;
  const cards=[{l:'tu total',t:pts+' puntos',x:'Ganaste '+gan+' y perdiste '+Math.abs(per)+(adj?'; el juego suma '+sg(adj)+' en otros ajustes.':'.')}];
+ if(c.g1p&&c.g1p[me]!==undefined)cards.push({l:'Juego 1: la maleta navideña',t:sg(g1)+' '+(Math.abs(g1)===1?'punto':'puntos'),x:(er?'Cometiste '+er+(er===1?' error':' errores')+'. ':'Sin errores. ')+'Ganas 3 puntos menos 1 por cada error, y pierdes 3 por cada error que cometas.',tone:g1<0?'k':''});
  gr.filter(g=>g.it.length).forEach(g=>{const tot=g.it.reduce((a,e)=>a+e.d,0),tr=g.n==='Trivia'?g.it.filter(e=>/^trivia/.test(e.w)):null;
   const det=tr&&tr.length>2?[cap(tr.length+' respuestas correctas en la trivia: '+sg(tr.reduce((a,e)=>a+e.d,0)))].concat(g.it.filter(e=>!/^trivia/.test(e.w)).map(e=>cap(e.w)+': '+sg(e.d))):g.it.map(e=>cap(e.w)+': '+sg(e.d));
   cards.push({l:g.n,t:sg(tot)+' '+(Math.abs(tot)===1?'punto':'puntos'),x:det.join(' · ')+' — '+g.e,tone:tot<0?'k':''})});
@@ -2493,7 +2494,7 @@ function chkState(){
  return{cur:null,res:'n',by:''};
 }
 function stateCtx(s){
- return{fl:flagsOf(s),chp:!!s.chp,cc:!!s.cc,chb:s.chb||'',dl:!!s.dl,ce:!!s.ce,pc:!!s.pc,pcl:s.pcl||[],pck:!!s.pck,pcsv:s.pcs||'',pcx:!!s.pcx,ms:!!s.ms,tw:!!s.tw,twr:s.twr||'',twp:s.twp||'study',twi:s.twi||[],twe:s.twe||'',v1:s.v1||'',nq:!!s.nq,v2:s.v2||'',v3:s.v3||'',lis:s.lis||'',fnd:s.fnd||'',esc:!!s.esc,to:s.to||[],ti:s.ti||0,ko:s.ko||[],top3:s.top3||[],det:s.det||'',mis:s.mis||{},ra:s.ra||{},cim:s.cim||0,ct:s.ct||0,cn:s.cn||{},ny:!!s.ny,dc:s.dc||'',rd:s.rd||0,dx:s.dx||[],rs:s.rs||null,kq:s.kq||null,ipe:s.ip||'',iw:s.iw||0,io:s.io||[],ir:s.ir||null,wc:s.wc||null,eh:!!s.eh,jb:!!s.jb,jbt:s.jbt||'',jbm:!!s.jbm,hid:s.hid||'',er:s.er||'',log:s.log||[],wn:s.wn||{},g1:!!s.g1,rtd:s.rtd||{},cd:s.cd||{},svd:s.svd||{},vd:s.vd||{},ivs:!!s.ivs,hdd:s.hdd||''};
+ return{fl:flagsOf(s),chp:!!s.chp,cc:!!s.cc,chb:s.chb||'',dl:!!s.dl,ce:!!s.ce,pc:!!s.pc,pcl:s.pcl||[],pck:!!s.pck,pcsv:s.pcs||'',pcx:!!s.pcx,ms:!!s.ms,tw:!!s.tw,twr:s.twr||'',twp:s.twp||'study',twi:s.twi||[],twe:s.twe||'',v1:s.v1||'',nq:!!s.nq,v2:s.v2||'',v3:s.v3||'',lis:s.lis||'',fnd:s.fnd||'',esc:!!s.esc,to:s.to||[],ti:s.ti||0,ko:s.ko||[],top3:s.top3||[],det:s.det||'',mis:s.mis||{},ra:s.ra||{},cim:s.cim||0,ct:s.ct||0,cn:s.cn||{},ny:!!s.ny,dc:s.dc||'',rd:s.rd||0,dx:s.dx||[],rs:s.rs||null,kq:s.kq||null,ipe:s.ip||'',iw:s.iw||0,io:s.io||[],ir:s.ir||null,wc:s.wc||null,eh:!!s.eh,jb:!!s.jb,jbt:s.jbt||'',jbm:!!s.jbm,hid:s.hid||'',er:s.er||'',log:s.log||[],g1p:s.g1p||{},mis:s.mis||{},wn:s.wn||{},g1:!!s.g1,rtd:s.rtd||{},cd:s.cd||{},svd:s.svd||{},vd:s.vd||{},ivs:!!s.ivs,hdd:s.hdd||''};
 }
 function liveCtx(){
  const s=G.state,st=+dec(s.s),me=G.uidChar[uid],dead=s.dead||[],ev=EV[s.i];

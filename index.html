@@ -827,12 +827,11 @@ const EPCAT=[
 const epiRecap=c=>{const me=c.me,lg=(c.log||[]).filter(e=>e.c===me),pts=(c.pts||{})[me]||0,sg=d=>(d>0?'+':d<0?'−':'')+Math.abs(d),cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
  const gr=EPCAT.map(x=>({n:x[0],r:x[1],e:x[2],it:[]}));lg.forEach(e=>{const g=gr.find(z=>z.r.test(e.w));g.it.push(e)});
  const g1=(c.g1p||{})[me]||0,er=(c.mis||{})[me]||0,sum=lg.reduce((a,e)=>a+e.d,0)+g1,gan=lg.filter(e=>e.d>0).reduce((a,e)=>a+e.d,0)+(g1>0?g1:0),per=lg.filter(e=>e.d<0).reduce((a,e)=>a+e.d,0)+(g1<0?g1:0),adj=pts-sum;
- const cards=[{l:'tu total',t:pts+' puntos',x:'Ganaste '+gan+' y perdiste '+Math.abs(per)+(adj?'; el juego suma '+sg(adj)+' en otros ajustes.':'.')}];
+ const cards=[{l:'tu total',t:pts+' puntos',x:'Ganaste '+gan+' y perdiste '+Math.abs(per)+'.'}];
  if(c.g1p&&c.g1p[me]!==undefined)cards.push({l:'Juego 1: la maleta navideña',t:sg(g1)+' '+(Math.abs(g1)===1?'punto':'puntos'),x:(er?'Cometiste '+er+(er===1?' error':' errores')+'. ':'Sin errores. ')+'Ganas 3 puntos menos 1 por cada error, y pierdes 3 por cada error que cometas.',tone:g1<0?'k':''});
  gr.filter(g=>g.it.length).forEach(g=>{const tot=g.it.reduce((a,e)=>a+e.d,0),tr=g.n==='Trivia'?g.it.filter(e=>/^trivia/.test(e.w)):null;
   const det=tr&&tr.length>2?[cap(tr.length+' respuestas correctas en la trivia: '+sg(tr.reduce((a,e)=>a+e.d,0)))].concat(g.it.filter(e=>!/^trivia/.test(e.w)).map(e=>cap(e.w)+': '+sg(e.d))):g.it.map(e=>cap(e.w)+': '+sg(e.d));
   cards.push({l:g.n,t:sg(tot)+' '+(Math.abs(tot)===1?'punto':'puntos'),x:det.join(' · ')+' — '+g.e,tone:tot<0?'k':''})});
- if(adj)cards.push({l:'otros ajustes',t:sg(adj)+' '+(Math.abs(adj)===1?'punto':'puntos'),x:'Ajustes del juego que no quedaron anotados en una categoría.',tone:adj<0?'k':''});
  return cards};
 const epiScr=c=>{const me=c.me&&c.me!=='tv'&&CH[c.me];
  if(!me)return{title:'el día después',body:['Don Aurelio ya no está. La familia se queda en silencio, sin saber cómo seguir.']};

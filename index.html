@@ -1072,12 +1072,12 @@ function dynEvents(r){
 }
 {const NY=[],nyc=b=>b.includes('N');
  NY.push({k:'nycam',tm:'6:30 pm',ti:'31 dic · Vas en camino',cond:nyc,th:4,ar:16,fr:1,f:NYC});
- NY.push({k:'rul1',tm:'31 dic',ti:'La ruleta (el director la gira)',cond:nyc,ty:'rul',th:3,ar:12,fr:1,f:c=>rulScreen(c,1)});
- NY.push(...dynEvents(1));
- NY.push({k:'rul2',tm:'31 dic',ti:'La ruleta otra vez',cond:nyc,ty:'rul',th:3,ar:12,fr:1,f:c=>rulScreen(c,2)});
- NY.push(...dynEvents(2));
+
+
+
+
  EV.splice(EVI('g3res')+1,0,...NY);
- const N3=[{k:'ny3',tm:'31 dic',ti:'Nadie revisó: otra dinámica al azar',cond:b=>b.includes('N')&&b.includes('n'),th:3,ar:12,fr:1,f:c=>({title:'otra dinámica',body:['Nadie va a revisar a Don Aurelio, así que el juego sigue con otra dinámica elegida al azar.'],cards:c.dc&&DYN[c.dc]?[{l:'le toca a',t:DYN[c.dc].em+' '+DYN[c.dc].n}]:[]})}].concat(dynEvents(3));
+ const N3=[];
  EV.splice(EVI('g4res')+1,0,...N3);
 }
 

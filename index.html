@@ -838,7 +838,9 @@ const epiScr=c=>{const me=c.me&&c.me!=='tv'&&CH[c.me];
  const p=c.pts||{},ord=CHIDS.map(x=>[x,p[x]||0]).sort((a,b)=>b[1]-a[1]),btn=(t,f)=>h('button',{class:'ab',onclick:()=>{EPX=f;render()}},t);
  if(EPX===2){let pos=0;const cards=ord.map(([x,v],i)=>{if(i===0||v<ord[i-1][1])pos=i+1;const mine=x===c.me;return{l:(mine?'▶ tú · ':'')+pos+'° lugar',t:N(x),x:v+' puntos'+(c.nm&&c.nm(x)?' · '+c.nm(x):''),tone:mine?'k':''}});
   return{title:'cómo quedó la familia',body:['Así terminó la noche.'],cards,ui:btn('← volver a mis puntos',1)}}
- if(EPX===1)return{title:'tus puntos, uno por uno',body:['Esto ganaste y esto perdiste, y por qué.'],cards:epiRecap(c),ui:h('div',{style:'display:flex;gap:8px;width:100%'},btn('←',0),btn('siguiente',2))};
+ const dd=(c.dead||[]).includes(c.me);
+ if(dd&&EPX===0)EPX=1;
+ if(EPX===1)return{title:'tus puntos, uno por uno',body:['Esto ganaste y esto perdiste, y por qué.'],cards:epiRecap(c),ui:h('div',{style:'display:flex;gap:8px;width:100%'},dd?'':btn('←',0),btn('siguiente',2))};
  const kil=CUL(c.st),t=EPI[c.me]&&kil==='joaquin'?EPI[c.me]:['No puedes creer que '+N(kil)+' haya sido el asesino. Y Don Aurelio ya no está.','Lo que tenías pendiente con él se queda sin respuesta, y no sabes cómo vas a seguir.'];
  return{title:'no puede ser',body:t,ui:btn('siguiente',1)}};
 const scoreCards=c=>{const p=c.pts||{};return CHIDS.map(x=>[x,p[x]||0]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([x,v],i)=>({l:(i+1)+'° lugar',t:N(x),x:v+' puntos'+(c.nm&&c.nm(x)?' · '+c.nm(x):'')}))};
